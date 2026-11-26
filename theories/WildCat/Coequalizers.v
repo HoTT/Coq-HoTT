@@ -140,6 +140,7 @@ Section Lemmata.
 
 End Lemmata.
 
+(* TODO: I am not able to resolve the following definition without specifying [is0functor_yon_0gpd _]. *)
 Local Instance is0functor_coequalizer_0gpd_helper {A : Type} `{Is1Cat A}
   {a b : A} (f g : a $-> b)
   : Is0Functor (A:=A)
@@ -218,7 +219,7 @@ Definition iscatcoequalizer_sym {A : Type} `{Is1Cat A}
 Class HasCoequalizers (A : Type) `{Is1Cat A}
   := has_coequalizers :: forall {a b} (f g : a $-> b), CatCoequalizer f g.
 
-(** * Epis *)
+(** ** Epis *)
 
 (** The coequalizer map is an epimorphism. *)
 

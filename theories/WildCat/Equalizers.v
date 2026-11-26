@@ -266,7 +266,7 @@ Proof.
   - exact (equalizer_0gpd_homotopic f g).
 Defined.
 
-(** * Monics *)
+(** ** Monics *)
 
 (** The equalizer map is a monomorphism. *)
 

@@ -121,7 +121,7 @@ Section Lemmata.
         pullback_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=c) g)
     := cate_pb_corec_inv (A:=A^op) (a:=b) (b:=c) (c:=a).
 
-  (* I am not able to resolve the following definition without specifying [is0functor_yon_0gpd _]. *)
+  (* TODO: I am not able to resolve the following definition without specifying [is0functor_yon_0gpd _]. *)
   Definition cate_po_rec
     : pullback_0gpd (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) f)
                     (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) g)
@@ -166,6 +166,7 @@ Section Lemmata.
 
 End Lemmata.
 
+(* TODO: I am not able to resolve the following definition without specifying [is0functor_yon_0gpd _]. *)
 Local Instance is0functor_pushout_0gpd_helper {A : Type} `{Is1Cat A}
   {a b c : A} (f : a $-> b) (g : a $-> c)
   : Is0Functor (A:=A)
