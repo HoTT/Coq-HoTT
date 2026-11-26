@@ -35,7 +35,7 @@ Class IsCatEqualizer {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b) (cat_eq : 
   }.
 
 Arguments Build_IsCatEqualizer' {A IsGraph Is2Graph Is01Cat H a b}
-  f g cat_eq cat_eq_inj cat_eq_glue eq : rename.
+  f g cat_eq cat_eq_inj cat_eq_glue catie_cat_eq_corec_inv : rename.
 
 Class CatEqualizer {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)
   := Build_CatEqualizer' {
@@ -45,7 +45,7 @@ Class CatEqualizer {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b)
 
 Arguments Build_CatEqualizer' {A IsGraph Is2Graph Is01Cat H a b}
   f g : rename.
-Arguments cat_eq {A IsGraph Is2Graph Is01Cat H a b} f g {eq} : rename.
+Arguments cat_eq {A IsGraph Is2Graph Is01Cat H a b} f g {cat_equalizer} : rename.
 
 Section EqualizerConstructors.
 
