@@ -18,9 +18,10 @@ In this diagram, the hom sets are regarded as 0-groupoids and the top-level arro
 
 Definition cat_pb_corec_inv {A : Type} `{Is1Cat A}
   {a b c : A} (f : a $-> c) (g : b $-> c)
-  (cat_pb : A) (pra : cat_pb $-> a) (prb : cat_pb $-> b) (glue : f $o pra $== g $o prb)
-  (z : A)
-  : opyon_0gpd z cat_pb $-> pullback_0gpd (fmap (opyon_0gpd z) f) (fmap (opyon_0gpd z) g).
+  (cat_pb : A) (pra : cat_pb $-> a) (prb : cat_pb $-> b)
+  (glue : f $o pra $== g $o prb) (z : A)
+  : opyon_0gpd z cat_pb
+    $-> pullback_0gpd (fmap (opyon_0gpd z) f) (fmap (opyon_0gpd z) g).
 Proof.
   snapply equiv_pullback_0gpd_corec.
   exists (fmap _ pra).  (* The underscores are [opyon_0gpd z]. *)
@@ -128,7 +129,8 @@ Section Lemmata.
     := cat_reassoc (cat_pb_glue $@R h).
 
   Definition cat_pb_corec_eta_pr (h : z $-> cat_pb)
-    : cat_pb_corec (cat_pb_pr1 $o h) (cat_pb_pr2 $o h) (cat_pb_pr_postcomp_glue h) $== h
+    : cat_pb_corec (cat_pb_pr1 $o h) (cat_pb_pr2 $o h) (cat_pb_pr_postcomp_glue h)
+      $== h
     := cate_issect cate_pb_corec_inv h.
 
   Definition cat_pb_corec_eta (h h' : z $-> a) (k k' : z $-> b)
@@ -350,7 +352,7 @@ Instance haspullbacks_0gpd : HasPullbacks ZeroGpd.
 Proof.
   intros G H K f g.
   snapply (Build_CatPullback f g (pullback_0gpd f g)
-             (pullback_0gpd_pr1 f g) (pullback_0gpd_pr2 f g) (pullback_0gpd_glue f g)).
+          (pullback_0gpd_pr1 f g) (pullback_0gpd_pr2 f g) (pullback_0gpd_glue f g)).
   - intros Z h k p.
     exact (equiv_pullback_0gpd_corec f g (h; k; p)).
   - reflexivity.

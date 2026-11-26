@@ -17,7 +17,8 @@ Definition cat_eq_corec_inv {A : Type} `{Is1Cat A}
   {a b : A} (f g : a $-> b)
   (cat_eq : A) (inj : cat_eq $-> a) (glue : f $o inj $== g $o inj)
   (z : A)
-  : opyon_0gpd z cat_eq $-> equalizer_0gpd (fmap (opyon_0gpd z) f) (fmap (opyon_0gpd z) g).
+  : opyon_0gpd z cat_eq
+    $-> equalizer_0gpd (fmap (opyon_0gpd z) f) (fmap (opyon_0gpd z) g).
 Proof.
   snapply equiv_equalizer_0gpd_corec.
   exists (fmap _ inj).
@@ -25,7 +26,8 @@ Proof.
 Defined.
 
 (** An equalizer is an object completing [f] and [g] to a commuting diagram such that the map above is an equivalence of 0-groupoids for each [z]. *)
-Class IsCatEqualizer {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b) (cat_eq : A)
+Class IsCatEqualizer {A : Type} `{Is1Cat A} {a b : A}
+  (f g : a $-> b) (cat_eq : A)
   := Build_IsCatEqualizer' {
     cat_eq_inj : cat_eq $-> a;
     cat_eq_glue : f $o cat_eq_inj $== g $o cat_eq_inj;

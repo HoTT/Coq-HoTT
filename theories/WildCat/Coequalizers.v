@@ -17,11 +17,13 @@ Definition cat_coeq_rec_inv {A : Type} `{Is1Cat A}
   {a b : A} (f g : a $-> b)
   (cat_coeq : A) (proj : b $-> cat_coeq) (glue : proj $o f $== proj $o g)
   (z : A)
-  : yon_0gpd z cat_coeq $-> equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=b) g)
+  : yon_0gpd z cat_coeq
+    $-> equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=b) g)
   := cat_eq_corec_inv (A:=A^op) (a:=b) f g cat_coeq proj glue z.
 
 (** A coequalizer is an object completing [f] and [g] to a commuting diagram such that the map above is an equivalence of 0-groupoids for each [z]. We record this as the object being an equalizer in the opposite category and deduce the relevant structure. *)
-Class IsCatCoequalizer {A : Type} `{Is1Cat A} {a b : A} (f g : a $-> b) (cat_coeq : A)
+Class IsCatCoequalizer {A : Type} `{Is1Cat A} {a b : A}
+  (f g : a $-> b) (cat_coeq : A)
   := iscatcoequalizer :: IsCatEqualizer (A:=A^op) (a:=b) f g cat_coeq.
 
 Definition Build_IsCatCoequalizer' {A : Type} `{Is1Cat A} {a b : A}
@@ -158,7 +160,8 @@ Local Instance is1functor_coequalizer_0gpd_helper {A : Type} `{Is1Cat A}
 Definition natequiv_cat_coeq_rec_inv {A : Type} `{Is1Cat A}
   {a b : A} (f g : a $-> b) (cat_coeq : A) `{!IsCatCoequalizer f g cat_coeq}
   : NatEquiv (A:=A) (opyon_0gpd cat_coeq)
-    (fun z : A => equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=b) g))
+    (fun z : A
+      => equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=b) g))
   := natequiv_cat_eq_corec_inv (A:=A^op) (a:=b) f g cat_coeq.
 
 (** ** Uniqueness of coequalizers *)
@@ -233,11 +236,13 @@ Instance epic_cat_coequalizer {A : Type} `{Is1Cat A}
 Class StrongEpic {A : Type} `{Is1Cat A} {a b : A} (e : a $-> b)
   := isstrongepic :: StrongMonic (A:=A^op) (a:=b) e.
 
-Instance isepic_strongepic {A : Type} `{Is1Cat A} {a b : A} (e : a $-> b) `{!StrongEpic e}
+Instance isepic_strongepic {A : Type} `{Is1Cat A} {a b : A}
+  (e : a $-> b) `{!StrongEpic e}
   : Epic e
   := ismonic_strongmonic (A:=A^op) (a:=b) (m:=e).
 
-Definition llp_strongepic {A : Type} `{Is1Cat A} {a b : A} {e : a $-> b} `{!StrongEpic e}
+Definition llp_strongepic {A : Type} `{Is1Cat A} {a b : A}
+  {e : a $-> b} `{!StrongEpic e}
   {a' b' : A} {m : a' $>-> b'} {u : a $-> a'} {v : b $-> b'}
   (sq : m $o u $== v $o e) : b $-> a'
   := rlp_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq.

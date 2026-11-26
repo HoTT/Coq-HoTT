@@ -17,9 +17,10 @@ In this diagram, the hom sets are regarded as 0-groupoids and the top-level arro
 
 Definition cat_po_rec_inv {A : Type} `{Is1Cat A}
   {a b c : A} (f : a $-> b) (g : a $-> c)
-  (cat_po : A) (in1 : b $-> cat_po) (in2 : c $-> cat_po) (glue : in1 $o f $== in2 $o g)
-  (z : A)
-  : yon_0gpd z cat_po $-> pullback_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=c) g)
+  (cat_po : A) (in1 : b $-> cat_po) (in2 : c $-> cat_po)
+  (glue : in1 $o f $== in2 $o g) (z : A)
+  : yon_0gpd z cat_po
+    $-> pullback_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=c) g)
   := cat_pb_corec_inv (A:=A^op) (a:=b) (b:=c) (c:=a) f g cat_po in1 in2 glue z.
 
 (** A pushout is an object completing [f] and [g] to a commuting square such that the map above is an equivalence of 0-groupoids for each [z]. We record this as the object being a pullback in the opposite category and deduce the relevant structure. *)
@@ -27,17 +28,20 @@ Class IsCatPushout {A : Type} `{Is1Cat A} {a b c : A}
   (f : a $-> b) (g : a $-> c) (cat_po : A)
   := iscatpushout :: IsCatPullback (A:=A^op) (a:=b) (b:=c) (c:=a) f g cat_po.
 
-Definition cat_po_in1 {A : Type} `{Is1Cat A} {a b c : A} {f : a $-> b} {g : a $-> c}
+Definition cat_po_in1 {A : Type} `{Is1Cat A} {a b c : A}
+  {f : a $-> b} {g : a $-> c}
   {cat_po : A} `{!IsCatPushout f g cat_po}
   : b $-> cat_po
   := cat_pb_pr1 (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g).
 
-Definition cat_po_in2 {A : Type} `{Is1Cat A} {a b c : A} {f : a $-> b} {g : a $-> c}
+Definition cat_po_in2 {A : Type} `{Is1Cat A} {a b c : A}
+  {f : a $-> b} {g : a $-> c}
   {cat_po : A} `{!IsCatPushout f g cat_po}
   : c $-> cat_po
   := cat_pb_pr2 (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g).
 
-Definition cat_po_glue {A : Type} `{Is1Cat A} {a b c : A} {f : a $-> b} {g : a $-> c}
+Definition cat_po_glue {A : Type} `{Is1Cat A} {a b c : A}
+  {f : a $-> b} {g : a $-> c}
   {cat_po : A} `{!IsCatPushout f g cat_po}
   : cat_po_in1 $o f $== cat_po_in2 $o g
   := cat_pb_glue (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g).
@@ -75,8 +79,8 @@ Instance cat_ispo {A : Type} `{Is1Cat A} {a b c : A} (f : a $-> b) (g : a $-> c)
 
 Arguments cat_ispo {A IsGraph Is2Graph Is01Cat H a b c} f g {cat_pushout} : rename.
 
-Definition Build_CatPushout' {A : Type} `{Is1Cat A} {a b c : A} (f : a $-> b) (g : a $-> c)
-  (cat_po : A) (cat_ispo : IsCatPushout f g cat_po)
+Definition Build_CatPushout' {A : Type} `{Is1Cat A} {a b c : A}
+  (f : a $-> b) (g : a $-> c) (cat_po : A) (cat_ispo : IsCatPushout f g cat_po)
   : CatPushout f g
   := Build_CatPullback' (A:=A^op) (a:=b) (b:=c) (c:=a) f g cat_po cat_ispo.
 
@@ -148,7 +152,8 @@ Section Lemmata.
     := cat_pb_pr_postcomp_glue (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) h.
 
   Definition cat_po_rec_eta_in (h : cat_po $-> z)
-    : cat_po_rec (h $o cat_po_in1) (h $o cat_po_in2) (cat_po_in_precomp_glue h) $== h
+    : cat_po_rec (h $o cat_po_in1) (h $o cat_po_in2) (cat_po_in_precomp_glue h)
+      $== h
     := cat_pb_corec_eta_pr (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) h.
 
   Definition cat_po_rec_eta (h h' : b $-> z) (k k' : c $-> z)
@@ -184,7 +189,8 @@ Local Instance is1functor_pushout_0gpd_helper {A : Type} `{Is1Cat A}
 Definition natequiv_cat_po_rec_inv {A : Type} `{Is1Cat A}
   {a b c : A} (f : a $-> b) (g : a $-> c) (cat_po : A) `{!IsCatPushout f g cat_po}
   : NatEquiv (A:=A) (opyon_0gpd cat_po)
-    (fun z : A => pullback_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=c) g))
+    (fun z : A
+      => pullback_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=c) g))
   := natequiv_cat_pb_corec_inv (A:=A^op) (a:=b) (b:=c) (c:=a) f g cat_po.
 
 (** ** Uniqueness of pushouts *)
@@ -219,10 +225,11 @@ Section InducedFromEquiv.
     := cat_pb_pr2_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
 
   (** The induced recursion is given by the equivalence. *)
-  Definition cat_po_rec_comp {z : A} (k1 : b $-> z) (k2 : c $-> z) (p : k1 $o f $== k2 $o g)
+  Definition cat_po_rec_comp {z : A}
+    (k1 : b $-> z) (k2 : c $-> z) (p : k1 $o f $== k2 $o g)
     : cat_po_rec (cat_po:=y) k1 k2 p $o h $== cat_po_rec k1 k2 p
-    := cat_pb_corec_comp (A:=A^op) (he:=hasequivs_op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g)
-      cat_po y h k1 k2 p.
+    := cat_pb_corec_comp (A:=A^op) (he:=hasequivs_op)
+      (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h k1 k2 p.
 
 End InducedFromEquiv.
 
