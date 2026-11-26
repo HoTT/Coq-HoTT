@@ -270,8 +270,8 @@ End InducedFromEquiv.
 (** ** Symmetry of pullbacks *)
 
 Definition flip_cat_pb_corec_inv {A : Type} `{Is1Cat A}
-  {a b c : A} (f : a $-> c) (g : b $-> c)
-  (cat_pb : A) (cat_pb_pr1 : cat_pb $-> a) (cat_pb_pr2 : cat_pb $-> b)
+  {a b c : A} {f : a $-> c} {g : b $-> c}
+  {cat_pb : A} {cat_pb_pr1 : cat_pb $-> a} {cat_pb_pr2 : cat_pb $-> b}
   (glue : f $o cat_pb_pr1 $== g $o cat_pb_pr2) (z : A)
   : cate_flip_pullback_0gpd _ _ $o cat_pb_corec_inv _ _ _ cat_pb_pr1 cat_pb_pr2 glue z
     $== cat_pb_corec_inv _ _ _ cat_pb_pr2 cat_pb_pr1 (glue^$) z
@@ -284,7 +284,7 @@ Definition iscatpullback_sym {A : Type} `{Is1Cat A}
 Proof.
   apply (Build_IsCatPullback' _ _ _ cat_pb_pr2 cat_pb_pr1 cat_pb_glue^$).
   intro z.
-  exact (catie_homotopic _ (flip_cat_pb_corec_inv f g _ _ _ _ z)).
+  exact (catie_homotopic _ (flip_cat_pb_corec_inv _ z)).
 Defined.
 
 (** ** Categories with pullbacks *)

@@ -229,8 +229,8 @@ End InducedFromEquiv.
 (** ** Symmetry *)
 
 Definition flip_cat_eq_corec_inv {A : Type} `{Is1Cat A}
-  {a b : A} (f g : a $-> b)
-  (cat_eq : A) (cat_eq_inj : cat_eq $-> a)
+  {a b : A} {f g : a $-> b}
+  {cat_eq : A} {cat_eq_inj : cat_eq $-> a}
   (glue : f $o cat_eq_inj $== g $o cat_eq_inj) (z : A)
   : cate_flip_equalizer_0gpd _ _ $o
     cat_eq_corec_inv f g _ _ glue z
@@ -245,7 +245,7 @@ Definition iscatequalizer_sym {A : Type} `{Is1Cat A}
 Proof.
   apply (Build_IsCatEqualizer' _ _ _ cat_eq_inj cat_eq_glue^$).
   intro z.
-  exact (catie_homotopic _ (flip_cat_eq_corec_inv f g _ _ _ z)).
+  exact (catie_homotopic _ (flip_cat_eq_corec_inv _ z)).
 Defined.
 
 (** ** Categories with equalizers *)
