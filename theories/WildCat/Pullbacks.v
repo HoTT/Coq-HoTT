@@ -294,33 +294,29 @@ Class HasPullbacks (A : Type) `{Is1Cat A}
 
 (** ** Pullbacks in induced wild categories *)
 
-Section Induced.
+(** If the 1-category structure on [A] is induced from that on [B] along a map [F], and the pullback of [F f] and [F g] exists in [B] with pullback object in the image of [F], then the preimage is also a pullback. *)
+Definition cat_pb_induced {A B} `{Is1Cat B}
+  (F : A -> B)
+  {a b c : A} (f : F a $-> F c) (g : F b $-> F c)
+  (cat_pb_a : A) `{!IsCatPullback f g (F cat_pb_a)}
+  : CatPullback (A:=A) (H:=is1cat_induced F) f g.
+Proof.
+  napply (Build_CatPullback' (H:=is1cat_induced F) f g cat_pb_a).
+  napply Build_IsCatPullback'.
+  intro z.
+  exact (catie_cat_pb_corec_inv (F z)).
+Defined.
 
-  (** If the 1-category structure on [A] is induced from that on [B] along a map [F], and the pullback of [F f] and [F g] exists in [B] with pullback object in the image of [F], then the preimage is also a pullback. *)
-  Definition cat_pb_induced {A B} `{Is1Cat B}
-    (F : A -> B)
-    {a b c : A} (f : F a $-> F c) (g : F b $-> F c)
-    (cat_pb_a : A) `{!IsCatPullback f g (F cat_pb_a)}
-    : CatPullback (A:=A) (H:=is1cat_induced F) f g.
-  Proof.
-    napply (Build_CatPullback' (H:=is1cat_induced F) f g cat_pb_a).
-    napply Build_IsCatPullback'.
-    intro z.
-    exact (catie_cat_pb_corec_inv (F z)).
-  Defined.
-
-  Definition haspullbacks_induced {A B} `{Is1Cat B}
-    (F : A -> B)
-    (K : forall (a b c : A) (f : F a $-> F c) (g : F b $-> F c),
-      exists q, IsCatPullback f g (F q))
-    : HasPullbacks A (H:=is1cat_induced F).
-  Proof.
-    intros a b c f g.
-    destruct (K a b c f g) as [q q_iscatpb].
-    exact (cat_pb_induced F f g q).
-  Defined.
-
-End Induced.
+Definition haspullbacks_induced {A B} `{Is1Cat B}
+  (F : A -> B)
+  (K : forall (a b c : A) (f : F a $-> F c) (g : F b $-> F c),
+    exists q, IsCatPullback f g (F q))
+  : HasPullbacks A (H:=is1cat_induced F).
+Proof.
+  intros a b c f g.
+  destruct (K a b c f g) as [q q_iscatpb].
+  exact (cat_pb_induced F f g q).
+Defined.
 
 (** ** Examples *)
 

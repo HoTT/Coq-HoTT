@@ -257,23 +257,19 @@ Class HasPushouts (A : Type) `{Is1Cat A}
 
 (** ** Pushouts in induced wild categories *)
 
-Section Induced.
+(** If the 1-category structure on [A] is induced from that on [B] along a map [F], and the pushout of [F f] and [F g] exists in [B] with pushout object in the image of [F], then the preimage is also a pushout. *)
+Definition cat_po_induced {A B} `{Is1Cat B}
+  (F : A -> B)
+  {a b c : A} (f : F a $-> F b) (g : F a $-> F c)
+  (cat_po_a : A) `{!IsCatPushout f g (F cat_po_a)}
+  : CatPushout (A:=A) (H:=is1cat_induced F) f g
+  := cat_pb_induced (A:=A^op) (B:=B^op) (a:=b) (b:=c) (c:=a) F f g cat_po_a.
 
-  (** If the 1-category structure on [A] is induced from that on [B] along a map [F], and the pushout of [F f] and [F g] exists in [B] with pushout object in the image of [F], then the preimage is also a pushout. *)
-  Definition cat_po_induced {A B} `{Is1Cat B}
-    (F : A -> B)
-    {a b c : A} (f : F a $-> F b) (g : F a $-> F c)
-    (cat_po_a : A) `{!IsCatPushout f g (F cat_po_a)}
-    : CatPushout (A:=A) (H:=is1cat_induced F) f g
-    := cat_pb_induced (A:=A^op) (B:=B^op) (a:=b) (b:=c) (c:=a) F f g cat_po_a.
-
-  Definition haspushouts_induced {A B} `{Is1Cat B}
-    (F : A -> B)
-    (K : forall (a b c : A) (f : F a $-> F b) (g : F a $-> F c),
-      exists q, IsCatPushout f g (F q))
-    : HasPushouts A (H:=is1cat_induced F)
-    := fun a b c f g =>
-         haspullbacks_induced (A:=A^op) (B:=B^op) F
-           (fun b c a f g => K a b c f g) b c a f g.
-
-End Induced.
+Definition haspushouts_induced {A B} `{Is1Cat B}
+  (F : A -> B)
+  (K : forall (a b c : A) (f : F a $-> F b) (g : F a $-> F c),
+    exists q, IsCatPushout f g (F q))
+  : HasPushouts A (H:=is1cat_induced F)
+  := fun a b c f g =>
+        haspullbacks_induced (A:=A^op) (B:=B^op) F
+          (fun b c a f g => K a b c f g) b c a f g.
