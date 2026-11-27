@@ -125,11 +125,10 @@ Section Lemmata.
         pullback_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=c) g)
     := cate_pb_corec_inv (A:=A^op) (a:=b) (b:=c) (c:=a).
 
-  (* TODO: I am not able to resolve the following definition without specifying [is0functor_yon_0gpd _]. *)
   Definition cate_po_rec
-    : pullback_0gpd (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) f)
-                    (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) g)
-      $<~> yon_0gpd z cat_po
+    : CatEquiv (A:=ZeroGpd)
+        (pullback_0gpd (fmap (yon_0gpd z) (a:=b) f) (fmap (yon_0gpd z) (a:=c) g))
+        (yon_0gpd z cat_po)
     := cate_pb_corec (A:=A^op) (a:=b) (b:=c) (c:=a).
 
   Definition cat_po_rec
@@ -171,19 +170,18 @@ Section Lemmata.
 
 End Lemmata.
 
-(* TODO: I am not able to resolve the following definition without specifying [is0functor_yon_0gpd _]. *)
 Local Instance is0functor_pushout_0gpd_helper {A : Type} `{Is1Cat A}
   {a b c : A} (f : a $-> b) (g : a $-> c)
-  : Is0Functor (A:=A)
-    (fun z : A => pullback_0gpd (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) f)
-                                (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) g))
+  : Is0Functor (B:=ZeroGpd)
+    (fun z : A => pullback_0gpd (fmap (yon_0gpd z) (a:=b) f)
+                                (fmap (yon_0gpd z) (a:=c) g))
   := is0functor_pullback_0gpd_helper (A:=A^op) (a:=b) (b:=c) (c:=a) f g.
 
 Local Instance is1functor_pushout_0gpd_helper {A : Type} `{Is1Cat A}
   {a b c : A} (f : a $-> b) (g : a $-> c)
-  : Is1Functor (A:=A)
-    (fun z : A => pullback_0gpd (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) f)
-                                (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) g))
+  : Is1Functor (B:=ZeroGpd)
+    (fun z : A => pullback_0gpd (fmap (yon_0gpd z) (a:=b) f)
+                                (fmap (yon_0gpd z) (a:=c) g))
   := is1functor_pullback_0gpd_helper (A:=A^op) (a:=b) (b:=c) (c:=a) f g.
 
 Definition natequiv_cat_po_rec_inv {A : Type} `{Is1Cat A}

@@ -142,19 +142,18 @@ Section Lemmata.
 
 End Lemmata.
 
-(* TODO: I am not able to resolve the following definition without specifying [is0functor_yon_0gpd _]. *)
 Local Instance is0functor_coequalizer_0gpd_helper {A : Type} `{Is1Cat A}
   {a b : A} (f g : a $-> b)
-  : Is0Functor (A:=A)
-    (fun z : A => equalizer_0gpd (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) f)
-                                 (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) g))
+  : Is0Functor (B:=ZeroGpd)
+    (fun z : A => equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f)
+                                 (fmap (yon_0gpd z) (a:=b) g))
   := is0functor_equalizer_0gpd_helper (A:=A^op) (a:=b) f g.
 
 Local Instance is1functor_coequalizer_0gpd_helper {A : Type} `{Is1Cat A}
   {a b : A} (f g : a $-> b)
-  : Is1Functor (A:=A)
-    (fun z : A => equalizer_0gpd (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) f)
-                                 (fmap (yon_0gpd z) (is0functor_F:=is0functor_yon_0gpd _) g))
+  : Is1Functor (B:=ZeroGpd)
+    (fun z : A => equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f)
+                                 (fmap (yon_0gpd z) (a:=b) g))
   := is1functor_equalizer_0gpd_helper (A:=A^op) (a:=b) f g.
 
 Definition natequiv_cat_coeq_rec_inv {A : Type} `{Is1Cat A}
