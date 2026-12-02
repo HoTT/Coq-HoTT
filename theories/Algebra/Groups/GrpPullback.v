@@ -104,7 +104,7 @@ Section GrpPullback.
     - intros x y. reflexivity.
   Defined.
 
-  Proposition grp_pullback_corec {X : Group}
+  Proposition grp_pullback_corec [X : Group]
               (b : X $-> B) (c : X $-> C)
               (p : f o b == g o c)
     : X $-> grp_pullback.
@@ -253,8 +253,7 @@ Proof.
   - apply grp_pullback_pr1.
   - apply grp_pullback_pr2.
   - apply pullback_commsq.
-  - intro X.
-    exact (grp_pullback_corec f g).
+  - exact (grp_pullback_corec f g).
   - simpl. reflexivity.
   - cbn. reflexivity.
   - intros Z k h p1 p2.
