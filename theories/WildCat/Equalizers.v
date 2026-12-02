@@ -213,12 +213,12 @@ Section InducedFromEquiv.
       exact (cat_reassoc e).
   Defined.
 
-  (** The induced injection is given by the equivalence. *)
+  (** The induced injection is given by composing with the equivalence. *)
   Definition cat_eq_inj_comp
     : cat_eq_inj (cat_eq:=y) $== cat_eq_inj $o h
     := Id _.
 
-  (** The induced corecursion is given by the equivalence. *)
+  (** The induced corecursion composed with the equivalence is the original corecursion. *)
   Definition cat_eq_corec_comp {z : A} (k : z $-> a) (p : f $o k $== g $o k)
     : h $o cat_eq_corec (cat_eq:=y) k p $== cat_eq_corec k p
     := compose_h_Vh _ _.

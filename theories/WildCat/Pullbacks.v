@@ -248,17 +248,17 @@ Section InducedFromEquiv.
       + exact (cat_reassoc p2).
   Defined.
 
-  (** The induced first projection is given by the equivalence. *)
+  (** The induced first projection is given by composing with the equivalence. *)
   Definition cat_pb_pr1_comp
     : cat_pb_pr1 (cat_pb:=y) $== cat_pb_pr1 $o h
     := Id _.
 
-  (** The induced second projection is given by the equivalence. *)
+  (** The induced second projection is given by composing with the equivalence. *)
   Definition cat_pb_pr2_comp
     : cat_pb_pr2 (cat_pb:=y) $== cat_pb_pr2 $o h
     := Id _.
 
-  (** The induced corecursion is given by the equivalence. *)
+  (** The induced corecursion composed with the equivalence is the original corecursion. *)
   Definition cat_pb_corec_comp {z : A} (k1 : z $-> a) (k2 : z $-> b)
     (p : f $o k1 $== g $o k2)
     : h $o cat_pb_corec (cat_pb:=y) k1 k2 p

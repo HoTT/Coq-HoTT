@@ -127,12 +127,12 @@ Section InducedFromEquiv.
   Local Instance cat_coprod_coprod_equiv : IsCoproduct x y
     := cat_prod_equiv_prod (A:=A^op) (x:=x) cat_coprod _ f.
 
-  (** The induced inclusion is given by the equivalence. *)
+  (** The induced inclusion is given by composing with the equivalence. *)
   Definition cat_in_comp (i : I)
     : cat_in i $== f $o cat_in i
     := cat_pr_comp cat_coprod y _ i.
 
-  (** The induced recursion is given by the equivalence. *)
+  (** The induced recursion composed with the equivalence is the original corecursion. *)
   Definition cat_coprod_rec_comp {z : A} (D : forall i, x i $-> z)
     : cat_coprod_rec y D $o f $== cat_coprod_rec cat_coprod D
     := cat_prod_corec_comp (A:=A^op) (he:=hasequivs_op) cat_coprod y f D.
