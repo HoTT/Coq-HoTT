@@ -212,8 +212,7 @@ Section InducedFromEquiv.
   Definition cat_po_rec_comp {z : A}
     (k1 : b $-> z) (k2 : c $-> z) (p : k1 $o f $== k2 $o g)
     : cat_po_rec (cat_po:=y) k1 k2 p $o h $== cat_po_rec k1 k2 p
-    := cat_pb_corec_comp (A:=A^op) (he:=hasequivs_op)
-      (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h k1 k2 p.
+    := cat_pb_corec_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_po y h k1 k2 p.
 
 End InducedFromEquiv.
 
@@ -256,4 +255,4 @@ Definition haspushouts_induced {A B} `{Is1Cat B}
   : HasPushouts A (H:=is1cat_induced F)
   := fun a b c f g =>
         haspullbacks_induced (A:=A^op) (B:=B^op) F
-          (fun b c a f g => K a b c f g) b c a f g.
+          (fun b c a => K a b c) b c a f g.
