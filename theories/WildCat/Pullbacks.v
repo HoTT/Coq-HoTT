@@ -26,10 +26,11 @@ Proof.
   snapply equiv_pullback_0gpd_corec.
   exists (fmap _ pra).  (* The underscores are [opyon_0gpd z]. *)
   exists (fmap _ prb).
-  exact (fun k => cat_reassoc (glue $@R k)).
+  cbn; unfold cat_postcomp; intro k.
+  exact (cat_reassoc (glue $@R k)).
 Defined.
 
-(** A pullback is an object completing [f] and [g] to a commuting square such that the map above is an equivalence of 0-groupoids for each [z].  The name [Pullback] is used for the construction in Limits.Pullback, so we use CatPullback here. *)
+(** A pullback is an object completing [f] and [g] to a commuting square such that the map above is an equivalence of 0-groupoids for each [z].  The name [Pullback] is used for the construction in Limits.Pullback, so we use [IsCatPullback] and [CatPullback] here. *)
 Class IsCatPullback {A : Type} `{Is1Cat A} {a b c : A}
   (f : a $-> c) (g : b $-> c) (cat_pb : A)
   := Build_IsCatPullback' {
@@ -261,8 +262,7 @@ Section InducedFromEquiv.
   (** The induced corecursion composed with the equivalence is the original corecursion. *)
   Definition cat_pb_corec_comp {z : A} (k1 : z $-> a) (k2 : z $-> b)
     (p : f $o k1 $== g $o k2)
-    : h $o cat_pb_corec (cat_pb:=y) k1 k2 p
-      $== cat_pb_corec k1 k2 p
+    : h $o cat_pb_corec (cat_pb:=y) k1 k2 p $== cat_pb_corec k1 k2 p
     := compose_h_Vh _ _.
 
 End InducedFromEquiv.
@@ -324,7 +324,7 @@ Defined.
 
 (** *** Pullbacks in Type *)
 
-(** Because these are 1-categorical pullbacks, the standard pullbacks of types only satisfy our definition when the corner type is 0-truncated.  It is unlikely that general diagrams have 1-pullbacks. *)
+(** Because these are 1-categorical pullbacks, the standard pullbacks of types only satisfy our definition when the corner type is 0-truncated.  In general, not every diagram in [Type] has a 1-pullback. *)
 
 Instance haspullbacks_type {A B C : Type} `{IsTrunc 0 C}
   (f : A $-> C) (g : B $-> C)
