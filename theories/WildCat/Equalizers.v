@@ -22,7 +22,8 @@ Definition cat_eq_corec_inv {A : Type} `{Is1Cat A}
 Proof.
   snapply equiv_equalizer_0gpd_corec.
   exists (fmap _ inj).
-  exact (fun k => cat_reassoc (glue $@R k)).
+  cbn; unfold cat_postcomp; intro k.
+  exact (cat_reassoc (glue $@R k)).
 Defined.
 
 (** An equalizer is an object completing [f] and [g] to a commuting diagram such that the map above is an equivalence of 0-groupoids for each [z]. *)
@@ -159,7 +160,7 @@ Proof.
   - intros z [h glue_h].
     exact (cat_idr h).
   - intros z1 z2 z3 k1 k2 [h glue_h].
-    napply cat_assoc_opp; exact _.
+    rapply cat_assoc_opp.
 Defined.
 
 Definition natequiv_cat_eq_corec_inv {A : Type} `{Is1Cat A}
@@ -169,8 +170,7 @@ Definition natequiv_cat_eq_corec_inv {A : Type} `{Is1Cat A}
 Proof.
   snapply Build_NatEquiv.
   - intro z; exact cate_eq_corec_inv.
-  - exact (is1natural_yoneda_0gpd cat_eq _
-    (cat_eq_inj; cat_eq_glue)).
+  - exact (is1natural_yoneda_0gpd cat_eq _ (cat_eq_inj; cat_eq_glue)).
 Defined.
 
 (** ** Uniqueness of equalizers *)
@@ -231,8 +231,7 @@ Definition flip_cat_eq_corec_inv {A : Type} `{Is1Cat A}
   {a b : A} {f g : a $-> b}
   {cat_eq : A} {cat_eq_inj : cat_eq $-> a}
   (glue : f $o cat_eq_inj $== g $o cat_eq_inj) (z : A)
-  : cate_flip_equalizer_0gpd _ _ $o
-    cat_eq_corec_inv f g _ _ glue z
+  : cate_flip_equalizer_0gpd _ _ $o cat_eq_corec_inv f g _ _ glue z
     $== cat_eq_corec_inv g f _ _ (glue^$) z
   := fun _ => Id _.
 
