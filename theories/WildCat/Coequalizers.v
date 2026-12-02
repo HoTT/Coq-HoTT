@@ -142,20 +142,6 @@ Section Lemmata.
 
 End Lemmata.
 
-Local Instance is0functor_coequalizer_0gpd_helper {A : Type} `{Is1Cat A}
-  {a b : A} (f g : a $-> b)
-  : Is0Functor (B:=ZeroGpd)
-    (fun z : A => equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f)
-                                 (fmap (yon_0gpd z) (a:=b) g))
-  := is0functor_equalizer_0gpd_helper (A:=A^op) (a:=b) f g.
-
-Local Instance is1functor_coequalizer_0gpd_helper {A : Type} `{Is1Cat A}
-  {a b : A} (f g : a $-> b)
-  : Is1Functor (B:=ZeroGpd)
-    (fun z : A => equalizer_0gpd (fmap (yon_0gpd z) (a:=b) f)
-                                 (fmap (yon_0gpd z) (a:=b) g))
-  := is1functor_equalizer_0gpd_helper (A:=A^op) (a:=b) f g.
-
 Definition natequiv_cat_coeq_rec_inv {A : Type} `{Is1Cat A}
   {a b : A} (f g : a $-> b) (cat_coeq : A) `{!IsCatCoequalizer f g cat_coeq}
   : NatEquiv (A:=A) (opyon_0gpd cat_coeq)

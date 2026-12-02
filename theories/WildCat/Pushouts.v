@@ -170,20 +170,6 @@ Section Lemmata.
 
 End Lemmata.
 
-Local Instance is0functor_pushout_0gpd_helper {A : Type} `{Is1Cat A}
-  {a b c : A} (f : a $-> b) (g : a $-> c)
-  : Is0Functor (B:=ZeroGpd)
-    (fun z : A => pullback_0gpd (fmap (yon_0gpd z) (a:=b) f)
-                                (fmap (yon_0gpd z) (a:=c) g))
-  := is0functor_pullback_0gpd_helper (A:=A^op) (a:=b) (b:=c) (c:=a) f g.
-
-Local Instance is1functor_pushout_0gpd_helper {A : Type} `{Is1Cat A}
-  {a b c : A} (f : a $-> b) (g : a $-> c)
-  : Is1Functor (B:=ZeroGpd)
-    (fun z : A => pullback_0gpd (fmap (yon_0gpd z) (a:=b) f)
-                                (fmap (yon_0gpd z) (a:=c) g))
-  := is1functor_pullback_0gpd_helper (A:=A^op) (a:=b) (b:=c) (c:=a) f g.
-
 Definition natequiv_cat_po_rec_inv {A : Type} `{Is1Cat A}
   {a b c : A} (f : a $-> b) (g : a $-> c) (cat_po : A) `{!IsCatPushout f g cat_po}
   : NatEquiv (A:=A) (opyon_0gpd cat_po)
