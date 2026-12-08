@@ -71,7 +71,6 @@ Class Recip A `{Apart A} `{Zero A} := recip: ApartZero A -> A.
 #[global] Typeclasses Transparent
   SgOp MonUnit Plus Mult Zero One Negate Inverse.
 
-(** These projections are identities. Equivalent keys let [rewrite] specialize equations stated with [sg_op] and [inv] to ring operations without wrapper lemmas. *)
 Declare Equivalent Keys sg_op plus.
 Declare Equivalent Keys sg_op mult.
 Declare Equivalent Keys inv negate.
@@ -133,7 +132,7 @@ Module AdditiveNotations.
   Notation "(+)" := sg_op (only parsing) : mc_add_scope.
   Notation "( x +)" := (sg_op x) (only parsing) : mc_add_scope.
   Notation "(+ x )" := (fun y => sg_op y x) (only parsing) : mc_add_scope.
-  
+
   Notation "0" := mon_unit : mc_add_scope.
 
   Notation "- x" := (inv x) : mc_add_scope.
