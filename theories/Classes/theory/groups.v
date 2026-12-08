@@ -49,32 +49,29 @@ End inverse_cancellation.
 
 (** ** Equations with minimal algebraic laws *)
 
-Lemma swap_middle {A} `{op : SgOp A}
-  `{!Associative op, !Commutative op} (a b c d : A)
-  : (a * b) * (c * d) = (a * c) * (b * d).
-Proof.
-  lhs_V rapply simple_associativity.
-  rhs_V rapply simple_associativity.
-  apply (ap (a *.)).
-  lhs rapply simple_associativity.
-  rhs rapply simple_associativity.
-  exact (ap (.* d) (commutativity b c)).
-Qed.
-
-Lemma inverse_telescope {A} `{op : SgOp A} {e : A} {i : A -> A}
-  `{!Associative op, !LeftInverse op i e, !RightIdentity op e}
-  (x y z : A)
-  : (x * i y) * (y * i z) = x * i z.
-Proof.
-  lhs rapply simple_associativity.
-  exact (ap (fun w => w * i z) (sgop_inv_gV_g x y)).
-Qed.
-
 Section group_props.
   Context {G : Type} `{op : SgOp G} `{unit : MonUnit G}
-    `{i : Inverse G} `{!Associative (.*.), !LeftIdentity (.*.) mon_unit,
+    `{i : Inverse G} `{!Associative (.*.), !Commutative (.*.), !LeftIdentity (.*.) mon_unit,
       !RightIdentity (.*.) mon_unit, !LeftInverse (.*.) (^) mon_unit,
       !RightInverse (.*.) (^) mon_unit}.
+
+  Lemma swap_middle (a b c d : G)
+    : (a * b) * (c * d) = (a * c) * (b * d).
+  Proof.
+    lhs_V rapply simple_associativity.
+    rhs_V rapply simple_associativity.
+    apply (ap (a *.)).
+    lhs rapply simple_associativity.
+    rhs rapply simple_associativity.
+    exact (ap (.* d) (commutativity b c)).
+  Qed.
+
+  Lemma inverse_telescope (x y z : G)
+    : (x * i y) * (y * i z) = x * i z.
+  Proof.
+    lhs rapply simple_associativity.
+    exact (ap (fun w => w * i z) (sgop_inv_gV_g x y)).
+  Qed.
 
   (** Group inverses are involutive *)
   #[export] Instance inverse_involutive : Involutive (^).
