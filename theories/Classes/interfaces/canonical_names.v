@@ -71,6 +71,7 @@ Class Recip A `{Apart A} `{Zero A} := recip: ApartZero A -> A.
 #[global] Typeclasses Transparent
   SgOp MonUnit Plus Mult Zero One Negate Inverse.
 
+(** Declaring these as "Equivalent Keys" lets [rewrite] specialize equations stated with [sg_op] and [inv] to ring operations without wrapper lemmas. *)
 Declare Equivalent Keys sg_op plus.
 Declare Equivalent Keys sg_op mult.
 Declare Equivalent Keys inv negate.
