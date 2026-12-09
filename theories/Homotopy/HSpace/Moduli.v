@@ -1,5 +1,6 @@
 From HoTT Require Import Basics Types HSpace.Core HSpace.Coherent HSpace.Pointwise
   Pointed Homotopy.EvaluationFibration.
+Require Import Modalities.ReflectiveSubuniverse Truncations.Core.
 
 Local Open Scope pointed_scope.
 Local Open Scope mc_mult_scope.
@@ -223,4 +224,20 @@ Proof.
     refine (_ @@ 1).
     apply (cancelR _ _ (hspace_left_identity pt)).
     symmetry; apply concat_A1p.
+Defined.
+
+(** The type of coherent H-space structures on an [m.+1]-connected, [(n +2+ m +2+ m)]-truncated pointed type is [n]-truncated.  The cases [n = -1] and [n = -2] are Proposition 2.30 in https://arxiv.org/abs/2301.02636v3. *)
+Definition istrunc_iscohhspace `{Univalence} (m : trunc_index)
+  {n : trunc_index} (A : pType)
+  `{IsConnected m.+1 A} `{IsTrunc (n +2+ m +2+ m) A}
+  : IsTrunc n (IsCohHSpace A).
+Proof.
+  nrefine (istrunc_equiv_istrunc
+    (pForall A (Build_pFam (fun a => A ->* [A,a]) pmap_idmap)) _).
+  - refine ((equiv_iscohhspace_ptd_action A)^-1
+              oE _ oE (issig_pforall _ _)^-1).
+    exact (equiv_functor_sigma_id
+             (fun _ => (equiv_path_pforall _ _)^-1%equiv)).
+  - rapply (istrunc_pforall (m:=m)).
+    intro a; rapply (istrunc_pmap (m:=m)).
 Defined.
