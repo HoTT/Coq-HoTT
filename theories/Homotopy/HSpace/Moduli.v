@@ -233,11 +233,10 @@ Definition istrunc_iscohhspace `{Univalence} (m : trunc_index)
   : IsTrunc n (IsCohHSpace A).
 Proof.
   nrefine (istrunc_equiv_istrunc
-    (pForall A (Build_pFam (fun a => A ->* [A,a]) pmap_idmap)) _).
-  - refine ((equiv_iscohhspace_ptd_action A)^-1
-              oE _ oE (issig_pforall _ _)^-1).
-    exact (equiv_functor_sigma_id
-             (fun _ => (equiv_path_pforall _ _)^-1%equiv)).
+    (pForall A (Build_pFam (fun a => A ->* [A,a]) pmap_idmap)) _^-1).
+  - lhs' napply equiv_iscohhspace_ptd_action; unfold IsPointed.
+    rhs_V' napply issig_pforall; cbn.
+    exact (equiv_functor_sigma_id (fun _ => equiv_path_pforall _ _)).
   - rapply (istrunc_pforall (m:=m)).
     intro a; rapply (istrunc_pmap (m:=m)).
 Defined.
