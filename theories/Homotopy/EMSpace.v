@@ -226,7 +226,7 @@ Section EilenbergMacLane.
     exact (istrunc_iscohhspace (-1) (B G)).
   Defined.
 
-  (** [K(G, n.+2)] has a unique coherent H-space structure. *)
+  (** [K(G, n.+1)] has a unique coherent H-space structure.  Note that this result does not make use of [iscohhspace_em]. *)
   #[export] Instance contr_iscohhspace_em {G : Group} (n : nat)
     : Contr (IsCohHSpace K(G, n.+2)).
   Proof.
