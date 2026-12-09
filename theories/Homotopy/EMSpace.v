@@ -7,7 +7,7 @@ Require Import Algebra.AbGroups.AbelianGroup.
 Require Import Homotopy.Suspension.
 Require Import Homotopy.ClassifyingSpace.Core.
 Import ClassifyingSpaceNotation.
-Require Import Homotopy.HSpace.Coherent.
+Require Import Homotopy.HSpace.Coherent Homotopy.HSpace.Moduli.
 Require Import Homotopy.HomotopyGroup Homotopy.ExactSequence.
 Require Import Homotopy.Hopf.
 Require Import Modalities.Identity.
@@ -216,6 +216,23 @@ Section EilenbergMacLane.
     napply iscohhspace_equiv_cohhspace.
     2: apply pequiv_loops_em_em.
     exact iscohhspace_loops.
+  Defined.
+
+  (** [B G] has a unique coherent H-space structure. *)
+  #[export] Instance contr_iscohhspace_bg {G : AbGroup}
+    : Contr (IsCohHSpace (B G)).
+  Proof.
+    napply (contr_inhabited_hprop _ (iscohhspace_em 1)).
+    exact (istrunc_iscohhspace (-1) (B G)).
+  Defined.
+
+  (** [K(G, n.+1)] has a unique coherent H-space structure.  Note that this result does not make use of [iscohhspace_em]. *)
+  #[export] Instance contr_iscohhspace_em {G : Group} (n : nat)
+    : Contr (IsCohHSpace K(G, n.+2)).
+  Proof.
+    snapply (istrunc_iscohhspace n).
+    - exact (isconnected_em n.+1).
+    - exact (istrunc_leq (trunc_index_leq_add_nat n n)).
   Defined.
 
   (** [K(-, n)] as a functor from groups to pointed types.  [fmap B] and the WildCat functoriality of [psusp] and [pTr] constrain the two groups to a single universe. *)
