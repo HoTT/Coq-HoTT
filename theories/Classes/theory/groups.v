@@ -5,55 +5,38 @@ Require Import
 Local Open Scope mc_mult_scope.
 Generalizable Variables G H A B C f g.
 
-(** Cancellation with one-sided inverse and unit laws does not require a group or set truncation. *)
-Section inverse_cancellation.
-  Local Open Scope path_scope.
+(** ** Equations with minimal algebraic laws *)
 
-  Definition sgop_inv_g_Vg {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !LeftIdentity op e,
-      !RightInverse op i e} (x y : A)
+Section group_props.
+  (** We make many assumptions here, but each result will only depend on the assumptions used in its proof.  Note that we do not assume that [G] is a set. *)
+  Context {G : Type} `{op : SgOp G} `{unit : MonUnit G}
+    `{i : Inverse G} `{!Associative (.*.), !Commutative (.*.), !LeftIdentity (.*.) mon_unit,
+      !RightIdentity (.*.) mon_unit, !LeftInverse (.*.) (^) mon_unit,
+      !RightInverse (.*.) (^) mon_unit}.
+
+  Definition sgop_inv_g_Vg (x y : G)
     : x * (i x * y) = y
     := simple_associativity _ _ _
         @ ap (.* y) (right_inverse x)
         @ left_identity y.
 
-  Definition sgop_inv_V_gg {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !LeftIdentity op e,
-      !LeftInverse op i e} (x y : A)
+  Definition sgop_inv_V_gg (x y : G)
     : i x * (x * y) = y
     := simple_associativity _ _ _
         @ ap (.* y) (left_inverse x)
         @ left_identity y.
 
-  Definition sgop_inv_gV_g {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !RightIdentity op e,
-      !LeftInverse op i e} (x y : A)
+  Definition sgop_inv_gV_g (x y : G)
     : (x * i y) * y = x
     := (simple_associativity _ _ _)^
         @ ap (x *.) (left_inverse y)
         @ right_identity x.
 
-  Definition sgop_inv_gg_V {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !RightIdentity op e,
-      !RightInverse op i e} (x y : A)
+  Definition sgop_inv_gg_V (x y : G)
     : (x * y) * i y = x
     := (simple_associativity _ _ _)^
         @ ap (x *.) (right_inverse y)
         @ right_identity x.
-
-End inverse_cancellation.
-
-(** ** Equations with minimal algebraic laws *)
-
-Section group_props.
-  Context {G : Type} `{op : SgOp G} `{unit : MonUnit G}
-    `{i : Inverse G} `{!Associative (.*.), !Commutative (.*.), !LeftIdentity (.*.) mon_unit,
-      !RightIdentity (.*.) mon_unit, !LeftInverse (.*.) (^) mon_unit,
-      !RightInverse (.*.) (^) mon_unit}.
 
   Lemma swap_middle (a b c d : G)
     : (a * b) * (c * d) = (a * c) * (b * d).
