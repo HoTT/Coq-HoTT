@@ -1,10 +1,9 @@
-Require Import Basics.Overture Basics.Equivalences Basics.Tactics.
-Require Import Types.Bool Types.Prod.
-Require Import WildCat.Core WildCat.Bifunctor WildCat.Equiv WildCat.EquivGpd
-               WildCat.Forall WildCat.NatTrans WildCat.Opposite
-               WildCat.Universe WildCat.Yoneda WildCat.Graph WildCat.ZeroGroupoid
-               WildCat.Monoidal WildCat.MonoidalTwistConstruction
-               WildCat.FunctorCat.
+From HoTT.Basics Require Import Overture Equivalences Tactics.
+From HoTT.Types Require Import Bool Prod.
+From HoTT.WildCat Require Import Core Bifunctor Equiv EquivGpd
+                                 Forall NatTrans Opposite Universe
+                                 Yoneda Graph ZeroGroupoid Monoidal
+                                 MonoidalTwistConstruction FunctorCat.
 
 (** * Categories with products *)
 
@@ -187,12 +186,12 @@ Section InducedFromEquiv.
       exact (e i).
   Defined.
 
-  (** The induced projection is given by the equivalence. *)
+  (** The induced projection is given by composing with the equivalence. *)
   Definition cat_pr_comp (i : I)
     : cat_pr i $== cat_pr i $o f
     := Id _.
 
-  (** The induced corecursion is given by the equivalence. *)
+  (** The induced corecursion composed with the equivalence is the original corecursion. *)
   Definition cat_prod_corec_comp {z : A} (D : forall i, z $-> x i)
     : f $o cat_prod_corec (cat_isprod:=cat_prod_equiv_prod) y D $== cat_prod_corec _ D
     := compose_h_Vh _ _.
