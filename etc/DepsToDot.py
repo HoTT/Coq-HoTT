@@ -11,18 +11,23 @@ import argparse
 import graphlib
 import sys
 
-# Node colours by path prefix; the first match wins.
+# Node fill colours by path prefix; the first match wins.  The colours
+# are indices into Graphviz's ColorBrewer "set312" scheme, a qualitative
+# palette of 12 light colours; 9 (grey) is used for everything else.
 COLORS = [
-    ("theories/Categories", "magenta"),
-    ("theories/Types", "blueviolet"),
-    ("theories/HIT", "orange"),
-    ("theories/Modalities", "black"),
-    ("contrib/", "cyan4"),
-    ("coq/theories/", "blue"),
-    ("theories/Basics", "saddlebrown"),
-    ("theories/Tactics", "red"),
+    ("theories/Categories", 8),  # pink
+    ("theories/Basics", 6),      # orange
+    ("theories/Types", 10),      # purple
+    ("theories/WildCat", 4),     # salmon
+    ("theories/Classes", 5),     # blue
+    ("theories/Algebra", 1),     # teal
+    ("theories/Modalities", 3),  # lavender
+    ("theories/HIT", 2),         # pale yellow
+    ("theories/Homotopy", 12),   # yellow
+    ("theories/Spaces", 7),      # green
+    ("contrib/", 11),            # pale green
 ]
-DEFAULT_COLOR = "green"
+DEFAULT_COLOR = 9  # grey
 
 
 def read_deps(lines):
@@ -92,10 +97,11 @@ def make_graph(lines, title, coqdocbase):
     for t, p in edges:
         if t in succ and p in succ and t != p:
             succ[t].add(p)
-    out = [f"digraph {quote(title)} {{"]
+    out = [f"digraph {quote(title)} {{",
+           '    node [style=filled, colorscheme=set312, color="/x11/gray40"];']
     for n in vo:
         p = n.removeprefix("./").removesuffix(".vo")
-        attrs = [f"label={quote(label(p))}", f"color={color(p)}"]
+        attrs = [f"label={quote(label(p))}", f"fillcolor={color(p)}"]
         if coqdocbase is not None:
             attrs.append(f"URL={quote(coqdoc_url(coqdocbase, p))}")
         out.append(f"    {index[n]} [{', '.join(attrs)}];")
