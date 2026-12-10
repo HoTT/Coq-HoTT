@@ -256,11 +256,16 @@ jobs:
       with:
         name: alectryon-html
         path: alectryon-html.tar
-    # Only master publishes the Nix toolchain. PRs still save their small
-    # Dune caches above, but never upload their own copy of the toolchain.
+    # Temporarily let #2468 seed a PR-scoped cache for a warm rerun.
+    # Remove this exception before merging; other PRs only restore.
     - name: Export the Nix binary cache
       id: export-nix-cache
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.nix-shell.outputs.cache-hit != 'true'
+      if: >-
+        steps.nix-shell.outputs.cache-hit != 'true'
+        && ((github.event_name == 'push' && github.ref == 'refs/heads/master')
+            || (github.event_name == 'pull_request'
+                && github.repository == 'HoTT/Coq-HoTT'
+                && github.event.pull_request.number == 2468))
       continue-on-error: true
       env:
         CACHE_PATH: ${{ steps.nix-shell.outputs.cache-path }}
