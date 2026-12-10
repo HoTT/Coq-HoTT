@@ -454,29 +454,46 @@ Section EilenbergMacLane.
 
   Local Open Scope pointed_scope.
 
-  (** [K(-, n.+1)] takes biproducts to products. *)
-  Definition pequiv_em_biprod (G G' : AbGroup) (n : nat)
-    : K(ab_biprod G G', n.+1) <~>* K(G, n.+1) * K(G', n.+1).
+  (** [grp_iso_pi_prod] takes the action of [pprod_corec Z f g] on [Pi n.+1] to the pair of the actions of [f] and [g]. *)
+  Local Definition grp_iso_pi_prod_pprod_corec {n : nat} {Z X Y : pType}
+    (f : Z ->* X) (g : Z ->* Y) (z : Pi n.+1 Z)
+    : grp_iso_pi_prod X Y (fmap (Pi n.+1) (pprod_corec Z f g) z)
+      = (fmap (Pi n.+1) f z, fmap (Pi n.+1) g z).
   Proof.
-    snapply Build_pEquiv.
-    1: exact (pprod_corec _ (fmap (K' n.+1) ab_biprod_pr1)
-                (fmap (K' n.+1) ab_biprod_pr2)).
+    apply path_prod.
+    - exact ((fmap_comp (Pi n.+1) (pprod_corec Z f g) pfst z)^
+             @ fmap2 (Pi n.+1) (pprod_corec_beta_fst Z f g) z).
+    - exact ((fmap_comp (Pi n.+1) (pprod_corec Z f g) psnd z)^
+             @ fmap2 (Pi n.+1) (pprod_corec_beta_snd Z f g) z).
+  Defined.
+
+  (** The map [K(ab_biprod G G', n.+1) -> K(G, n.+1) * K(G', n.+1)] given by [K] of the projections is an equivalence. *)
+  Local Lemma isequiv_em_biprod (G G' : AbGroup) (n : nat)
+    : IsEquiv (pprod_corec K(ab_biprod G G', n.+1)
+                 (fmap (K' n.+1) ab_biprod_pr1)
+                 (fmap (K' n.+1) ab_biprod_pr2)).
+  Proof.
     snapply (isequiv_isconnected_istrunc_isequiv_pi n.+1).
     1,3: try napply isconnected_prod; exact (isconnected_em n).
-    1,2: exact _.
-    snapply (isequiv_homotopic' ((grp_iso_pi_prod _ _)^-1%equiv
-               oE equiv_functor_prod' (equiv_g_pi_n_em G n) (equiv_g_pi_n_em G' n)
-               oE (equiv_g_pi_n_em (ab_biprod G G') n)^-1%equiv)).
-    intro x.
-    apply moveR_equiv_V.
-    apply path_prod; symmetry.
-    - lhs_V tapply (fmap_comp (Pi n.+1)).
-      lhs tapply (fmap2 (Pi n.+1) (pprod_corec_beta_fst _ _ _)).
-      exact (pi_em_fmap' _ n x).
-    - lhs_V tapply (fmap_comp (Pi n.+1)).
-      lhs tapply (fmap2 (Pi n.+1) (pprod_corec_beta_snd _ _ _)).
-      exact (pi_em_fmap' _ n x).
-  Defined.
+    1: exact istrunc_em.
+    1: exact istrunc_prod.
+    snapply (cancelR_isequiv (equiv_g_pi_n_em (ab_biprod G G') n)).
+    1: exact (isequiv_group_iso _ _ _).
+    snapply (cancelL_isequiv (grp_iso_pi_prod _ _)).
+    1: exact (isequiv_group_iso _ _ _).
+    snapply (isequiv_homotopic' (equiv_functor_prod'
+               (equiv_g_pi_n_em G n) (equiv_g_pi_n_em G' n))).
+    intro a.
+    rhs napply grp_iso_pi_prod_pprod_corec.
+    apply path_prod.
+    - exact (pi_em_fmap ab_biprod_pr1 n a)^%path.
+    - exact (pi_em_fmap ab_biprod_pr2 n a)^%path.
+  Qed.
+
+  (** [K(-, n.+1)] takes biproducts to products. *)
+  Definition pequiv_em_biprod (G G' : AbGroup@{u}) (n : nat)
+    : K(ab_biprod G G', n.+1) <~>* K(G, n.+1) * K(G', n.+1)
+    := Build_pEquiv _ (isequiv_em_biprod G G' n).
 
   (** [K(-, n)] takes retractions to retractions. *)
   Local Definition fmap_em_retraction {G H : AbGroup} (n : nat)
@@ -485,40 +502,48 @@ Section EilenbergMacLane.
     := (fmap_comp (K' n) s r)^* @* fmap2 (K' n) h @* fmap_id (K' n) G.
 
   (** The codiagonal makes [K(G, n.+1)] an H-space. *)
-  Definition ishspace_em_codiagonal (G : AbGroup) (n : nat) : IsHSpace K(G, n.+1).
+  Definition ishspace_em_codiagonal (G : AbGroup) (n : nat)
+    : IsHSpace K(G, n.+1).
   Proof.
     snapply Build_IsHSpace.
-    - exact (fun x y => fmap (K' n.+1) ab_codiagonal ((pequiv_em_biprod G G n)^-1* (x, y))).
+    - exact (fun x y => fmap (K' n.+1) ab_codiagonal
+                          ((pequiv_em_biprod G G n)^-1* (x, y))).
     - intro y; cbn beta.
       lhs tapply (ap _ (moveR_equiv_V (f := pequiv_em_biprod G G n) (pt, y)
                          (fmap (K' n.+1) ab_biprod_inr y) _)).
       + apply path_prod; symmetry.
-        * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inr) (f := ab_biprod_pr1)
+        * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inr)
+                   (f := ab_biprod_pr1) (fun _ => idpath) y).
+        * exact (fmap_em_retraction n.+1 ab_biprod_inr ab_biprod_pr2
                    (fun _ => idpath) y).
-        * exact (fmap_em_retraction n.+1 ab_biprod_inr ab_biprod_pr2 (fun _ => idpath) y).
-      + exact (fmap_em_retraction n.+1 ab_biprod_inr ab_codiagonal grp_unit_l y).
+      + exact (fmap_em_retraction n.+1 ab_biprod_inr ab_codiagonal
+                 grp_unit_l y).
     - intro x; cbn beta.
       lhs tapply (ap _ (moveR_equiv_V (f := pequiv_em_biprod G G n) (x, pt)
                          (fmap (K' n.+1) ab_biprod_inl x) _)).
       + apply path_prod; symmetry.
-        * exact (fmap_em_retraction n.+1 ab_biprod_inl ab_biprod_pr1 (fun _ => idpath) x).
-        * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inl) (f := ab_biprod_pr2)
+        * exact (fmap_em_retraction n.+1 ab_biprod_inl ab_biprod_pr1
                    (fun _ => idpath) x).
-      + exact (fmap_em_retraction n.+1 ab_biprod_inl ab_codiagonal grp_unit_r x).
+        * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inl)
+                   (f := ab_biprod_pr2) (fun _ => idpath) x).
+      + exact (fmap_em_retraction n.+1 ab_biprod_inl ab_codiagonal
+                 grp_unit_r x).
   Defined.
 
   (** For any coherent H-space structure on [K(G, n.+2)], [K] of the codiagonal is the pointwise sum of [K] of the projections. *)
   Definition fmap_em_codiagonal (G : AbGroup) (n : nat)
     `{IsHSpace K(G, n.+2)} `{!IsCoherent K(G, n.+2)}
     : fmap (K' n.+2) ab_codiagonal
-      ==* sgop_pmap (fmap (K' n.+2) ab_biprod_pr1) (fmap (K' n.+2) ab_biprod_pr2).
+      ==* sgop_pmap (fmap (K' n.+2) ab_biprod_pr1)
+            (fmap (K' n.+2) ab_biprod_pr2).
   Proof.
     apply hspace_phomotopy_from_homotopy; intro w.
     lhs napply (ap _ (eissect (pequiv_em_biprod G G n.+1) w)^).
     symmetry.
     exact (ap (fun H' => @hspace_op _ (ishspace_cohhspace _ H') _ _)
               (path_contr (Build_IsCohHSpace _ _ _)
-                 (iscohhspace_hspace _ (m := ishspace_em_codiagonal G n.+1)))).
+                 (iscohhspace_hspace _
+                    (m := ishspace_em_codiagonal G n.+1)))).
   Defined.
 
 End EilenbergMacLane.

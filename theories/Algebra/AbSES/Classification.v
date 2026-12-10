@@ -469,7 +469,8 @@ Section Additivity.
   Proof.
     lhs_V' napply pmap_precompose_idmap.
     lhs_V' tapply (pmap_postwhisker _ (fmap_id (K' n.+2) B)).
-    symmetry; exact (abses_classifying_map_natural n (abses_pushout_morphism E f)).
+    symmetry.
+    exact (abses_classifying_map_natural n (abses_pushout_morphism E f)).
   Defined.
 
   (** For a morphism [phi] whose third component has a section [s], composing with [fmap (K' n.+2) s] recovers the classifying map of the codomain. *)
@@ -496,7 +497,8 @@ Section Additivity.
   Proof.
     lhs' napply abses_classifying_map_pullback.
     lhs' napply (pmap_prewhisker _ (abses_classifying_map_pushout _ _)).
-    lhs' tapply (pmap_prewhisker _ (pmap_prewhisker _ (fmap_em_codiagonal A n.+1))).
+    lhs' tapply (pmap_prewhisker _
+                   (pmap_prewhisker _ (fmap_em_codiagonal A n.+1))).
     lhs' napply (pmap_prewhisker _ (sgop_pmap_precompose _ _ _)).
     lhs' napply sgop_pmap_precompose.
     napply sgop_pmap_phomotopy.
