@@ -29,8 +29,8 @@ jobs:
 
 # Here we define the build jobs:
 # - opam-build: Building the library using opam
-# - quick-build: Building the library quickly using make
-# - build: Building with timeing information for use in doc jobs
+# - quick-build: Building the library using make, for use in doc and validation jobs
+# - timed-build: Building with timing information for use in doc-timing
 
   # Building the library using opam
   opam-build:
@@ -54,10 +54,19 @@ jobs:
         coq_version: ${{ matrix.coq-version }}
         ocaml_version: ${{ env.ocaml-version }}
         export: 'OPAMWITHTEST'
+        # The action's default script, but using all the runner's CPUs
+        # instead of -j 2.
+        script: |
+          startGroup "Build"
+            opam install -y -v -j "$(nproc)" $PACKAGE
+            opam list
+          endGroup
       env:
         OPAMWITHTEST: 'true'
 
-  # Quick build
+  # Main build, with errors (and, on dev, warnings) reported as
+  # annotations.  Its artifacts are used by the documentation and
+  # validation jobs.
   quick-build:
     strategy:
       fail-fast: false
@@ -68,10 +77,15 @@ jobs:
           - 'dev'
         os:
           - ubuntu-latest
+        include:
+          - coq-version: 'dev'
+            extra-gh-reportify: '--warnings'
     runs-on: ${{ matrix.os }}
     steps:
     - name: Checkout repo
       uses: actions/checkout@v4
+      with:
+        submodules: recursive
     - name: Build HoTT
       uses: coq-community/docker-coq-action@v1.5.1
       with:
@@ -82,24 +96,24 @@ jobs:
           sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
-          make -j2
+          etc/coq-scripts/github/reportify-coq.sh --errors ${{ matrix.extra-gh-reportify }} make -j"$(nproc)" --output-sync
     - name: Revert permissions
       # to avoid a warning at cleanup time - https://github.com/coq-community/docker-coq-action#permissions
       if: ${{ always() }}
       run: sudo chown -R 1001:116 .
+    # Tar workspace files
+    - name: 'Tar .vo files'
+      run: tar -cf workspace.tar .
+    # We upload build artifacts for use by the documentation and validation jobs
+    - name: 'Upload Artifact'
+      uses: actions/upload-artifact@v4
+      with:
+        name: workspace-${{ matrix.coq-version }}
+        path: workspace.tar
 
-  # Main build which docs will run off
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        # We build on supported versions; artifacts used for docs and validation
-        coq-version:
-          - '9.2'
-          - '9.3'
-        include:
-          - coq-version: 'dev'
-            extra-gh-reportify: '--warnings'
+  # Timed build of the supported version, for doc-timing.  It uses -j2
+  # so that the timings stay comparable over time.
+  timed-build:
     runs-on: ubuntu-latest
     steps:
     # Checkout branch
@@ -109,29 +123,27 @@ jobs:
     # We use the coq docker so we don't have to build coq
     - uses: coq-community/docker-coq-action@v1.5.1
       with:
-        coq_version: ${{ matrix.coq-version }}
+        coq_version: ${{ env.coq-version-supported }}
         ocaml_version: ${{ env.ocaml-version }}
         custom_script: |
           startGroup "Workaround permission issue" # https://github.com/coq-community/docker-coq-action#permissions
             sudo chown -R 1000:1000 .
           endGroup
-          echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
-          sudo apt-get -o Acquire::Retries=30 update -q
-          sudo apt-get -o Acquire::Retries=30 install python3 python-is-python3 -y --allow-unauthenticated
-          etc/coq-scripts/github/reportify-coq.sh --errors ${{ matrix.extra-gh-reportify }} make TIMED=1 -j2 --output-sync
+          echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate annotations; quick-build reports errors
+          make TIMED=1 -j2
 
     - name: Revert permissions
       # to avoid a warning at cleanup time - https://github.com/coq-community/docker-coq-action#permissions
       if: ${{ always() }}
       run: sudo chown -R 1001:116 .
     # Tar workspace files
-    - name: 'Tar .vo files'
+    - name: 'Tar .vo and .timing files'
       run: tar -cf workspace.tar .
-    # We upload build artifacts for use by documentation
+    # We upload build artifacts for use by doc-timing
     - name: 'Upload Artifact'
       uses: actions/upload-artifact@v4
       with:
-        name: workspace-${{ matrix.coq-version }}
+        name: timed-workspace-${{ env.coq-version-supported }}
         path: workspace.tar
 
   # Nix build
@@ -188,7 +200,7 @@ jobs:
 
   # dependency graph doc job
   doc-dep-graphs:
-    needs: build
+    needs: quick-build
     runs-on: ubuntu-latest
     steps:
     # Checkout branch
@@ -268,7 +280,7 @@ jobs:
   # doc-coqdoc job
   # This builds coqdoc and timing docs and uploads their artifacts
   doc-coqdoc:
-    needs: build
+    needs: quick-build
     runs-on: ubuntu-latest
     steps:
     # Checkout branch
@@ -311,7 +323,7 @@ jobs:
   # doc-timing job
   # This builds coqdoc and timing docs and uploads their artifacts
   doc-timing:
-    needs: build
+    needs: timed-build
     runs-on: ubuntu-latest
     steps:
     # Checkout branch
@@ -321,7 +333,7 @@ jobs:
     # Download artifact
     - uses: actions/download-artifact@v4
       with:
-        name: workspace-${{ env.coq-version-supported }}
+        name: timed-workspace-${{ env.coq-version-supported }}
     # Unpack Tar
     - run: tar -xf workspace.tar
     # We use the coq docker so we don't have to build coq
@@ -337,7 +349,7 @@ jobs:
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
           ## Make timing doc
-          make -j2 timing-html
+          make -j"$(nproc)" timing-html
     - name: Revert permissions
       # to avoid a warning at cleanup time - https://github.com/coq-community/docker-coq-action#permissions
       if: ${{ always() }}
@@ -354,7 +366,7 @@ jobs:
 
   # The coqchk job
   coqchk:
-    needs: build
+    needs: quick-build
     strategy:
       fail-fast: false
       matrix:
@@ -392,7 +404,7 @@ jobs:
 
   # Test install target
   install:
-    needs: build
+    needs: quick-build
     strategy:
       fail-fast: false
       matrix:
@@ -513,6 +525,9 @@ jobs:
     - uses: geekyeggo/delete-artifact@v5
       with:
         name: workspace-dev
+    - uses: geekyeggo/delete-artifact@v5
+      with:
+        name: timed-workspace-9.2
     # Delete documentation artifacts
     - uses: geekyeggo/delete-artifact@v5
       with:
