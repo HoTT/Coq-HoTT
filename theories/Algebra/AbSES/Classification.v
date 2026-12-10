@@ -2,12 +2,13 @@ From HoTT Require Import Basics Types HFiber Truncations.Core
   Truncations.SeparatedTrunc.
 From HoTT.WildCat Require Import Core PointedCat Equiv.
 Require Import Pointed.
-Require Import AbelianGroup.
-Require Import AbSES.Core AbSES.Ext.
+Require Import AbelianGroup AbGroups.Biproduct.
+Require Import AbSES.Core AbSES.Ext AbSES.Pullback AbSES.Pushout AbSES.DirectSum
+  AbSES.BaerSum.
 Require Import Spaces.Nat.Core.
 Require Import Universes.Smallness.
 From HoTT.Homotopy Require Import HomotopyGroup EMSpace ExactSequence Hopf
-  WhiteheadsPrinciple.
+  WhiteheadsPrinciple HSpace.Core HSpace.Coherent HSpace.Pointwise.
 Require Import Groups.Group.
 Require Import Equiv.BiInv.
 Require Import Modalities.Identity Modalities.Descent.
@@ -442,3 +443,67 @@ Section Naturality.
   Qed.
 
 End Naturality.
+
+(** ** Additivity of the classifying map *)
+
+Section Additivity.
+  Universe u.
+  Context `{Univalence} (n : nat).
+
+  (** Pulling back along [g] precomposes the classifying map with [fmap (K' n.+2) g]. *)
+  Definition abses_classifying_map_pullback {B B' A : AbGroup@{u}}
+    (g : B' $-> B) (E : AbSES B A)
+    : abses_classifying_map n (abses_pullback g E)
+      ==* abses_classifying_map n E o* fmap (K' n.+2) g.
+  Proof.
+    lhs_V' napply pmap_postcompose_idmap.
+    lhs_V' tapply (pmap_prewhisker _ (fmap_id (K' n.+3) A)).
+    exact (abses_classifying_map_natural n (abses_pullback_morphism E g)).
+  Defined.
+
+  (** Pushing out along [f] postcomposes the classifying map with [fmap (K' n.+3) f]. *)
+  Definition abses_classifying_map_pushout {B A A' : AbGroup@{u}}
+    (f : A $-> A') (E : AbSES B A)
+    : abses_classifying_map n (abses_pushout f E)
+      ==* fmap (K' n.+3) f o* abses_classifying_map n E.
+  Proof.
+    lhs_V' napply pmap_precompose_idmap.
+    lhs_V' tapply (pmap_postwhisker _ (fmap_id (K' n.+2) B)).
+    symmetry; exact (abses_classifying_map_natural n (abses_pushout_morphism E f)).
+  Defined.
+
+  (** For a morphism [phi] whose third component has a section [s], composing with [fmap (K' n.+2) s] recovers the classifying map of the codomain. *)
+  Local Definition abses_classifying_map_section {B A B' A' : AbGroup@{u}}
+    {E' : AbSES B' A'} {E : AbSES B A} (phi : AbSESMorphism E' E)
+    (s : B $-> B') (h : component3 phi $o s $== Id B)
+    : (fmap (K' n.+3) (component1 phi) o* abses_classifying_map n E')
+        o* fmap (K' n.+2) s
+      ==* abses_classifying_map n E.
+  Proof.
+    lhs' tapply (pmap_prewhisker _ (abses_classifying_map_natural n phi)).
+    lhs' napply pmap_compose_assoc.
+    lhs_V' tapply (pmap_postwhisker _ (fmap_comp (K' n.+2) s (component3 phi))).
+    lhs' tapply (pmap_postwhisker _ (fmap2 (K' n.+2) h)).
+    lhs' tapply (pmap_postwhisker _ (fmap_id (K' n.+2) B)).
+    apply pmap_precompose_idmap.
+  Defined.
+
+  (** For any coherent H-space structure on [K(A, n.+3)], the classifying map takes the Baer sum to the pointwise sum. *)
+  Definition abses_classifying_map_baer_sum {B A : AbGroup@{u}}
+    `{IsHSpace K(A, n.+3)} `{!IsCoherent K(A, n.+3)} (E F : AbSES B A)
+    : abses_classifying_map n (abses_baer_sum E F)
+      ==* sgop_pmap (abses_classifying_map n E) (abses_classifying_map n F).
+  Proof.
+    lhs' napply abses_classifying_map_pullback.
+    lhs' napply (pmap_prewhisker _ (abses_classifying_map_pushout _ _)).
+    lhs' tapply (pmap_prewhisker _ (pmap_prewhisker _ (fmap_em_codiagonal A n.+1))).
+    lhs' napply (pmap_prewhisker _ (sgop_pmap_precompose _ _ _)).
+    lhs' napply sgop_pmap_precompose.
+    napply sgop_pmap_phomotopy.
+    - exact (abses_classifying_map_section (abses_directsum_pr1 E F)
+               ab_diagonal (fun _ => idpath)).
+    - exact (abses_classifying_map_section (abses_directsum_pr2 E F)
+               ab_diagonal (fun _ => idpath)).
+  Defined.
+
+End Additivity.
