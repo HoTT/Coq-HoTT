@@ -182,7 +182,7 @@ Proof.
   symmetry; apply concat_1p.
 Defined.
 
-(** Using either of these, we can "upgrade" any left-invertible H-space structure to a coherent one. This one has a prime because the direct proof below computes better. *)
+(** Using either of these, we can "upgrade" any left-invertible H-space structure to a coherent one. This one has a prime because the direct proof below computes better and doesn't require left-invertibility. *)
 Definition iscohhspace_hspace' (A : pType)
   `{IsHSpace A} `{forall a, IsEquiv (a *.)}
   : IsCohHSpace A.
@@ -205,7 +205,7 @@ Proof.
   symmetry; apply left_identity.
 Defined.
 
-(** Here's a different proof that directly upgrades any H-space structure, leaving the multiplication and left-identity definitionally the same, but changing the right-identity. *)
+(** Here's a different proof that directly upgrades any H-space structure, leaving the multiplication and left-identity definitionally the same, but changing the right-identity. Note that, unlike [iscohhspace_hspace'], this result does not require left-invertibility. *)
 Definition iscohhspace_hspace (A : pType)
   {m : IsHSpace A}
   : IsCohHSpace A.
