@@ -204,11 +204,12 @@ jobs:
       run: |
         nix develop .#rocq_9_2 -c dune build @alectryon
     # Trimming only removes entries that the build directory does not
-    # use, so this drops stale entries while keeping the current ones.
+    # use, so trimming to zero bytes keeps exactly the entries used by
+    # this build and drops the stale ones.
     - name: trim dune cache
       if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
       run: |
-        nix develop .#rocq_9_2 -c dune cache trim --size=1GB
+        nix develop .#rocq_9_2 -c dune cache trim --size=0B
     - name: save dune cache
       if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
       uses: actions/cache/save@v4
