@@ -421,7 +421,7 @@ Defined.
          v              v              v
     (A * C) * B -> B * (A * C) -> (B * A) * C
 >>
-The right-hand square is a horizontally-compressed version of the rectangle from the previous result, whose horizontal arrows are associativity. In the left-hand square, the new vertical map is [join_assoc A C B] and the horizontal maps are [trijoin_id_sym A C B] and [join_sym (Join A C) B]. *)
+The right-hand square is a horizontally-compressed version of the rectangle from the previous result, whose horizontal arrows are associativity. In the left-hand square, the new vertical map is [join_assoc A C B] and the horizontal maps are [trijoin_id_sym A C B] and [join_sym (Join A C) B]. Recall that [trijoin_id_sym] is just [functor_join idmap (join_sym _ _)]. *)
 Definition hexagon_join_assoc_sym A B C
   : functor_join (join_sym A B) idmap o join_assoc A B C o trijoin_id_sym A C B
     == join_assoc B A C o join_sym (Join A C) B o join_assoc A C B.
