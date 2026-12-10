@@ -205,9 +205,9 @@ Proof.
   symmetry; apply left_identity.
 Defined.
 
-(** Here's a different proof that directly upgrades an H-space structure, leaving the multiplication and left-identity definitionally the same, but changing the right-identity. *)
+(** Here's a different proof that directly upgrades any H-space structure, leaving the multiplication and left-identity definitionally the same, but changing the right-identity. *)
 Definition iscohhspace_hspace (A : pType)
-  {m : IsHSpace A} `{forall a, IsEquiv (a *.)}
+  {m : IsHSpace A}
   : IsCohHSpace A.
 Proof.
   snapply Build_IsCohHSpace.
