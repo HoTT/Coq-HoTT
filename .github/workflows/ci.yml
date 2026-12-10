@@ -186,13 +186,27 @@ jobs:
     # Restore the dune cache from the most recent master run, so that
     # only files affected by a change are rebuilt.  The toolchain paths
     # are part of dune's rule digests, but we also key on flake.lock to
-    # start afresh when the toolchain changes.
-    - name: restore dune cache
+    # start afresh when the toolchain changes.  Pull requests save their
+    # own caches under a separate prefix, which this step never matches,
+    # since GitHub would otherwise prefer a PR's own cache to a newer
+    # one from master.
+    - name: restore dune cache from master
       uses: actions/cache/restore@v4
       with:
         path: ~/.cache/dune
-        key: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}
+        key: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
+    # For a pull request, also restore the cache from its previous run,
+    # so that later pushes don't rebuild what the earlier commits
+    # changed.  The dune cache is content-addressed, so restoring both
+    # gives the union of the two caches.
+    - name: restore dune cache from this pull request
+      if: ${{ github.event_name == 'pull_request' }}
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/.cache/dune
+        key: dune-alectryon-pr-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: dune-alectryon-pr-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
     - name: add problem matchers
       run: |
         echo "::add-matcher::etc/coq-scripts/github/alectryon-error.json"
@@ -205,17 +219,26 @@ jobs:
         nix develop .#rocq_9_2 -c dune build @alectryon
     # Trimming only removes entries that the build directory does not
     # use, so trimming to zero bytes keeps exactly the entries used by
-    # this build and drops the stale ones.
+    # this build and drops the stale ones.  The cache is also saved
+    # when the build fails, so that the fix reuses what did build.
     - name: trim dune cache
-      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+      if: ${{ !cancelled() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/master')) }}
       run: |
         nix develop .#rocq_9_2 -c dune cache trim --size=0B
-    - name: save dune cache
-      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    - name: save dune cache for master
+      if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
       uses: actions/cache/save@v4
       with:
         path: ~/.cache/dune
-        key: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}
+        key: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
+    # A cache saved by a pull request can only be restored by later runs
+    # of the same pull request.
+    - name: save dune cache for this pull request
+      if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+      uses: actions/cache/save@v4
+      with:
+        path: ~/.cache/dune
+        key: dune-alectryon-pr-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}-${{ github.run_attempt }}
     # Leave out the intermediate files, which are not part of the docs.
     - name: tar alectryon artifact
       run: tar -cf alectryon-html.tar -C _build/default --exclude='*.v.alectryon.json' --exclude='*.v.fcc.log' alectryon-html
