@@ -183,12 +183,38 @@ jobs:
       with:
         primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}
         restore-prefixes-first-match: nix-${{ runner.os }}-
+    # Restore the dune cache from the most recent master run, so that
+    # only files affected by a change are rebuilt.  The toolchain paths
+    # are part of dune's rule digests, but we also key on flake.lock to
+    # start afresh when the toolchain changes.
+    - name: restore dune cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/.cache/dune
+        key: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}
+        restore-keys: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
     - name: add problem matchers
       run: |
         echo "::add-matcher::etc/coq-scripts/github/alectryon-error.json"
     - name: Build alectryon docs with dune
+      # By default, dune does not cache the results of user rules, such
+      # as the alectryon rules.
+      env:
+        DUNE_CACHE: enabled
       run: |
         nix develop .#rocq_9_2 -c dune build @alectryon
+    # Trimming only removes entries that the build directory does not
+    # use, so this drops stale entries while keeping the current ones.
+    - name: trim dune cache
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+      run: |
+        nix develop .#rocq_9_2 -c dune cache trim --size=1GB
+    - name: save dune cache
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+      uses: actions/cache/save@v4
+      with:
+        path: ~/.cache/dune
+        key: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}
     - name: tar alectryon artifact
       run: tar -cf alectryon-html.tar -C _build/default alectryon-html
     - name: upload alectryon artifact
