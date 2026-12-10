@@ -215,8 +215,9 @@ jobs:
       with:
         path: ~/.cache/dune
         key: dune-alectryon-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ github.run_id }}
+    # Leave out the intermediate files, which are not part of the docs.
     - name: tar alectryon artifact
-      run: tar -cf alectryon-html.tar -C _build/default alectryon-html
+      run: tar -cf alectryon-html.tar -C _build/default --exclude='*.v.alectryon.json' --exclude='*.v.fcc.log' alectryon-html
     - name: upload alectryon artifact
       uses: actions/upload-artifact@v4
       with:
