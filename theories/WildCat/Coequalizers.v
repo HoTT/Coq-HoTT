@@ -167,18 +167,18 @@ Section InducedFromEquiv.
     (y : A) (h : cat_coeq $<~> y).
 
   (** A categorical equivalence out of a coequalizer induces a coequalizer structure on the codomain. *)
-  Local Instance cat_coeq_coeq_equiv : IsCatCoequalizer f g y
-    := cat_eq_equiv_eq (A:=A^op) (a:=b) (f:=f) (g:=g) cat_coeq y h.
+  Local Instance iscatcoequalizer_equiv_iscatcoequalizer : IsCatCoequalizer f g y
+    := iscatequalizer_equiv_iscatequalizer (A:=A^op) (a:=b) (f:=f) (g:=g) cat_coeq y h.
 
   (** The induced projection is given by composing with the equivalence. *)
-  Definition cat_coeq_proj_comp
+  Definition iscatcoequalizer_proj_comp
     : cat_coeq_proj (cat_coeq:=y) $== h $o cat_coeq_proj
-    := cat_eq_inj_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_coeq y h.
+    := iscatequalizer_inj_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_coeq y h.
 
   (** The induced recursion composed with the equivalence is the original recursion. *)
-  Definition cat_coeq_rec_comp {z : A} (k : b $-> z) (p : k $o f $== k $o g)
+  Definition iscatcoequalizer_rec_comp {z : A} (k : b $-> z) (p : k $o f $== k $o g)
     : cat_coeq_rec (cat_coeq:=y) k p $o h $== cat_coeq_rec k p
-    := cat_eq_corec_comp (A:=A^op) (he:=hasequivs_op) (a:=b) (f:=f) (g:=g)
+    := iscatequalizer_corec_comp (A:=A^op) (he:=hasequivs_op) (a:=b) (f:=f) (g:=g)
       cat_coeq y h k p.
 
 End InducedFromEquiv.

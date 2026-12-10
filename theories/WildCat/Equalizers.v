@@ -26,6 +26,17 @@ Proof.
   exact (cat_reassoc (glue $@R k)).
 Defined.
 
+Definition cat_eq_corec_inv_precomp {A : Type} `{Is1Cat A}
+  {a b : A} {f g : a $-> b}
+  {cat_eq : A} {cat_eq_inj : cat_eq $-> a}
+  (glue : f $o cat_eq_inj $== g $o cat_eq_inj)
+  {y : A} (h : y $-> cat_eq) (z : A)
+  : cat_eq_corec_inv f g cat_eq cat_eq_inj glue z $o fmap (opyon_0gpd z) h
+    $== cat_eq_corec_inv f g y (cat_eq_inj $o h) (cat_reassoc (glue $@R h)) z.
+Proof.
+  intros ?; rapply cat_assoc_opp.
+Defined.
+
 (** An equalizer is an object completing [f] and [g] to a commuting diagram such that the map above is an equivalence of 0-groupoids for each [z]. *)
 Class IsCatEqualizer {A : Type} `{Is1Cat A} {a b : A}
   (f g : a $-> b) (cat_eq : A)
@@ -195,31 +206,25 @@ Section InducedFromEquiv.
     (y : A) (h : y $<~> cat_eq).
 
   (** A categorical equivalence into an equalizer induces an equalizer structure on the domain. *)
-  Local Instance cat_eq_equiv_eq : IsCatEqualizer f g y.
+  Local Instance iscatequalizer_equiv_iscatequalizer : IsCatEqualizer f g y.
   Proof.
-    snapply Build_IsCatEqualizer.
+    snapply Build_IsCatEqualizer'.
     - exact (cat_eq_inj $o h).
     - exact (cat_eq_inj_postcomp_glue h).
-    - intros z k p.
-      exact (h^-1$ $o cat_eq_corec k p).
-    - intros z k p; cbn beta.
-      refine (_ $@ cat_eq_corec_beta_inj k p).
-      refine (cat_assoc _ _ _ $@ _).
-      apply cat_postwhisker.
-      apply compose_h_Vh.
-    - cbn beta; intros z k k' e.
-      napply (cate_monic_equiv h).
-      apply (isinj_equiv_0gpd cate_eq_corec_inv).
-      exact (cat_reassoc e).
+    - intro z.
+      snapply catie_homotopic.
+      + exact (cate_eq_corec_inv $o emap (opyon_0gpd z) h).
+      + napply compose_catie.
+      + napply cat_eq_corec_inv_precomp.
   Defined.
 
   (** The induced injection is given by composing with the equivalence. *)
-  Definition cat_eq_inj_comp
+  Definition iscatequalizer_inj_comp
     : cat_eq_inj (cat_eq:=y) $== cat_eq_inj $o h
     := Id _.
 
   (** The induced corecursion composed with the equivalence is the original corecursion. *)
-  Definition cat_eq_corec_comp {z : A} (k : z $-> a) (p : f $o k $== g $o k)
+  Definition iscatequalizer_corec_comp {z : A} (k : z $-> a) (p : f $o k $== g $o k)
     : h $o cat_eq_corec (cat_eq:=y) k p $== cat_eq_corec k p
     := compose_h_Vh _ _.
 

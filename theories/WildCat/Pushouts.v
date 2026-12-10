@@ -195,24 +195,24 @@ Section InducedFromEquiv.
     (y : A) (h : cat_po $<~> y).
 
   (** A categorical equivalence out of a pushout induces a pushout structure on the codomain. *)
-  Local Instance cat_po_equiv_po : IsCatPushout f g y
-    := cat_pb_equiv_pb (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
+  Local Instance iscatpushout_equiv_iscatpushout : IsCatPushout f g y
+    := iscatpullback_equiv_iscatpullback (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
 
   (** The induced first inclusion is given by composing with the equivalence. *)
-  Definition cat_po_in1_comp
+  Definition iscatpushout_in1_comp
     : cat_po_in1 (cat_po:=y) $== h $o cat_po_in1
-    := cat_pb_pr1_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
+    := iscatpullback_pr1_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
 
   (** The induced second inclusion is given by composing with the equivalence. *)
-  Definition cat_po_in2_comp
+  Definition iscatpushout_in2_comp
     : cat_po_in2 (cat_po:=y) $== h $o cat_po_in2
-    := cat_pb_pr2_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
+    := iscatpullback_pr2_comp (A:=A^op) (a:=b) (b:=c) (c:=a) (f:=f) (g:=g) cat_po y h.
 
   (** The induced recursion composing with the equivalence is the original recursion. *)
-  Definition cat_po_rec_comp {z : A}
+  Definition iscatpushout_rec_comp {z : A}
     (k1 : b $-> z) (k2 : c $-> z) (p : k1 $o f $== k2 $o g)
     : cat_po_rec (cat_po:=y) k1 k2 p $o h $== cat_po_rec k1 k2 p
-    := cat_pb_corec_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_po y h k1 k2 p.
+    := iscatpullback_corec_comp (A:=A^op) (a:=b) (f:=f) (g:=g) cat_po y h k1 k2 p.
 
 End InducedFromEquiv.
 

@@ -183,10 +183,10 @@ Section EquivConstructor.
     := Build_CatEquiv (cat_coprod_prod x _ _).
 
   Local Instance coprod_cat_prod : IsCoproduct x cat_prod
-    := cat_coprod_coprod_equiv _ cat_prod cate_cat_coprod_prod.
+    := iscatcoprod_equiv_iscatcoprod _ cat_prod cate_cat_coprod_prod.
 
   (** Mapping out of the coproduct using the universal property for the coproduct commutes with the equivalence. *)
-  Definition cat_coprod_coprod_equiv_comp {z : A} (f : forall i, x i $-> z)
+  Definition cat_coprod_rec_comp_coprod_prod {z : A} (f : forall i, x i $-> z)
     : cat_coprod_rec cat_prod f $o cate_cat_coprod_prod $== cat_coprod_rec cat_coprod f
     := compose_hV_h (cat_coprod_rec cat_coprod f) cate_cat_coprod_prod.
 
@@ -194,7 +194,7 @@ Section EquivConstructor.
     : cat_pr j $o cat_in i $== cat_coprod_prod_component x i j.
   Proof.
     refine ((_ $@L _) $@ _).
-    { refine (cat_in_comp _ _ _ _ $@ _).
+    { refine (iscatcoprod_in_comp _ _ _ _ $@ _).
     lhs' apply (cate_buildequiv_fun (cat_coprod_prod x _ _) $@R _).
     apply cat_coprod_beta. }
     apply cat_prod_beta.

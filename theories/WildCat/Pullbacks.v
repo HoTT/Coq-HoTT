@@ -30,6 +30,18 @@ Proof.
   exact (cat_reassoc (glue $@R k)).
 Defined.
 
+Definition cat_pb_corec_inv_precomp {A : Type} `{Is1Cat A}
+  {a b c : A} {f : a $-> c} {g : b $-> c}
+  {cat_pb : A} {cat_pb_pr1 : cat_pb $-> a} {cat_pb_pr2 : cat_pb $-> b}
+  (glue : f $o cat_pb_pr1 $== g $o cat_pb_pr2)
+  {y : A} (h : y $-> cat_pb) (z : A)
+  : cat_pb_corec_inv f g cat_pb cat_pb_pr1 cat_pb_pr2 glue z $o fmap (opyon_0gpd z) h
+    $== cat_pb_corec_inv f g y (cat_pb_pr1 $o h) (cat_pb_pr2 $o h)
+        (cat_reassoc (glue $@R h)) z.
+Proof.
+  split; apply cat_assoc_opp.
+Defined.
+
 (** A pullback is an object completing [f] and [g] to a commuting square such that the map above is an equivalence of 0-groupoids for each [z].  The name [Pullback] is used for the construction in Limits.Pullback, so we use [IsCatPullback] and [CatPullback] here. *)
 Class IsCatPullback {A : Type} `{Is1Cat A} {a b c : A}
   (f : a $-> c) (g : b $-> c) (cat_pb : A)
@@ -224,43 +236,31 @@ Section InducedFromEquiv.
     (y : A) (h : y $<~> cat_pb).
 
   (** A categorical equivalence into a pullback induces a pullback structure on the domain. *)
-  Local Instance cat_pb_equiv_pb : IsCatPullback f g y.
+  Local Instance iscatpullback_equiv_iscatpullback : IsCatPullback f g y.
   Proof.
-    snapply (Build_IsCatPullback f g y).
+    snapply (Build_IsCatPullback' f g y).
     - exact (cat_pb_pr1 $o h).
     - exact (cat_pb_pr2 $o h).
     - exact (cat_pb_pr_postcomp_glue h).
-    - intros z k1 k2 p.
-      exact (h^-1$ $o cat_pb_corec k1 k2 p).
-    - intros z k1 k2 p; cbn beta.
-      refine (_ $@ cat_pb_corec_beta_pr1 k1 k2 p).
-      refine (cat_assoc _ _ _ $@ _).
-      apply cat_postwhisker.
-      apply compose_h_Vh.
-    - intros z k1 k2 p; cbn beta.
-      refine (_ $@ cat_pb_corec_beta_pr2 k1 k2 p).
-      refine (cat_assoc _ _ _ $@ _).
-      apply cat_postwhisker.
-      apply compose_h_Vh.
-    - cbn beta; intros z k k' p1 p2.
-      napply (cate_monic_equiv h).
-      napply cat_pb_pr_eta.
-      + exact (cat_reassoc p1).
-      + exact (cat_reassoc p2).
+    - intro z.
+      snapply catie_homotopic.
+      + exact (cate_pb_corec_inv $o emap (opyon_0gpd z) h).
+      + napply compose_catie.
+      + napply cat_pb_corec_inv_precomp.
   Defined.
 
   (** The induced first projection is given by composing with the equivalence. *)
-  Definition cat_pb_pr1_comp
+  Definition iscatpullback_pr1_comp
     : cat_pb_pr1 (cat_pb:=y) $== cat_pb_pr1 $o h
     := Id _.
 
   (** The induced second projection is given by composing with the equivalence. *)
-  Definition cat_pb_pr2_comp
+  Definition iscatpullback_pr2_comp
     : cat_pb_pr2 (cat_pb:=y) $== cat_pb_pr2 $o h
     := Id _.
 
   (** The induced corecursion composed with the equivalence is the original corecursion. *)
-  Definition cat_pb_corec_comp {z : A} (k1 : z $-> a) (k2 : z $-> b)
+  Definition iscatpullback_corec_comp {z : A} (k1 : z $-> a) (k2 : z $-> b)
     (p : f $o k1 $== g $o k2)
     : h $o cat_pb_corec (cat_pb:=y) k1 k2 p $== cat_pb_corec k1 k2 p
     := compose_h_Vh _ _.
