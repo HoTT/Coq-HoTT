@@ -241,7 +241,7 @@ jobs:
           # For some reason, we get a stackoverflow. So we are lax
           # with making these.
           ulimit -s unlimited
-          make svg-file-dep-graphs -k || true
+          make -j"$(nproc)" svg-file-dep-graphs -k || true
           ## Try to make again to see errors
           make svg-file-dep-graphs -k || true
           # `dot` hates file-dep-graphs/hott-all.dot, because it's too big, and
