@@ -1,0 +1,94 @@
+name: Set up a Nix dev shell
+description: Install Nix and restore the binary cache for a selected flake dev shell.
+inputs:
+  shell:
+    description: Name under devShells for the current Nix system.
+    default: default
+  impure:
+    description: Allow impure evaluation of the dev shell.
+    default: 'false'
+  reuse-profile:
+    description: Reuse the cached profile on exact hits. Use only for pure shells fully determined by flake.nix and flake.lock.
+    default: 'false'
+outputs:
+  profile:
+    description: Path to the realized shell profile.
+    value: ${{ steps.shell.outputs.profile }}
+  environment:
+    description: Bash environment script for the realized shell.
+    value: ${{ steps.shell.outputs.environment }}
+  cache-key:
+    description: Cache key for the dev shell and its flake files.
+    value: ${{ steps.key.outputs.key }}
+  cache-path:
+    description: Local directory for restoring or publishing the binary cache.
+    value: ${{ steps.key.outputs.path }}
+  cache-hit:
+    description: Whether the current dev shell's cache was found.
+    value: ${{ steps.restore.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - uses: nixbuild/nix-quick-install-action@v35
+    - name: Compute the Nix cache key
+      id: key
+      shell: bash
+      env:
+        SHELL_NAME: ${{ inputs.shell }}
+        RUNNER_ARCH: ${{ runner.arch }}
+        FLAKE_HASH: ${{ hashFiles('flake.nix', 'flake.lock') }}
+      run: |
+        if [[ ! $SHELL_NAME =~ ^[a-zA-Z0-9_-]+$ ]]; then
+          echo "::error::Expected a dev shell name containing only letters, digits, underscores or hyphens"
+          exit 1
+        fi
+        # Do not evaluate the shell just to find its cache. The restored
+        # cache can supply the locked nixpkgs source used by evaluation.
+        prefix="nix-$RUNNER_OS-$RUNNER_ARCH-devshell-$SHELL_NAME-bin2"
+        echo "key=$prefix-$FLAKE_HASH" >> "$GITHUB_OUTPUT"
+        echo "prefix=$prefix-" >> "$GITHUB_OUTPUT"
+        echo "path=$RUNNER_TEMP/$prefix" >> "$GITHUB_OUTPUT"
+    - name: Restore the Nix binary cache
+      id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ steps.key.outputs.path }}
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+    - name: Realize the development shell
+      id: shell
+      shell: bash
+      env:
+        SHELL_NAME: ${{ inputs.shell }}
+        IMPURE: ${{ inputs.impure }}
+        REUSE_PROFILE: ${{ inputs.reuse-profile }}
+        CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
+        CACHE_PATH: ${{ steps.key.outputs.path }}
+      run: |
+        dir=$(mktemp -d "$RUNNER_TEMP/nix-shell.XXXXXX")
+        profile=$dir/profile
+        environment=$dir/environment.sh
+        flags=(--no-update-lock-file)
+        if [[ $IMPURE == true ]]; then flags+=(--impure); fi
+        cache=(--option extra-substituters "file://$CACHE_PATH?trusted=1")
+
+        prepare() {
+          nix print-dev-env --profile "$profile" "$@" > "$environment"
+        }
+
+        # The recorded store path is only valid for an exact, pure hit.
+        # If it is unavailable, evaluate the current flake instead.
+        if [[ $CACHE_HIT == true && $REUSE_PROFILE == true && $IMPURE != true && -f "$CACHE_PATH/shell-env-path" ]] &&
+          store_path=$(<"$CACHE_PATH/shell-env-path") &&
+          [[ $store_path =~ ^/nix/store/[0-9a-z]{32}-[a-zA-Z0-9+._?=-]+-env$ ]] &&
+          nix build "${cache[@]}" --no-link "$store_path" &&
+          prepare "$store_path"; then
+          echo "Reused the cached shell environment without evaluating the flake"
+        elif [[ -f "$CACHE_PATH/nix-cache-info" ]] &&
+          prepare "${flags[@]}" "${cache[@]}" ".#$SHELL_NAME"; then
+          :
+        else
+          prepare "${flags[@]}" ".#$SHELL_NAME"
+        fi
+        echo "profile=$profile" >> "$GITHUB_OUTPUT"
+        echo "environment=$environment" >> "$GITHUB_OUTPUT"
