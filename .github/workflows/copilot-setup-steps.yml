@@ -5,9 +5,11 @@ on:
   push:
     paths:
       - .github/workflows/copilot-setup-steps.yml
+      - .github/actions/nix-dev-shell/action.yml
   pull_request:
     paths:
       - .github/workflows/copilot-setup-steps.yml
+      - .github/actions/nix-dev-shell/action.yml
 
 jobs:
   # This job name is required by Copilot coding agent.
@@ -23,16 +25,9 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v35
-
-      - name: Restore Nix cache
-        uses: nix-community/cache-nix-action@v7
+      - uses: ./.github/actions/nix-dev-shell
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
-          gc-max-store-size-linux: 2G
-          save: false
-
-      - name: Enter Nix development shell
-        run: nix develop -c true
+          # The default is an alias for this shell. Share the cache that CI
+          # publishes under its explicit name.
+          shell: rocq_9_2
+          reuse-profile: 'true'
