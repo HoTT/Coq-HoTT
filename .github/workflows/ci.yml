@@ -72,6 +72,8 @@ jobs:
     steps:
     - name: Checkout repo
       uses: actions/checkout@v4
+      with:
+        submodules: recursive
     - name: Build HoTT
       uses: coq-community/docker-coq-action@v1.5.1
       with:
@@ -82,13 +84,23 @@ jobs:
           sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
-          make -j2
+          make -j"$(nproc)"
     - name: Revert permissions
       # to avoid a warning at cleanup time - https://github.com/coq-community/docker-coq-action#permissions
       if: ${{ always() }}
       run: sudo chown -R 1001:116 .
+    # Tar workspace files
+    - name: 'Tar .vo files'
+      run: tar -cf workspace.tar .
+    # We upload build artifacts for use by the documentation and validation jobs
+    - name: 'Upload Artifact'
+      uses: actions/upload-artifact@v4
+      with:
+        name: workspace-${{ matrix.coq-version }}
+        path: workspace.tar
 
-  # Main build which docs will run off
+  # Timed build, with errors and warnings reported as annotations.
+  # Only the supported version's workspace is uploaded, for doc-timing.
   build:
     strategy:
       fail-fast: false
@@ -125,13 +137,15 @@ jobs:
       if: ${{ always() }}
       run: sudo chown -R 1001:116 .
     # Tar workspace files
-    - name: 'Tar .vo files'
+    - name: 'Tar .vo and .timing files'
+      if: ${{ matrix.coq-version == env.coq-version-supported }}
       run: tar -cf workspace.tar .
-    # We upload build artifacts for use by documentation
+    # We upload build artifacts for use by doc-timing
     - name: 'Upload Artifact'
+      if: ${{ matrix.coq-version == env.coq-version-supported }}
       uses: actions/upload-artifact@v4
       with:
-        name: workspace-${{ matrix.coq-version }}
+        name: timed-workspace-${{ matrix.coq-version }}
         path: workspace.tar
 
   # Nix build
@@ -188,7 +202,7 @@ jobs:
 
   # dependency graph doc job
   doc-dep-graphs:
-    needs: build
+    needs: quick-build
     runs-on: ubuntu-latest
     steps:
     # Checkout branch
@@ -268,7 +282,7 @@ jobs:
   # doc-coqdoc job
   # This builds coqdoc and timing docs and uploads their artifacts
   doc-coqdoc:
-    needs: build
+    needs: quick-build
     runs-on: ubuntu-latest
     steps:
     # Checkout branch
@@ -321,7 +335,7 @@ jobs:
     # Download artifact
     - uses: actions/download-artifact@v4
       with:
-        name: workspace-${{ env.coq-version-supported }}
+        name: timed-workspace-${{ env.coq-version-supported }}
     # Unpack Tar
     - run: tar -xf workspace.tar
     # We use the coq docker so we don't have to build coq
@@ -354,7 +368,7 @@ jobs:
 
   # The coqchk job
   coqchk:
-    needs: build
+    needs: quick-build
     strategy:
       fail-fast: false
       matrix:
@@ -392,7 +406,7 @@ jobs:
 
   # Test install target
   install:
-    needs: build
+    needs: quick-build
     strategy:
       fail-fast: false
       matrix:
@@ -513,6 +527,9 @@ jobs:
     - uses: geekyeggo/delete-artifact@v5
       with:
         name: workspace-dev
+    - uses: geekyeggo/delete-artifact@v5
+      with:
+        name: timed-workspace-9.2
     # Delete documentation artifacts
     - uses: geekyeggo/delete-artifact@v5
       with:
