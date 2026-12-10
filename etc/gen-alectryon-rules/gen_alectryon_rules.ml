@@ -10,7 +10,6 @@
    alectryon-html/ and are emitted as-is. *)
 type dep =
   [ `File of string
-  | `Glob_rec of string
   | `Source_tree of string
   | `Alias of string
   | `Local of string
@@ -36,7 +35,6 @@ let item fmt s = Format.fprintf fmt "@ %s" s
 
 let pp_dep fmt = function
   | `File path -> item fmt ("../" ^ path)
-  | `Glob_rec pattern -> item fmt (Printf.sprintf "(glob_files_rec ../%s)" pattern)
   | `Source_tree dir -> item fmt (Printf.sprintf "(source_tree ../%s)" dir)
   | `Alias path -> item fmt (Printf.sprintf "(alias ../%s)" path)
   | `Local path -> item fmt path
@@ -100,18 +98,65 @@ let v_to_module path =
     Printf.eprintf "Warning: unexpected path %s (expected theories/ or contrib/)\n" path;
     String.concat "." parts
 
+(* -- Dependencies --------------------------------------------------------- *)
+
+module SSet = Set.Make (String)
+
+(* Read the output of [rocq dep] and return a table mapping each .v file to
+   the .vo files it requires directly.  Each line has the form
+   "a.vo a.glob ...: a.v b.vo c.vo ...". *)
+let read_direct_deps file =
+  let tbl = Hashtbl.create 1024 in
+  let words s = String.split_on_char ' ' s |> List.filter (( <> ) "") in
+  let is_vo w = Filename.check_suffix w ".vo" in
+  let ic = open_in file in
+  (try
+     while true do
+       let line = input_line ic in
+       match String.index_opt line ':' with
+       | None -> ()
+       | Some i ->
+         let lhs = words (String.sub line 0 i) in
+         let rhs = words (String.sub line (i + 1) (String.length line - i - 1)) in
+         match List.find_opt is_vo lhs with
+         | None -> ()
+         | Some vo ->
+           Hashtbl.replace tbl (Filename.chop_suffix vo ".vo" ^ ".v")
+             (List.filter is_vo rhs)
+     done
+   with End_of_file -> close_in ic);
+  tbl
+
+(* The .vo files that fcc needs in its sandbox to check [vfile]: the
+   transitive closure of its direct dependencies. *)
+let vo_closure direct =
+  let memo = Hashtbl.create 1024 in
+  let rec go vfile =
+    match Hashtbl.find_opt memo vfile with
+    | Some s -> s
+    | None ->
+      let deps = Option.value ~default:[] (Hashtbl.find_opt direct vfile) in
+      let s =
+        List.fold_left (fun acc vo ->
+          SSet.union acc (SSet.add vo (go (Filename.chop_suffix vo ".vo" ^ ".v"))))
+          SSet.empty deps
+      in
+      Hashtbl.replace memo vfile s;
+      s
+  in
+  go
+
 (* -- Rule construction -------------------------------------------------- *)
 
-let extraction_rule vfile : stanza =
+let extraction_rule closure vfile : stanza =
   let m = v_to_module vfile in
   `Rule (
     [m ^ ".v.alectryon.json"; m ^ ".v.fcc.log"],
     [ `Sandbox
     ; `File vfile
     ; `File "_CoqProject"
-    ; `Glob_rec "theories/*.vo"
-    ; `Glob_rec "contrib/*.vo"
-    ; `File "etc/gen-alectryon-rules/goaldump-to-alectryon.py" ],
+    ; `File "etc/gen-alectryon-rules/goaldump-to-alectryon.py" ]
+    @ List.map (fun vo -> `File vo) (SSet.elements (closure vfile)),
     `In_project (`Progn [
       `Outputs_to (Printf.sprintf "alectryon-html/%s.v.fcc.log" m,
         `Atom (Printf.sprintf "(run fcc --root=%%{project_root} --no_vo \
@@ -154,10 +199,12 @@ let pygments_rule : stanza =
 let () =
   let fmt = Format.std_formatter in
   let files = find_v_files ["theories"; "contrib"] in
+  (* The single argument is the output of [rocq dep] on [files]. *)
+  let closure = vo_closure (read_direct_deps Sys.argv.(1)) in
 
   let per_file_rules =
     List.concat_map (fun vfile ->
-      [extraction_rule vfile; rendering_rule vfile]
+      [extraction_rule closure vfile; rendering_rule vfile]
     ) files
   in
   let asset_rules =
