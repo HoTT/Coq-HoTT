@@ -481,11 +481,10 @@ Proof.
 Defined.
 
 (** Conversely, this property characterizes hprops. *)
-Theorem hprop_allpath (A : Type)
-  : (forall (x y : A), x = y) -> IsHProp A.
+Theorem hprop_allpath (A : Type) (H : forall (x y : A), x = y)
+  : IsHProp A.
 Proof.
-  intros H; apply istrunc_S; intros x y.
-  napply contr_paths_contr.
+  apply hprop_inhabited_contr; intro x.
   exact (Build_Contr _ x (H x)).
 Defined.
 
