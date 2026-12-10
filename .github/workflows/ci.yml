@@ -54,6 +54,13 @@ jobs:
         coq_version: ${{ matrix.coq-version }}
         ocaml_version: ${{ env.ocaml-version }}
         export: 'OPAMWITHTEST'
+        # The action's default script, but using all the runner's CPUs
+        # instead of -j 2.
+        script: |
+          startGroup "Build"
+            opam install -y -v -j "$(nproc)" $PACKAGE
+            opam list
+          endGroup
       env:
         OPAMWITHTEST: 'true'
 
