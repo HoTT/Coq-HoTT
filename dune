@@ -52,9 +52,24 @@
 ; Alectryon documentation
 ; Run with: dune build @alectryon
 
+; Dependencies between the library files, so that each alectryon rule
+; depends only on the .vo files it needs.
+
+(rule
+ (target alectryon_deps.txt)
+ (deps
+  (:v
+   (glob_files_rec theories/*.v)
+   (glob_files_rec contrib/*.v)))
+ (action
+  (with-stdout-to
+   %{target}
+   (run rocq dep -R theories HoTT -Q contrib HoTT_Contrib %{v}))))
+
 (rule
  (target alectryon_rules.sexp)
  (deps
+  alectryon_deps.txt
   (glob_files_rec theories/*.v)
   (glob_files_rec contrib/*.v))
  (action
@@ -62,7 +77,7 @@
    %{target}
    (chdir
     %{project_root}
-    (run etc/gen-alectryon-rules/gen_alectryon_rules.exe)))))
+    (run etc/gen-alectryon-rules/gen_alectryon_rules.exe alectryon_deps.txt)))))
 
 (subdir
  alectryon-html

@@ -57,10 +57,18 @@ dune build alectryon-html/HoTT.WildCat.Core.html
 
 The rules are generated dynamically using dune's `dynamic_include` feature:
 
-1. `gen_alectryon_rules.exe` scans `theories/` and `contrib/` for `.v` files
-2. It outputs dune rules in S-expression format to `alectryon_rules.sexp`
-3. The main `dune` file includes these rules via `(dynamic_include
+1. `rocq dep` writes the dependencies between the library files to
+   `alectryon_deps.txt`
+2. `gen_alectryon_rules.exe` scans `theories/` and `contrib/` for `.v` files
+   and reads `alectryon_deps.txt`
+3. It outputs dune rules in S-expression format to `alectryon_rules.sexp`
+4. The main `dune` file includes these rules via `(dynamic_include
    ../alectryon_rules.sexp)` in the `alectryon-html` subdirectory
+
+Each `fcc` rule depends only on the `.vo` files in the transitive closure of
+its file's imports, so `fcc` can start as soon as those are compiled, and a
+change to one file only reruns `fcc` on the files that depend on it.
 
 Each rule uses `(sandbox always)` to ensure parallel builds don't interfere
 with each other, since `fcc` writes intermediate files next to the source.
+The sandbox also ensures that each rule declares every `.vo` file it uses.
