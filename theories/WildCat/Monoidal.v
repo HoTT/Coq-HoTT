@@ -1,6 +1,6 @@
 Require Import Basics.Overture Basics.Tactics Types.Forall.
 Require Import WildCat.Core WildCat.Bifunctor WildCat.Prod WildCat.Equiv.
-Require Import WildCat.NatTrans WildCat.Opposite.
+Require Import WildCat.NatTrans WildCat.Opposite WildCat.MonicEpic.
 
 (** * Monoidal Categories *)
 

@@ -1,5 +1,5 @@
 From HoTT.Basics Require Import Equivalences Overture Tactics.
-From HoTT.WildCat Require Import Core Equiv EquivGpd NatTrans
+From HoTT.WildCat Require Import Core Equiv EquivGpd NatTrans MonicEpic
                                  Yoneda ZeroGroupoid Opposite Equalizers.
 
 (** * Categories with coequalizers *)

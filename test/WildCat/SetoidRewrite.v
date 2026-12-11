@@ -1,5 +1,5 @@
 From HoTT Require Import Basics.Overture Basics.Tactics.
-From HoTT.WildCat Require Import Core NatTrans Equiv SetoidRewrite.
+From HoTT.WildCat Require Import Core MonicEpic NatTrans Equiv SetoidRewrite.
 
 (** * Examples and tests of setoid rewriting *)
 

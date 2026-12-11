@@ -1,5 +1,5 @@
 From HoTT.Basics Require Import Overture Equivalences Tactics.
-From HoTT.WildCat Require Import Core SetoidRewrite AbEnriched EpiStable.
+From HoTT.WildCat Require Import Core MonicEpic SetoidRewrite AbEnriched EpiStable.
 From HoTT.Spaces Require Import Nat.Core Finite.Fin.
 
 Local Open Scope mc_add_scope.

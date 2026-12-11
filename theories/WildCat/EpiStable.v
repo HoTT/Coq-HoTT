@@ -1,7 +1,7 @@
 From HoTT.Basics Require Import Overture Tactics Equivalences.
 From HoTT.WildCat Require Import Core SetoidRewrite Equiv EquivGpd PointedCat
   Yoneda Graph ZeroGroupoid Pullbacks
-  AbEnriched FunctorCat.
+  AbEnriched FunctorCat MonicEpic.
 
 (** * Epi-stable categories *)
 
