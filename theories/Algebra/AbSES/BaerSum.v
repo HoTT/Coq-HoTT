@@ -1,9 +1,9 @@
-From HoTT Require Import Basics Types.
+From HoTT Require Import Basics Types Truncations.Core.
 From HoTT.WildCat Require Import Core Universe Opposite Bifunctor.
-Require Import Pointed.Core.
+Require Import Pointed.Core Colimits.Quotient Limits.Pullback.
 Require Import AbGroups.AbelianGroup AbGroups.Biproduct AbGroups.AbHom.
 Require Import AbSES.Core AbSES.Pullback AbSES.Pushout AbSES.DirectSum.
-Require Import Homotopy.HSpace.Core.
+Require Import Homotopy.ExactSequence Homotopy.HSpace.Core Homotopy.HSpace.Coherent.
 
 Local Open Scope mc_scope.
 Local Open Scope mc_add_scope.
@@ -93,19 +93,61 @@ Proof.
   exact (ap (abses_pullback _) (abses_directsum_distributive_pullbacks f g)).
 Defined.
 
-(** The Baer sum is commutative. *)
-Lemma baer_sum_commutative `{Univalence} {A B : AbGroup} (E F : AbSES B A)
-  : abses_baer_sum E F = abses_baer_sum F E.
+(** The Baer sum is commutative, as path data. *)
+Definition baer_sum_commutative' `{Univalence} {A B : AbGroup} (E F : AbSES B A)
+  : abses_baer_sum E F $== abses_baer_sum F E.
 Proof.
-  unfold abses_baer_sum.
   (* The next line uses that [direct_sum_swap $o ab_diagonal] is definitionally equal to [ab_diagonal]: *)
-  refine (_ @ abses_pullback_compose ab_diagonal direct_sum_swap _).
-  refine (ap (abses_pullback ab_diagonal) _).
-  refine (ap (fun f => abses_pushout f _) ab_codiagonal_swap^ @ _).
-  refine ((abses_pushout_compose _ _ _) @ _).
-  refine (ap _ (abses_pushout_is_pullback (abses_swap_morphism E F)) @ _).
-  unfold abses_swap_morphism, component3.
-  apply abses_pushout_pullback_reorder.
+  refine (abses_pullback_compose' ab_diagonal direct_sum_swap _ $o _).
+  refine (fmap (abses_pullback ab_diagonal) _).
+  refine (abses_pushout_pullback_reorder' _ _ _ $o _).
+  refine (fmap (abses_pushout ab_codiagonal)
+            (abses_pushout_is_pullback' (abses_swap_morphism E F)) $o _).
+  refine (abses_pushout_compose' _ _ _ $o _).
+  exact (abses_pushout_homotopic' ab_codiagonal (ab_codiagonal $o direct_sum_swap)
+           (fun a => abgroup_commutative _ (fst a) (snd a)) _).
+Defined.
+
+(** The Baer sum is commutative. *)
+Definition baer_sum_commutative `{Univalence} {A B : AbGroup} (E F : AbSES B A)
+  : abses_baer_sum E F = abses_baer_sum F E
+  := equiv_path_abses_iso (baer_sum_commutative' E F).
+
+(** The commutativity of the Baer sum is trivial on the diagonal. *)
+Definition baer_sum_commutative_diag `{Univalence} {A B : AbGroup} (E : AbSES B A)
+  : baer_sum_commutative E E = idpath.
+Proof.
+  refine (ap equiv_path_abses_iso (x:=baer_sum_commutative' E E) (y:=Id _) _
+          @ equiv_path_abses_1).
+  tapply path_hom.
+  intros [y [b p]].
+  srapply equiv_path_pullback_hset; split.
+  2: exact (snd (baer_sum_commutative' E E).2 (y; (b; p)))^.
+  revert y b p.
+  srapply Quotient_ind_hprop; intros [a [e1 e2]] b p.
+  (* The swap takes the class of [(a, (e1, e2))] to the class of [(a, (e2, e1))]. *)
+  simpl.
+  refine (ap (class_of _) (_ : _ = (a, (e2, e1))) @ _).
+  { apply path_prod'; [ | apply path_prod' ]; simpl.
+    1: exact (grp_unit_r _ @ grp_unit_r _ @ grp_unit_r _ @ grp_unit_r _).
+    all: lhs napply grp_unit_l; lhs napply grp_unit_l.
+    all: lhs napply (ap (fun z => z + _)
+                       (ap (inclusion E) (grp_unit_l _) @ grp_homo_unit _)).
+    all: exact (grp_unit_l _ @ grp_unit_l _ @ grp_unit_l _). }
+  (* Both [e1] and [e2] lie over [b], so [- e2 + e1] comes from [A]. *)
+  apply qglue.
+  srefine (Trunc_functor (-1) _
+             (isexact_preimage _ (inclusion E) (projection E) (- e2 + e1) _)).
+  - intros [a0 q].
+    exists (a0, - a0).
+    apply path_prod'; [ | apply path_prod' ]; simpl.
+    + exact (ap (fun z => - z) (grp_inv_r _) @ grp_inv_unit @ (grp_inv_l _)^).
+    + exact q.
+    + exact (grp_homo_inv _ _ @ ap (fun z => - z) q @ grp_inv_op _ _
+             @ ap (fun z => _ + z) (grp_inv_inv _)).
+  - refine (grp_homo_op _ _ _ @ ap011 (+) _ _ @ grp_inv_l _).
+    + exact (grp_homo_inv _ _ @ ap (fun z => - z) ((grp_unit_l _)^ @ ap snd p)).
+    + exact ((grp_unit_l _)^ @ ap fst p).
 Defined.
 
 (** The right unit law for the Baer sum says that for all [E : AbSES B A], [E + E_0 = E], where [E_0] is the split short exact sequence. *)
@@ -218,7 +260,7 @@ Proof.
   apply baer_sum_commutative.
 Defined.
 
-(** The Baer sum makes [AbSES B A] into an H-space. (In fact, a coherent H-space, but we leave that for now.) *)
+(** The Baer sum makes [AbSES B A] into an H-space. *)
 Instance ishspace_abses `{Univalence} {B A : AbGroup}
   : IsHSpace (AbSES B A).
 Proof.
@@ -227,6 +269,11 @@ Proof.
   - intro; apply baer_sum_unit_l.
   - intro; apply baer_sum_unit_r.
 Defined.
+
+(** This H-space structure is coherent. *)
+Instance iscoherent_abses `{Univalence} {B A : AbGroup}
+  : IsCoherent (AbSES B A)
+  := whiskerR (baer_sum_commutative_diag _) _ @ concat_1p _.
 
 Instance is0bifunctor_abses `{Univalence}
   : Is0Bifunctor (AbSES : AbGroup^op -> AbGroup -> pType)
