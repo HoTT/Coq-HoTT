@@ -5,51 +5,56 @@ Require Import
 Local Open Scope mc_mult_scope.
 Generalizable Variables G H A B C f g.
 
-(** Cancellation with one-sided inverse and unit laws does not require a group or set truncation. *)
-Section inverse_cancellation.
-  Local Open Scope path_scope.
+(** ** Equations with minimal algebraic laws *)
 
-  Definition sgop_inv_g_Vg {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !LeftIdentity op e,
-      !RightInverse op i e} (x y : A)
+Section group_props.
+  (** We make many assumptions here, but each result will only depend on the assumptions used in its proof.  Note that we do not assume that [G] is a set. *)
+  Context {G : Type} `{op : SgOp G} `{unit : MonUnit G}
+    `{i : Inverse G} `{!Associative (.*.), !Commutative (.*.), !LeftIdentity (.*.) mon_unit,
+      !RightIdentity (.*.) mon_unit, !LeftInverse (.*.) (^) mon_unit,
+      !RightInverse (.*.) (^) mon_unit}.
+
+  Definition sgop_inv_g_Vg (x y : G)
     : x * (i x * y) = y
     := simple_associativity _ _ _
         @ ap (.* y) (right_inverse x)
         @ left_identity y.
 
-  Definition sgop_inv_V_gg {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !LeftIdentity op e,
-      !LeftInverse op i e} (x y : A)
+  Definition sgop_inv_V_gg (x y : G)
     : i x * (x * y) = y
     := simple_associativity _ _ _
         @ ap (.* y) (left_inverse x)
         @ left_identity y.
 
-  Definition sgop_inv_gV_g {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !RightIdentity op e,
-      !LeftInverse op i e} (x y : A)
+  Definition sgop_inv_gV_g (x y : G)
     : (x * i y) * y = x
     := (simple_associativity _ _ _)^
         @ ap (x *.) (left_inverse y)
         @ right_identity x.
 
-  Definition sgop_inv_gg_V {A : Type} `{op : SgOp A}
-    {e : A} {i : A -> A}
-    `{!Associative op, !RightIdentity op e,
-      !RightInverse op i e} (x y : A)
+  Definition sgop_inv_gg_V (x y : G)
     : (x * y) * i y = x
     := (simple_associativity _ _ _)^
         @ ap (x *.) (right_inverse y)
         @ right_identity x.
 
-End inverse_cancellation.
+  Lemma swap_middle (a b c d : G)
+    : (a * b) * (c * d) = (a * c) * (b * d).
+  Proof.
+    lhs_V rapply simple_associativity.
+    rhs_V rapply simple_associativity.
+    apply (ap (a *.)).
+    lhs rapply simple_associativity.
+    rhs rapply simple_associativity.
+    exact (ap (.* d) (commutativity b c)).
+  Qed.
 
-(** The properties in this section can also be proved without assuming that [G] is set-truncated, but currently typeclass inference can fail to find these results for rings if proved without the [IsGroup] hypothesis. *)
-Section group_props.
-  Context `{IsGroup G}.
+  Lemma inverse_telescope (x y z : G)
+    : (x * i y) * (y * i z) = x * i z.
+  Proof.
+    lhs rapply simple_associativity.
+    exact (ap (fun w => w * i z) (sgop_inv_gV_g x y)).
+  Qed.
 
   (** Group inverses are involutive *)
   #[export] Instance inverse_involutive : Involutive (^).
@@ -104,11 +109,22 @@ End group_props.
 Section abgroup_props.
   Local Open Scope mc_add_scope.
 
-  Lemma negate_sg_op_distr `{IsAbGroup G} x y : -(x + y) = -x + -y.
+  Context {G : Type} `{op : SgOp G} `{unit : MonUnit G}
+    `{i : Inverse G} `{!Associative (+), !Commutative (+),
+      !LeftIdentity (+) 0, !RightIdentity (+) 0,
+      !LeftInverse (+) (-) 0, !RightInverse (+) (-) 0}.
+
+  Lemma negate_sg_op_distr x y : -(x + y) = -x + -y.
   Proof.
-    path_via (-y + -x).
-    - rapply inverse_sg_op.
-    - apply commutativity.
+    exact (inverse_sg_op x y @ commutativity _ _).
+  Qed.
+
+  Lemma common_left_cancel (x y z : G) : (z + x) - (z + y) = x - y.
+  Proof.
+    lhs rapply (ap (sg_op (z + x)) (negate_sg_op_distr z y)).
+    lhs rapply swap_middle.
+    lhs exact (ap (fun w => w + (x - y)) (right_inverse z)).
+    rapply left_identity.
   Qed.
 
   Local Close Scope mc_add_scope.

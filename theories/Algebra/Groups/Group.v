@@ -157,7 +157,7 @@ Proof.
   apply left_identity.
 Defined.
 Global Opaque right_inverse_left_inverse.
-  
+
 (** With other assumptions, the right identity law follows from the left identity law. *)
 Definition right_identity_left_identity (G : Type) `{IsHSet G}
   `(SgOp G, MonUnit G, Inverse G, !Associative (.*.),
@@ -501,21 +501,21 @@ Section GroupEquations.
 
   (** Inverses distribute over the group operation. *)
   Definition grp_inv_op : (x * y)^ = y^ * x^ := inverse_sg_op x y.
-  
+
   (** The inverse of the unit is the unit. *)
   Definition grp_inv_unit : mon_unit^ = mon_unit := inverse_mon_unit (G :=G).
 
   Definition grp_inv_V_gg : x^ * (x * y) = y
-    := grp_assoc _ _ _ @ ap (.* y) (grp_inv_l x) @ grp_unit_l y.
+    := sgop_inv_V_gg x y.
 
   Definition grp_inv_g_Vg : x * (x^ * y) = y
-    := grp_assoc _ _ _ @ ap (.* y) (grp_inv_r x) @ grp_unit_l y.
+    := sgop_inv_g_Vg x y.
 
   Definition grp_inv_gg_V : (x * y) * y^ = x
-    := (grp_assoc _ _ _)^ @ ap (x *.) (grp_inv_r y) @ grp_unit_r x.
+    := sgop_inv_gg_V x y.
 
   Definition grp_inv_gV_g : (x * y^) * y = x
-    := (grp_assoc _ _ _)^ @ ap (x *.) (grp_inv_l y) @ grp_unit_r x.
+    := sgop_inv_gV_g x y.
 
   Definition grp_1g_g1 : x = y <~> 1 * x = y * 1
     := equiv_concat_r (grp_unit_r _)^ _ oE equiv_concat_l (grp_unit_l _) _.
@@ -580,22 +580,22 @@ Section GroupMovement.
 
   Definition grp_moveL_1M : x * y^ = 1 <~> x = y
     := equiv_concat_r (grp_unit_l _) _ oE grp_moveL_gM.
-  
+
   Definition grp_moveL_M1 : y^ * x = 1 <~> x = y
     := equiv_concat_r (grp_unit_r _) _ oE grp_moveL_Mg.
-  
+
   Definition grp_moveL_1V : x * y = 1 <~> x = y^
     := equiv_concat_r (grp_unit_l _) _ oE grp_moveL_gV.
-  
+
   Definition grp_moveL_V1 : y * x = 1 <~> x = y^
     := equiv_concat_r (grp_unit_r _) _ oE grp_moveL_Vg.
 
   Definition grp_moveR_1M : 1 = y * x^ <~> x = y
     := (equiv_concat_l (grp_unit_l _) _)^-1 oE grp_moveR_gM.
-  
+
   Definition grp_moveR_M1 : 1 = x^ * y <~> x = y
     := (equiv_concat_l (grp_unit_r _) _)^-1 oE grp_moveR_Mg.
-  
+
   Definition grp_moveR_1V : 1 = y * x <~> x^ = y
     := (equiv_concat_l (grp_unit_l _) _)^-1 oE grp_moveR_gV.
 
@@ -821,7 +821,7 @@ Proof.
   snapply isequiv_homotopic.
   1: exact (equiv_path_grouphomomorphism^-1%equiv).
   1: exact _.
-  intros []; reflexivity. 
+  intros []; reflexivity.
 Defined.
 
 (** Group isomorphisms become equivalences in the category of groups. *)
