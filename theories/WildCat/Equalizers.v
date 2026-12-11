@@ -284,43 +284,6 @@ Proof.
   exact (isinj_equiv_0gpd cate_eq_corec_inv p).
 Defined.
 
-(** A strong monomorphism is a monomorphism which has the right lifting property against epimorphisms. *)
-
-(** TODO: The topic of strong monics is not about equalizers. If this will ever be expanded upon in the future, then it should get its own file. *)
-
-Class StrongMonic {A : Type} `{Is1Cat A} {a b : A} (m : a $-> b) := {
-  ismonic_strongmonic :: Monic m;
-  rlp_strongmonic {a' b'} {e : a' $->> b'} {u : a' $-> a} {v : b' $-> b}
-    (sq : v $o e $== m $o u) : b' $-> a;
-  rlp_lcomm_strongmonic {a' b'} {e : a' $->> b'} {u : a' $-> a} {v : b' $-> b}
-    (sq : v $o e $== m $o u) : m $o rlp_strongmonic sq $== v
-}.
-
-Arguments rlp_strongmonic {A _ _ _ _ a b m _ a' b' e u v} sq.
-Arguments rlp_lcomm_strongmonic {A _ _ _ _ a b m _ a' b' e u v} sq.
-
-Definition rlp_ucomm_strongmonic {A : Type} `{Is1Cat A} {a b : A}
-  {m : a $-> b} `{!StrongMonic m} {a' b'} {e : a' $->> b'}
-  {u : a' $-> a} {v : b' $-> b} (sq : v $o e $== m $o u)
-  : rlp_strongmonic sq $o e $== u.
-Proof.
-  rapply (ismonic m).
-  lhs' napply cat_assoc_opp.
-  lhs' napply (rlp_lcomm_strongmonic sq $@R e).
-  exact sq.
-Defined.
-
-Definition rlp_unique_strongmonic {A : Type} `{Is1Cat A} {a b : A}
-  {m : a $-> b} `{!StrongMonic m} {a' b'} {e : a' $->> b'}
-  {u : a' $-> a} {v : b' $-> b} (sq : v $o e $== m $o u)
-  {h : b' $-> a} (ltr : m $o h $== v)
-  : rlp_strongmonic sq $== h.
-Proof.
-  rapply (ismonic m).
-  lhs' napply rlp_lcomm_strongmonic.
-  exact ltr^$.
-Defined.
-
 (** The map [cat_eq_inj] is a strong monic. *)
 Instance strongmonic_equalizer {A : Type} `{Is1Cat A} {a b : A}
   (f g : a $-> b) {cat_eq : A} `{!IsCatEqualizer f g cat_eq}

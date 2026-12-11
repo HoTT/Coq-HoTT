@@ -125,3 +125,84 @@ Section Epimorphisms.
 End Epimorphisms.
 
 Notation "P' $->> P" := (Epi P' P) (at level 99).
+
+(** ** Strong monomorphisms *)
+
+(** A strong monomorphism is a monomorphism which has the right lifting property against epimorphisms. *)
+
+Class StrongMonic {A : Type} `{Is1Cat A} {a b : A} (m : a $-> b) := {
+  ismonic_strongmonic :: Monic m;
+  rlp_strongmonic {a' b'} {e : a' $->> b'} {u : a' $-> a} {v : b' $-> b}
+    (sq : v $o e $== m $o u) : b' $-> a;
+  rlp_lcomm_strongmonic {a' b'} {e : a' $->> b'} {u : a' $-> a} {v : b' $-> b}
+    (sq : v $o e $== m $o u) : m $o rlp_strongmonic sq $== v
+}.
+
+Arguments rlp_strongmonic {A _ _ _ _ a b m _ a' b' e u v} sq.
+Arguments rlp_lcomm_strongmonic {A _ _ _ _ a b m _ a' b' e u v} sq.
+
+Section StrongMonomorphisms.
+
+  Context {A : Type} `{Is1Cat A} {a b : A}.
+
+  Definition rlp_ucomm_strongmonic {m : a $-> b} `{!StrongMonic m}
+    {a' b'} {e : a' $->> b'} {u : a' $-> a} {v : b' $-> b}
+    (sq : v $o e $== m $o u)
+    : rlp_strongmonic sq $o e $== u.
+  Proof.
+    rapply (ismonic m).
+    lhs' napply cat_assoc_opp.
+    lhs' napply (rlp_lcomm_strongmonic sq $@R e).
+    exact sq.
+  Defined.
+
+  Definition rlp_unique_strongmonic {m : a $-> b} `{!StrongMonic m}
+    {a' b'} {e : a' $->> b'} {u : a' $-> a} {v : b' $-> b}
+    (sq : v $o e $== m $o u) {h : b' $-> a} (ltr : m $o h $== v)
+    : rlp_strongmonic sq $== h.
+  Proof.
+    rapply (ismonic m).
+    lhs' napply rlp_lcomm_strongmonic.
+    exact ltr^$.
+  Defined.
+
+End StrongMonomorphisms.
+
+(** ** Strong epimorphisms *)
+
+(** A strong epimorphism is an epimorphism which has the left lifting property against monomorphisms. *)
+
+Class StrongEpic {A : Type} `{Is1Cat A} {a b : A} (e : a $-> b)
+  := isstrongepic :: StrongMonic (A:=A^op) (a:=b) e.
+
+Section StrongEpimorphisms.
+
+  Context {A : Type} `{Is1Cat A} {a b : A}.
+
+  #[export]
+  Instance isepic_strongepic (e : a $-> b) `{!StrongEpic e}
+    : Epic e
+    := ismonic_strongmonic (A:=A^op) (a:=b) (m:=e).
+
+  Definition llp_strongepic {e : a $-> b} `{!StrongEpic e}
+    {a' b' : A} {m : a' $>-> b'} {u : a $-> a'} {v : b $-> b'}
+    (sq : m $o u $== v $o e) : b $-> a'
+    := rlp_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq.
+
+  Definition llp_ucomm_strongepic {e : a $-> b} `{!StrongEpic e}
+    {a' b' : A} {m : a' $>-> b'} {u : a $-> a'} {v : b $-> b'}
+    (sq : m $o u $== v $o e) : llp_strongepic sq $o e $== u
+    := rlp_lcomm_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq.
+
+  Definition llp_lcomm_strongepic {e : a $-> b} `{!StrongEpic e}
+    {a' b' : A} {m : a' $>-> b'} {u : a $-> a'} {v : b $-> b'}
+    (sq : m $o u $== v $o e) : m $o llp_strongepic sq $== v
+    := rlp_ucomm_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq.
+
+  Definition llp_unique_strongepic {e : a $-> b} `{!StrongEpic e}
+    {a' b' : A} {m : a' $>-> b'} {u : a $-> a'} {v : b $-> b'}
+    (sq : m $o u $== v $o e) {h : b $-> a'} (utr : h $o e $== u)
+    : llp_strongepic sq $== h
+    := rlp_unique_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq utr.
+
+End StrongEpimorphisms.

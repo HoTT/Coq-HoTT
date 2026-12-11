@@ -216,41 +216,6 @@ Instance epic_cat_coequalizer {A : Type} `{Is1Cat A}
   : Epic cat_coeq_proj
   := monic_cat_equalizer (A:=A^op) (a:=b) f g.
 
-(** A strong epimorphism is an epimorphism which has the left lifting property against monomorphisms. *)
-
-Class StrongEpic {A : Type} `{Is1Cat A} {a b : A} (e : a $-> b)
-  := isstrongepic :: StrongMonic (A:=A^op) (a:=b) e.
-
-Instance isepic_strongepic {A : Type} `{Is1Cat A} {a b : A}
-  (e : a $-> b) `{!StrongEpic e}
-  : Epic e
-  := ismonic_strongmonic (A:=A^op) (a:=b) (m:=e).
-
-Definition llp_strongepic {A : Type} `{Is1Cat A} {a b : A}
-  {e : a $-> b} `{!StrongEpic e}
-  {a' b' : A} {m : a' $>-> b'} {u : a $-> a'} {v : b $-> b'}
-  (sq : m $o u $== v $o e) : b $-> a'
-  := rlp_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq.
-
-Definition llp_ucomm_strongepic {A : Type} `{Is1Cat A} {a b : A}
-  {e : a $-> b} `{!StrongEpic e} {a' b' : A} {m : a' $>-> b'}
-  {u : a $-> a'} {v : b $-> b'}
-  (sq : m $o u $== v $o e) : llp_strongepic sq $o e $== u
-  := rlp_lcomm_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq.
-
-Definition llp_lcomm_strongepic {A : Type} `{Is1Cat A} {a b : A}
-  {e : a $-> b} `{!StrongEpic e} {a' b' : A} {m : a' $>-> b'}
-  {u : a $-> a'} {v : b $-> b'} (sq : m $o u $== v $o e)
-  : m $o llp_strongepic sq $== v
-  := rlp_ucomm_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq.
-
-Definition llp_unique_strongepic {A : Type} `{Is1Cat A} {a b : A}
-  {e : a $-> b} `{!StrongEpic e} {a' b' : A} {m : a' $>-> b'}
-  {u : a $-> a'} {v : b $-> b'} (sq : m $o u $== v $o e)
-  {h : b $-> a'} (utr : h $o e $== u)
-  : llp_strongepic sq $== h
-  := rlp_unique_strongmonic (A:=A^op) (a:=b) (m:=e) (a':=b') (b':=a') sq utr.
-
 (** The map [cat_coeq_proj] is a strong epic. *)
 Instance strongepic_coequalizer {A : Type} `{Is1Cat A} {a b : A}
   (f g : a $-> b) {cat_coeq : A} `{!IsCatCoequalizer f g cat_coeq}
