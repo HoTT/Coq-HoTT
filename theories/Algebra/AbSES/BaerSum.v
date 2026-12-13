@@ -40,7 +40,7 @@ Definition abses_pushout_pullback_reorder' `{Univalence} {A A' B B' : AbGroup}
 Proof.
   (* There are morphisms [Eg -> E] and [E -> fE] by definition of the pullback and pushout. We define [F : Eg -> fE] to be the composite. Its first and third components are [f o id] and [id o g]. *)
   pose (F := absesmorphism_compose (abses_pushout_morphism E f) (abses_pullback_morphism E g)).
-  (* We change [F] to a morphism that is the same except that the first and third components are [f] and [g]. Then [abses_pushout_is_pullback] shows that the pushout of [Eg] along [f] is equal to the pullback of [fE] along [g]. *)
+  (* We change [F] to a morphism that is the same except that the first and third components are [f] and [g]. Then [abses_pushout_is_pullback'] shows that the pushout of [Eg] along [f] is isomorphic to the pullback of [fE] along [g]. *)
   refine (abses_pushout_is_pullback' (Build_AbSESMorphism f (component2 F) g _ _)); apply F.
 Defined.
 
@@ -66,17 +66,6 @@ Proof.
   exact (abses_pushout_pullback_reorder E f g).
 Defined.
 
-(** Given a short exact sequence [A -> E -> B] and maps [f : A -> A'], [g : B' -> B], we can change the order of pushing out along [f] and pulling back along [g]. *)
-Lemma abses_reorder_pullback_pushout `{Univalence} {A A' B B' : AbGroup}
-      (E : AbSES B A) (f : A $-> A') (g : B' $-> B)
-  : abses_pushout f (abses_pullback g E) = abses_pullback g (abses_pushout f E).
-Proof.
-  (* There are morphisms [Eg -> E] and [E -> fE] by definition of the pullback and pushout. We define [F : Eg -> fE] to be the composite. Its first and third components are [f o id] and [id o g]. *)
-  pose (F := absesmorphism_compose (abses_pushout_morphism E f) (abses_pullback_morphism E g)).
-  (* We change [F] to a morphism that is the same except that the first and third components are [f] and [g]. Then [abses_pushout_is_pullback] shows that the pushout of [Eg] along [f] is equal to the pullback of [fE] along [g]. *)
-  refine (abses_pushout_is_pullback (Build_AbSESMorphism f (component2 F) g _ _)); apply F.
-Defined.
-
 (** The Baer sum distributes over pullbacks. *)
 Lemma baer_sum_distributive_pullbacks `{Univalence} {A B B' : AbGroup}
   {E : AbSES B A} (f g : ab_hom B' B)
@@ -87,7 +76,7 @@ Proof.
   refine (ap (abses_pullback _) (abses_pushout_is_pullback (abses_codiagonal E))^ @ _).
   unfold abses_codiagonal, component1.
   refine (_^ @ _ @ _).
-  1,3: apply abses_reorder_pullback_pushout.
+  1,3: apply abses_pushout_pullback_reorder.
   refine (ap (abses_pushout _) _).
   refine (ap (fun h => abses_pullback h _) (ab_biprod_corec_diagonal _ _) @ _).
   refine ((abses_pullback_compose _ _ (abses_direct_sum E E))^ @ _).
