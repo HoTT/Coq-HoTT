@@ -4,16 +4,14 @@ From HoTT Require Import Basics Types TruncType Truncations.Core.
 From HoTT.Classes.interfaces Require Import canonical_names orders.
 From HoTT.Spaces Require Import Nat.Core.
 
-Local Open Scope type_scope.
-
 (** We develop domain theory following de Jong and Escardó, "Domain theory in constructive and predicative univalent foundations" (CSL 2021), and its formalization in the [DomainTheory] directory of the TypeTopology library. Suprema are taken of families [x : I -> A] rather than of subsets of [A]. Without propositional resizing it matters which universe the index types [I] live in: for a universe [v], a _[v]-dcpo_ is a partial order in which every directed family indexed by a type in [Type@{v}] has a supremum. The carrier and the order may live in other universes. The universe parameters of [IsDcpo@{v u t s}] are the index universe [v], the universe [u] of the carrier, the universe [t] of the order, and a universe [s] containing the other three, in which the statements about directed families live. *)
 
 (** ** Suprema and directed families *)
 
 (** The universe parameters are [u] for the carrier, [t] for the order, [w] for the index type of a family, and [s], containing the other three, for the statements that a family is directed or has a given supremum. *)
 
-Definition IsUpperBound@{u t w} {A : Type@{u}} {Ale : Le@{u t} A} {I : Type@{w}}
-  (x : I -> A) (a : A)
+Definition IsUpperBound@{u t w} {A : Type@{u}} {Ale : Le@{u t} A}
+  {I : Type@{w}} (x : I -> A) (a : A)
   := forall i, x i ≤ a.
 
 Section Sup.
@@ -25,65 +23,33 @@ Section Sup.
     := prod@{s s} (IsUpperBound x a) (forall b, IsUpperBound x b -> a ≤ b).
 
   Definition IsSemidirected {I : Type@{w}} (x : I -> A)
-    := forall i j, merely@{s} (sig@{w t} (fun k => prod@{t t} (x i ≤ x k) (x j ≤ x k))).
+    := forall i j, merely@{s}
+      (sig@{w t} (fun k => prod@{t t} (x i ≤ x k) (x j ≤ x k))).
 
   Definition IsDirected {I : Type@{w}} (x : I -> A)
     := prod@{w s} (merely@{w} I) (IsSemidirected x).
-
 End Sup.
 
-Section SupTheory.
-  Context {A : Type} {Ale : Le A}.
+(** Assuming [Funext], [IsSemidirected x] and [IsDirected x] are propositions. If the order is a mere relation, so are [IsUpperBound x a] and [IsSup x a]. *)
 
-  Definition issup_upper {I : Type} {x : I -> A} {a : A} (p : IsSup x a) (i : I)
-    : x i ≤ a
-    := fst p i.
+Definition path_issup {A : Type} {Ale : Le A} `{!AntiSymmetric Ale}
+  {I : Type} (x : I -> A) {a b : A} (p : IsSup x a) (q : IsSup x b)
+  : a = b
+  := antisymmetry Ale a b (snd p b (fst q)) (snd q a (fst p)).
 
-  Definition issup_least {I : Type} {x : I -> A} {a : A} (p : IsSup x a) (b : A)
-    : IsUpperBound x b -> a ≤ b
-    := snd p b.
-
-  Context `{Funext}.
-
-  #[export] Instance ishprop_issemidirected {I : Type} (x : I -> A)
-    : IsHProp (IsSemidirected x)
-    := _.
-
-  #[export] Instance ishprop_isdirected {I : Type} (x : I -> A)
-    : IsHProp (IsDirected x)
-    := _.
-
-  Context `{!is_mere_relation A Ale}.
-
-  #[export] Instance ishprop_isupperbound {I : Type} (x : I -> A) (a : A)
-    : IsHProp (IsUpperBound x a)
-    := _.
-
-  #[export] Instance ishprop_issup {I : Type} (x : I -> A) (a : A)
-    : IsHProp (IsSup x a)
-    := _.
-
-  Context `{!AntiSymmetric Ale}.
-
-  Definition path_issup {I : Type} (x : I -> A) {a b : A}
-    (p : IsSup x a) (q : IsSup x b)
-    : a = b
-    := antisymmetry Ale a b (issup_least p b (fst q)) (issup_least q a (fst p)).
-
-  #[export] Instance ishprop_hassup {I : Type} (x : I -> A)
-    : IsHProp {a : A & IsSup x a}.
-  Proof.
-    apply hprop_allpath.
-    intros [a p] [b q].
-    apply path_sigma_hprop.
-    exact (path_issup x p q).
-  Defined.
-
-End SupTheory.
+Instance ishprop_hassup `{Funext} {A : Type} {Ale : Le A}
+  `{!is_mere_relation A Ale} `{!AntiSymmetric Ale} {I : Type} (x : I -> A)
+  : IsHProp {a : A & IsSup x a}.
+Proof.
+  apply hprop_allpath.
+  intros [a p] [b q].
+  apply path_sigma_hprop.
+  exact (path_issup x p q).
+Defined.
 
 (** ** Dcpos *)
 
-(** The suprema are given as structure, but by [ishprop_hassup] this is a property. *)
+(** By [ishprop_hassup], assuming [Funext], the choice of a supremum is a property. *)
 Class IsDcpo@{v u t s} {A : Type@{u}} (Ale : Le@{u t} A) := {
   isdcpo_partialorder :: PartialOrder Ale ;
   dcpo_hassup : forall (I : Type@{v}) (x : I -> A),
@@ -103,84 +69,59 @@ Section DcpoSup.
     : IsSup x (dcpo_sup x d)
     := (dcpo_hassup I x d).2.
 
-  Definition dcpo_sup_upper {I : Type@{v}} (x : I -> A) (d : IsDirected x) (i : I)
-    : x i ≤ dcpo_sup x d
-    := issup_upper (issup_dcpo_sup x d) i.
-
-  Definition dcpo_sup_least {I : Type@{v}} (x : I -> A) (d : IsDirected x) (t : A)
-    : IsUpperBound x t -> dcpo_sup x d ≤ t
-    := issup_least (issup_dcpo_sup x d) t.
-
-  Definition path_dcpo_sup {I : Type@{v}} (x : I -> A) (d : IsDirected x) {s : A}
-    (p : IsSup x s)
-    : dcpo_sup x d = s
+  Definition path_dcpo_sup {I : Type@{v}} (x : I -> A) (d : IsDirected x)
+    {a : A} (p : IsSup x a)
+    : dcpo_sup x d = a
     := path_issup x (issup_dcpo_sup x d) p.
-
 End DcpoSup.
 
 (** ** Directed families *)
 
-Section Directed.
-  Context {A : Type} {Ale : Le A}.
-
-  Definition isdirected_compose {B : Type} {Ble : Le B} (f : A -> B)
-    `{!OrderPreserving f} {I : Type} (x : I -> A) (d : IsDirected x)
-    : IsDirected (f o x).
-  Proof.
+Definition isdirected_compose@{u t u' t' w s s'}
+  {A : Type@{u}} {Ale : Le@{u t} A} {B : Type@{u'}} {Ble : Le@{u' t'} B}
+  (f : A -> B) `{!OrderPreserving f} {I : Type@{w}} (x : I -> A)
+  (d : IsDirected@{u t w s} x)
+  : IsDirected@{u' t' w s'} (f o x).
+Proof.
+  split.
+  - exact (fst d).
+  - intros i j.
+    refine (Trunc_rec@{s s'} _ (snd d i j)).
+    intros [k [p q]].
+    apply tr.
+    exists k.
     split.
-    - exact (fst d).
-    - intros i j.
-      specialize (snd d i j). apply Trunc_functor.
-      intros [k [p q]].
-      exists k. split; apply (order_preserving f); assumption.
-  Defined.
+    + exact (order_preserving f _ _ p).
+    + exact (order_preserving f _ _ q).
+Defined.
 
-  Context `{!PreOrder Ale}.
+Definition le_increasing_sequence {A : Type} {Ale : Le A} `{!PreOrder Ale}
+  (x : nat -> A) (c : forall n, x n ≤ x n.+1%nat) {n m : nat}
+  : (n <= m)%nat -> x n ≤ x m.
+Proof.
+  intro p.
+  induction p as [|m p IH].
+  - reflexivity.
+  - exact (transitivity IH (c m)).
+Defined.
 
-  Local Definition increasing_sequence_le (x : nat -> A) (c : forall n, x n ≤ x n.+1%nat)
-    (n m : nat)
-    : x n ≤ x (m + n)%nat.
-  Proof.
-    induction m as [|m IHm].
-    - reflexivity.
-    - exact (transitivity IHm (c (m + n)%nat)).
-  Defined.
-
-  Definition isdirected_increasing_sequence (x : nat -> A)
-    (c : forall n, x n ≤ x n.+1%nat)
-    : IsDirected x.
-  Proof.
+Definition isdirected_increasing_sequence {A : Type} {Ale : Le A}
+  `{!PreOrder Ale} (x : nat -> A) (c : forall n, x n ≤ x n.+1%nat)
+  : IsDirected x.
+Proof.
+  split.
+  - exact (tr 0%nat).
+  - intros n m.
+    apply tr.
+    exists (nat_max n m).
     split.
-    - exact (tr 0%nat).
-    - intros n m.
-      apply tr; exists (m + n)%nat.
-      split.
-      + exact (increasing_sequence_le x c n m).
-      + rewrite nat_add_comm.
-        exact (increasing_sequence_le x c m n).
-  Defined.
-
-End Directed.
+    + exact (le_increasing_sequence x c (leq_nat_max_l n m)).
+    + exact (le_increasing_sequence x c (leq_nat_max_r n m)).
+Defined.
 
 (** ** Monotone and Scott continuous maps *)
 
 (** Monotone maps are the [OrderPreserving] maps of [Classes.interfaces.orders]. *)
-#[export] Instance ishprop_orderpreserving `{Funext} {A B : Type} {Ale : Le A}
-  {Ble : Le B} `{!is_mere_relation B Ble} (f : A -> B)
-  : IsHProp (OrderPreserving f).
-Proof.
-  unfold OrderPreserving; exact _.
-Defined.
-
-#[export] Instance orderpreserving_idmap {A : Type} {Ale : Le A}
-  : OrderPreserving (idmap : A -> A)
-  := fun _ _ => idmap.
-
-#[export] Instance orderpreserving_compose {A B C : Type} {Ale : Le A} {Ble : Le B}
-  {Cle : Le C} (g : B -> C) (f : A -> B) `{!OrderPreserving f} `{!OrderPreserving g}
-  : OrderPreserving (g o f)
-  := fun x y p => order_preserving g (f x) (f y) (order_preserving f x y p).
-
 Class IsScottContinuous@{v u t s u' t' s'} {A : Type@{u}} {B : Type@{u'}}
   {Ale : Le@{u t} A} {Ble : Le@{u' t'} B} `{!IsDcpo@{v u t s} Ale} (f : A -> B)
   := scott_continuous : forall (I : Type@{v}) (x : I -> A) (d : IsDirected x),
@@ -190,31 +131,23 @@ Arguments scott_continuous {A B Ale Ble _} f {_} I x d.
 
 Section ScottContinuous.
   Universes v u t s u' t' s'.
-  Context {A : Type@{u}} {B : Type@{u'}} {Ale : Le@{u t} A} {Ble : Le@{u' t'} B}
-    `{!IsDcpo@{v u t s} Ale}.
-
-  #[export] Instance ishprop_isscottcontinuous `{Funext} `{!PartialOrder Ble}
-    (f : A -> B)
-    : IsHProp (IsScottContinuous@{v u t s u' t' s'} f).
-  Proof.
-    unfold IsScottContinuous; exact _.
-  Defined.
-
-  Local Definition bool_family (x y : A) : Bool -> A
-    := fun b => if b then y else x.
+  Context {A : Type@{u}} {Ale : Le@{u t} A} `{!IsDcpo@{v u t s} Ale}.
 
   Local Definition isdirected_bool_family (x y : A) (p : x ≤ y)
-    : IsDirected (bool_family x y).
+    : IsDirected (Bool_rec A y x).
   Proof.
     split.
     - exact (tr true).
     - intros i j.
-      apply tr; exists true.
-      split; destruct i, j; first [exact p | reflexivity].
+      apply tr.
+      exists true.
+      split.
+      + destruct i; [reflexivity | exact p].
+      + destruct j; [reflexivity | exact p].
   Defined.
 
   Local Definition issup_bool_family (x y : A) (p : x ≤ y)
-    : IsSup (bool_family x y) y.
+    : IsSup (Bool_rec A y x) y.
   Proof.
     split.
     - intros [|]; [reflexivity | exact p].
@@ -222,17 +155,26 @@ Section ScottContinuous.
       exact (ub true).
   Defined.
 
-  (** For [x ≤ y], [y] is the supremum of the directed family [bool_family x y], so [f y] is the supremum of [f x] and [f y]. *)
+  Context {B : Type@{u'}} {Ble : Le@{u' t'} B}.
+
+  #[export] Instance ishprop_isscottcontinuous `{Funext}
+    `{!is_mere_relation B Ble} (f : A -> B)
+    : IsHProp (IsScottContinuous@{v u t s u' t' s'} f).
+  Proof.
+    unfold IsScottContinuous; exact _.
+  Defined.
+
+  (** For [x ≤ y], [y] is the supremum of the directed pair [x, y], so [f y] is an upper bound of [f x] and [f y]. *)
   #[export] Instance orderpreserving_isscottcontinuous (f : A -> B)
     `{!IsScottContinuous@{v u t s u' t' s'} f}
     : OrderPreserving f.
   Proof.
     intros x y p.
     pose (d := isdirected_bool_family x y p).
-    rewrite <- (path_dcpo_sup (bool_family x y) d (issup_bool_family x y p)).
-    exact (issup_upper (scott_continuous f Bool (bool_family x y) d) false).
+    refine (transport (fun a => f x ≤ f a)
+      (path_dcpo_sup _ d (issup_bool_family x y p)) _).
+    exact (fst (scott_continuous f Bool (Bool_rec A y x) d) false).
   Defined.
-
 End ScottContinuous.
 
 (** ** Pointed dcpos *)
@@ -244,8 +186,14 @@ Class IsPointedDcpo@{v u t s} {A : Type@{u}} (Ale : Le@{u t} A) `{Bottom A} := {
 
 Arguments bottom_least {A Ale _ _} x.
 
+Definition path_bottom {A : Type} {Ale : Le A} `{Bottom A}
+  `{!IsPointedDcpo Ale} (a : A) (p : forall x, a ≤ x)
+  : a = ⊥
+  := antisymmetry Ale a ⊥ (p ⊥) (bottom_least a).
+
 (** ** Subdcpos *)
 
+(** A subdcpo is a subtype closed under directed suprema. This is [is-closed-under-directed-sups] and the construction [subdcpo] in TypeTopology, [DomainTheory.Basics.Miscelanea]. *)
 Section Subdcpo.
   Universes v u t s.
   Context {A : Type@{u}} {Ale : Le@{u t} A} `{!IsDcpo@{v u t s} Ale}.
@@ -253,8 +201,53 @@ Section Subdcpo.
   Class IsSubdcpo (B : A -> HProp) :=
     issubdcpo : forall (I : Type@{v}) (x : I -> A) (d : IsDirected x),
       (forall i, B (x i)) -> B (dcpo_sup x d).
-
 End Subdcpo.
 
 Arguments IsSubdcpo {A} Ale {_} B.
 Arguments issubdcpo {A Ale _} B {_} I x d _.
+
+Definition le_sig {A : Type} {Ale : Le A} (B : A -> Type) : Le (sig B)
+  := fun a b => a.1 ≤ b.1.
+
+Instance partialorder_sig {A : Type} {Ale : Le A} `{!PartialOrder Ale}
+  (B : A -> HProp) : PartialOrder (le_sig B).
+Proof.
+  split.
+  - exact _.
+  - intros a b. exact (po_hprop a.1 b.1).
+  - split.
+    + intro a. exact (reflexivity a.1).
+    + intros a b c. unfold le, le_sig. apply transitivity.
+  - intros a b p q.
+    apply path_sigma_hprop.
+    exact (antisymmetry Ale a.1 b.1 p q).
+Defined.
+
+Section SubdcpoInclusion.
+  Universes v u t s.
+  Context {A : Type@{u}} {Ale : Le@{u t} A} `{!IsDcpo@{v u t s} Ale}
+    (B : A -> HProp) `{!IsSubdcpo Ale B}.
+
+  Local Existing Instance le_sig.
+  Local Instance orderpreserving_pr1_sig : OrderPreserving (@pr1 A B)
+    := fun _ _ => idmap.
+
+  #[export] Instance isdcpo_sig : IsDcpo@{v _ t _} (le_sig B).
+  Proof.
+    split.
+    - exact _.
+    - intros I x d.
+      pose (d' := isdirected_compose pr1 x d).
+      exists (dcpo_sup (pr1 o x) d'; issubdcpo B I (pr1 o x) d' (fun i => (x i).2)).
+      split.
+      + exact (fst (issup_dcpo_sup (pr1 o x) d')).
+      + intros b ub.
+        exact (snd (issup_dcpo_sup (pr1 o x) d') b.1 ub).
+  Defined.
+
+  #[export] Instance isscottcontinuous_pr1_sig : IsScottContinuous (@pr1 A B).
+  Proof.
+    intros I x d.
+    exact (issup_dcpo_sup (pr1 o x) (isdirected_compose pr1 x d)).
+  Defined.
+End SubdcpoInclusion.
