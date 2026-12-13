@@ -1381,3 +1381,41 @@ Proof.
   apply equiv_iff_hprop_uncurried.
   split; exact _.
 Defined.
+
+(** ** Subgroups of direct products *)
+
+Definition subgroup_grp_prod_l {G H : Group} (K : Subgroup G)
+  : Subgroup (grp_prod G H)
+  := grp_image_embedding (grp_homo_restr grp_prod_inl K).
+
+Definition subgroup_grp_prod_r {G H : Group} (K : Subgroup H)
+  : Subgroup (grp_prod G H)
+  := grp_image_embedding (grp_homo_restr grp_prod_inr K).
+
+(** These two subgroups have trivial intersection. *)
+Instance istrivial_intersection_subgroup_grp_prod {G H : Group}
+  (J : Subgroup G) (K : Subgroup H)
+  : IsTrivialGroup
+    (subgroup_intersection (subgroup_grp_prod_l J) (subgroup_grp_prod_r K)).
+Proof.
+  intros [x y] [Jx Ky].
+  destruct Jx as [j p], Ky as [k q].
+  apply path_prod.
+  - exact (ap fst q^).
+  - exact (ap snd p^).
+Defined.
+
+(** The two factor subgroups generate the direct product. *)
+Definition subgroup_grp_prod_factors {G H : Group}
+  : forall x, subgroup_product
+      (grp_image_embedding (@grp_prod_inl G H))
+      (grp_image_embedding (@grp_prod_inr G H)) x.
+Proof.
+  intros [x y].
+  rewrite grp_prod_decompose.
+  apply subgroup_in_op.
+  - apply subgroup_product_incl_l.
+    exact (x; idpath).
+  - apply subgroup_product_incl_r.
+    exact (y; idpath).
+Defined.
