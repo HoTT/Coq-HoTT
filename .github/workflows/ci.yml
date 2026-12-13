@@ -174,15 +174,17 @@ jobs:
   # alectryon doc job (using Nix + dune for reproducible builds)
   doc-alectryon:
     runs-on: ubuntu-latest
+    env:
+      NIX_DEV_SHELL: rocq_9_2
     steps:
     - uses: actions/checkout@v4
       with:
         submodules: recursive
-    - uses: nixbuild/nix-quick-install-action@v30
-    - uses: nix-community/cache-nix-action@v6
+    - uses: ./.github/actions/nix-dev-shell
+      id: nix-shell
       with:
-        primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-        restore-prefixes-first-match: nix-${{ runner.os }}-
+        shell: ${{ env.NIX_DEV_SHELL }}
+        reuse-profile: 'true'
     # Restore the dune cache from the most recent master run, so that
     # only files affected by a change are rebuilt.  The toolchain paths
     # are part of dune's rule digests, but we also key on flake.lock to
@@ -215,16 +217,23 @@ jobs:
       # as the alectryon rules.
       env:
         DUNE_CACHE: enabled
+        NIX_SHELL_ENV: ${{ steps.nix-shell.outputs.environment }}
       run: |
-        nix develop .#rocq_9_2 -c dune build @alectryon
+        # shellcheck source=/dev/null
+        source "$NIX_SHELL_ENV"
+        dune build @alectryon
     # Trimming only removes entries that the build directory does not
     # use, so trimming to zero bytes keeps exactly the entries used by
     # this build and drops the stale ones.  The cache is also saved
     # when the build fails, so that the fix reuses what did build.
     - name: trim dune cache
       if: ${{ !cancelled() && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/master')) }}
+      env:
+        NIX_SHELL_ENV: ${{ steps.nix-shell.outputs.environment }}
       run: |
-        nix develop .#rocq_9_2 -c dune cache trim --size=0B
+        # shellcheck source=/dev/null
+        source "$NIX_SHELL_ENV"
+        dune cache trim --size=0B
     - name: save dune cache for master
       if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
       uses: actions/cache/save@v4
@@ -247,6 +256,28 @@ jobs:
       with:
         name: alectryon-html
         path: alectryon-html.tar
+    # Only master publishes the Nix toolchain. PRs still save their small
+    # Dune caches above, but never upload their own copy of the toolchain.
+    - name: Export the Nix binary cache
+      id: export-nix-cache
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && steps.nix-shell.outputs.cache-hit != 'true'
+      continue-on-error: true
+      env:
+        CACHE_PATH: ${{ steps.nix-shell.outputs.cache-path }}
+        NIX_SHELL_PROFILE: ${{ steps.nix-shell.outputs.profile }}
+      run: |
+        rm -rf -- "$CACHE_PATH"
+        # Keep the locked nixpkgs tree too: on a hit Nix can substitute it
+        # from the archive instead of fetching and unpacking it from GitHub.
+        nixpkgs=$(nix eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.nixpkgs.outPath')
+        bash etc/export-nix-cache.sh "$NIX_SHELL_PROFILE" "$CACHE_PATH" "$nixpkgs"
+        nix path-info "$NIX_SHELL_PROFILE" > "$CACHE_PATH/shell-env-path"
+    - name: Save the Nix binary cache
+      if: steps.export-nix-cache.outcome == 'success'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ steps.nix-shell.outputs.cache-path }}
+        key: ${{ steps.nix-shell.outputs.cache-key }}
 
 
   # dependency graph doc job
