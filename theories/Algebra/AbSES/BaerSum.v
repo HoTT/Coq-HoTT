@@ -124,9 +124,11 @@ Proof.
   srapply equiv_path_pullback_hset; split.
   2: exact (snd (baer_sum_commutative' E E).2 (y; (b; p)))^.
   revert y b p.
-  srapply Quotient_ind_hprop; intros [a [e1 e2]] b p.
+  snapply (Quotient_ind_hprop _ (fun y => forall b p, _)).
+  1: intro; napply istrunc_forall; intro;
+     napply istrunc_forall; intro; rapply istrunc_paths.
+  intros [a [e1 e2]] b p.
   (* The swap takes the class of [(a, (e1, e2))] to the class of [(a, (e2, e1))]. *)
-  simpl.
   refine (ap (class_of _) (_ : _ = (a, (e2, e1))) @ _).
   { apply path_prod'; [ | apply path_prod' ]; simpl.
     1: exact (grp_unit_r _ @ grp_unit_r _ @ grp_unit_r _ @ grp_unit_r _).
