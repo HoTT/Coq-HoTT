@@ -59,8 +59,7 @@ Qed.
 Lemma iso_leibnitz : forall P : Operations -> Type, P A -> P B.
 Proof.
 intros P;apply transport.
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
-first [exact iso_same_semirings|exact iso_same_semirings@{V V}].
+exact iso_same_semirings.
 Qed.
 
 End contents.
@@ -128,8 +127,7 @@ Qed.
 Lemma iso_leibnitz : forall P : Operations -> Type, P A -> P B.
 Proof.
 intros P;apply transport.
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
-first [exact iso_same_rings|exact iso_same_rings@{V V}].
+exact iso_same_rings.
 Qed.
 
 End contents.

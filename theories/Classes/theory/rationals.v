@@ -615,8 +615,7 @@ Qed.
 #[export] Instance Qpos_enumerable : Enumerable Q+.
 Proof.
   exists Qpos_enumerator.
-  first [exact Qpos_is_enumerator@{Uhuge Ularge}|
-         exact Qpos_is_enumerator@{}].
+  exact Qpos_is_enumerator.
 Qed.
 
 End enumerable.
