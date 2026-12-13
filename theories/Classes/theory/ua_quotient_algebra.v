@@ -22,7 +22,7 @@ Section quotient_algebra.
   Definition carriers_quotient_algebra : Carriers σ
     := λ s, Quotient (Φ s).
 
-(** Specialization of [quotient_ind_prop]. Suppose
+(** Specialization of [Quotient_ind_hprop]. Suppose
     [P : FamilyProd carriers_quotient_algebra w → Type] and
     [∀ a, IsHProp (P a)]. To show that [P a] holds for all [a :
     FamilyProd carriers_quotient_algebra w], it is sufficient to show

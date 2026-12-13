@@ -167,7 +167,7 @@ Definition equiv_has_tr0_choice_has_quotient_choice
   : HasTrChoice 0 A <~> HasQuotientChoice A
   := Build_Equiv _ _ (has_quotient_choice_tr0choice A) _.
 
-(** The next section uses [has_quotient_choice_tr0choice] to generalize [quotient_rec2], see [choose_quotient_ind] below. *)
+(** The next section uses [has_quotient_choice_tr0choice] to generalize [Quotient_rec2], see [choose_quotient_ind] below. *)
 
 Section choose_quotient_ind.
   Context `{Univalence}
@@ -256,7 +256,7 @@ Section choose_quotient_ind.
     apply E.
   Defined.
 
-(** By projecting out of [chooseprop_quotient_ind] we obtain a generalization of [quotient_rec2]. *)
+(** By projecting out of [chooseprop_quotient_ind] we obtain a generalization of [Quotient_rec2]. *)
 
   Lemma choose_quotient_ind
     (P : (forall i, A i / R i) -> Type) `{!forall g, IsHSet (P g)}
