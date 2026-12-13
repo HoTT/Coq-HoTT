@@ -97,7 +97,7 @@ Hint Extern 20 (PropHolds (_ ≤ _)) => eapply @nat_nonneg : typeclass_instances
 Section nat_to_semiring.
   Context `{FullPseudoSemiRingOrder R} `{!IsSemiCRing R}.
 
-  Local Notation nR := (naturals_to_semiring nat R).
+  Local Abbreviation nR := (naturals_to_semiring nat R).
 
   Lemma nat_to_semiring_succ (n : nat) : nR (S n) = 1 + nR n.
   Proof.
