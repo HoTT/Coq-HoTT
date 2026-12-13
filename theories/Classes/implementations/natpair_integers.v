@@ -352,11 +352,11 @@ Definition Z_rec_compute T sT dclass dequiv x
   := 1.
 
 Definition Z_rec2@{i} {T : Type@{i}} {sT : IsHSet T}
-  : forall (dclass : PairT.T N -> PairT.T N -> T)
+  (dclass : PairT.T N -> PairT.T N -> T)
   (dequiv : forall x1 x2, PairT.equiv x1 x2 -> forall y1 y2, PairT.equiv y1 y2 ->
-    dclass x1 y1 = dclass x2 y2),
-  Z -> Z -> T
-  := fun dclass dequiv => Quotient_rec2 PairT.equiv T dclass
+    dclass x1 y1 = dclass x2 y2)
+  : Z -> Z -> T
+  := Quotient_rec2 PairT.equiv T dclass
        (fun x x' y p => dequiv x x' p y y (reflexivity y))
        (fun x y y' p => dequiv x x (reflexivity x) y y' p).
 
@@ -1105,7 +1105,7 @@ Qed.
 End contents.
 
 Module Instances.
-  (* [Z] now depends only on [N] and addition, so matching [DecidablePaths Z] leaves more arguments of [R_dec] to infer. Its default cost is 11, behind the opaque [integers.int_dec] at 10. Ring normalization needs [R_dec] to compute. *)
+  (* The default cost of [R_dec] is 11, behind the opaque [integers.int_dec] at 10. Ring normalization needs [R_dec] to be found before [int_dec], so we give [R_dec] a lower cost. *)
   Existing Instance R_dec | 5.
   Existing Instances
     T_set inject Tle_hprop Tlt_hprop Tapart_hprop Z_of_pair Z_of_N Z0 Z1 Z_plus Z_mult Z_negate Z_of_N_injective Zle ishprop_Zle Zle_cast_embedding Z_order Zle_dec Zlt ishprop_Zlt Z_strict_srorder Zlt_dec Zapart ishprop_Zapart Z_trivial_apart Z_to_ring Z_integers Z_abs Z_zero_product Z_integral_domain Z_of_N_morphism.

@@ -281,11 +281,11 @@ Definition F_rec_compute T sT dclass dequiv x
   := 1.
 
 Definition F_rec2@{i} {T : Type@{i}} {sT : IsHSet T}
-  : forall (dclass : Frac R -> Frac R -> T)
+  (dclass : Frac R -> Frac R -> T)
   (dequiv : forall x1 x2, equiv x1 x2 -> forall y1 y2, equiv y1 y2 ->
-    dclass x1 y1 = dclass x2 y2),
-  F -> F -> T
-  := fun dclass dequiv => Quotient_rec2 equiv T dclass
+    dclass x1 y1 = dclass x2 y2)
+  : F -> F -> T
+  := Quotient_rec2 equiv T dclass
        (fun x x' y p => dequiv x x' p y y (reflexivity y))
        (fun x y y' p => dequiv x x (reflexivity x) y y' p).
 
@@ -384,10 +384,8 @@ refine (F_rec (fun x => ' (Frac.dec_rec _ x)) _).
 intros. apply path. apply Frac.dec_recip_respect;trivial.
 Defined.
 
-Lemma classes_eq_related@{} : forall q r, ' q = ' r -> equiv q r.
-Proof.
-  exact (related_quotient_paths@{UR UR UR Ularge} equiv).
-Qed.
+Definition classes_eq_related@{} : forall q r, ' q = ' r -> equiv q r
+  := related_quotient_paths@{UR UR UR Ularge} equiv.
 
 Lemma class_neq@{} : forall q r, ~ (equiv q r) -> ' q <> ' r.
 Proof.
@@ -512,7 +510,7 @@ Defined.
 Proof.
 (* This takes a few seconds. *)
 split;split;red.
-- apply (F_ind2 _).
+- rapply F_ind2.
   intros;simpl.
   apply @path. (* very slow or doesn't terminate without the @ but fast with it *)
   red;simpl.
@@ -520,7 +518,7 @@ split;split;red.
   reflexivity.
 - simpl. apply path.
   red;simpl. rewrite (preserves_0 (f:=f)). rewrite 2!mult_0_l. reflexivity.
-- apply (F_ind2 _).
+- rapply F_ind2.
   intros;simpl. apply @path.
   red;simpl.
   rewrite <-!(preserves_mult (f:=f)). reflexivity.
