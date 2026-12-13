@@ -186,7 +186,7 @@ Section ImaginaroidHSpace.
       lhs tapply (ap (a *.) (simple_associativity (f:=(.*.)) _ _ _)).
       lhs tapply (simple_associativity (f:=(.*.))).
       napply (ap (.* conj b)).
-      lhs tapply (ap (a *.) (sgop_inv_g_Vg c _)).
+      lhs tapply (ap (a *.) (sgop_inv_g_Vg (i:=conj) c _)).
       rapply sgop_inv_g_Vg.
     Defined.
 
@@ -202,7 +202,7 @@ Section ImaginaroidHSpace.
         = conj a * d.
     Proof.
       unfold cd_diamond_map_r.
-      lhs tapply (ap (c *.) (sgop_inv_gV_g _ b)).
+      lhs tapply (ap (c *.) (sgop_inv_gV_g (i:=conj) _ b)).
       tapply sgop_inv_g_Vg.
     Defined.
 
