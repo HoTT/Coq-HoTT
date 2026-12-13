@@ -1,6 +1,7 @@
 From HoTT Require Import Basics Types Truncations.Core.
 From HoTT.WildCat Require Import Core Universe Opposite Bifunctor.
 Require Import Pointed.Core Colimits.Quotient Limits.Pullback.
+Require Import Groups.GrpPullback AbGroups.AbPushout.
 Require Import AbGroups.AbelianGroup AbGroups.Biproduct AbGroups.AbHom.
 Require Import AbSES.Core AbSES.Pullback AbSES.Pushout AbSES.DirectSum.
 Require Import Homotopy.ExactSequence Homotopy.HSpace.Core Homotopy.HSpace.Coherent.
@@ -93,19 +94,36 @@ Proof.
   exact (ap (abses_pullback _) (abses_directsum_distributive_pullbacks f g)).
 Defined.
 
-(** The Baer sum is commutative, as path data. *)
+(** The map of pushouts used to show that the Baer sum is commutative.  It swaps the two summands and fixes the [A] component. *)
+Definition baer_sum_swap_pushout `{Funext} {A B : AbGroup} (E F : AbSES B A)
+  : ab_pushout ab_codiagonal (inclusion (abses_direct_sum E F))
+    $-> ab_pushout ab_codiagonal (inclusion (abses_direct_sum F E)).
+Proof.
+  snapply grp_quotient_rec; unfold normalsubgroup_subgroup.
+  1: exact (grp_quotient_map $o functor_ab_biprod grp_homo_id direct_sum_swap).
+  intros n Nn.
+  napply grp_quotient_map_trivial; unfold normalsubgroup_subgroup.
+  revert Nn; apply Trunc_functor; intros [[a1 a2] q]; destruct q.
+  exists (a2, a1).
+  exact (path_prod' (ap (fun z => - z) (abgroup_commutative _ a2 a1)) idpath).
+Defined.
+
+(** The Baer sum is commutative, as path data.  We construct the isomorphism directly, so that it computes well on representatives. *)
 Definition baer_sum_commutative' `{Univalence} {A B : AbGroup} (E F : AbSES B A)
   : abses_baer_sum E F $== abses_baer_sum F E.
 Proof.
-  (* The next line uses that [direct_sum_swap $o ab_diagonal] is definitionally equal to [ab_diagonal]: *)
-  refine (abses_pullback_compose' ab_diagonal direct_sum_swap _ $o _).
-  refine (fmap (abses_pullback ab_diagonal) _).
-  refine (abses_pushout_pullback_reorder' _ _ _ $o _).
-  refine (fmap (abses_pushout ab_codiagonal)
-            (abses_pushout_is_pullback' (abses_swap_morphism E F)) $o _).
-  refine (abses_pushout_compose' _ _ _ $o _).
-  exact (abses_pushout_homotopic' ab_codiagonal (ab_codiagonal $o direct_sum_swap)
-           (fun a => abgroup_commutative _ (fst a) (snd a)) _).
+  apply abses_path_data_to_iso.
+  snrefine (_; (_, _)).
+  - snapply (functor_grp_pullback _ _ _ _ direct_sum_swap
+               (baer_sum_swap_pushout E F) grp_homo_id).
+    2: reflexivity.
+    snapply Quotient_ind_hprop.
+    1: exact _.
+    reflexivity.
+  - intro a.
+    srapply equiv_path_pullback_hset; split; reflexivity.
+  - (* A bare [reflexivity] also works here, but is much slower than introducing the variable first. *)
+    intro; reflexivity.
 Defined.
 
 (** The Baer sum is commutative. *)
@@ -122,20 +140,13 @@ Proof.
   tapply path_hom.
   intros [y [b p]].
   srapply equiv_path_pullback_hset; split.
+  (* [reflexivity] also proves the second goal, but is very slow. *)
   2: exact (snd (baer_sum_commutative' E E).2 (y; (b; p)))^.
   revert y b p.
   snapply (Quotient_ind_hprop _ (fun y => forall b p, _)).
   1: intro; napply istrunc_forall; intro;
      napply istrunc_forall; intro; rapply istrunc_paths.
   intros [a [e1 e2]] b p.
-  (* The swap takes the class of [(a, (e1, e2))] to the class of [(a, (e2, e1))]. *)
-  refine (ap (class_of _) (_ : _ = (a, (e2, e1))) @ _).
-  { apply path_prod'; [ | apply path_prod' ]; simpl.
-    1: exact (grp_unit_r _ @ grp_unit_r _ @ grp_unit_r _ @ grp_unit_r _).
-    all: lhs napply grp_unit_l; lhs napply grp_unit_l.
-    all: lhs napply (ap (fun z => z + _)
-                       (ap (inclusion E) (grp_unit_l _) @ grp_homo_unit _)).
-    all: exact (grp_unit_l _ @ grp_unit_l _ @ grp_unit_l _). }
   (* Both [e1] and [e2] lie over [b], so [- e2 + e1] comes from [A]. *)
   apply qglue.
   srefine (Trunc_functor (-1) _
@@ -200,7 +211,7 @@ Proof.
   exact (ap (abses_pullback _) (abses_directsum_distributive_pushouts f g)).
 Defined.
 
-(** Our next goal is to prove that the Baer sum is associative.  Rather than showing this directly, we first prove [baer_sum_twist], which says that [abses_baer_sum (abses_baer_sum E F) G = abses_baer_sum (abses_baer_sum G F) E].  The proof of this mimics the proof of commutativity above.  Then we prove associativity by combining this with commutativity. *)
+(** Our next goal is to prove that the Baer sum is associative.  Rather than showing this directly, we first prove [baer_sum_twist], which says that [abses_baer_sum (abses_baer_sum E F) G = abses_baer_sum (abses_baer_sum G F) E].  The proof of this uses that [ab_triagonal] is definitionally invariant under the twist, that [ab_cotriagonal] is invariant under it up to a path, and that the twist is a morphism of short exact sequences.  Then we prove associativity by combining this with commutativity. *)
 
 (** The trinary Baer sum of three short exact sequences. *)
 Definition abses_trinary_baer_sum `{Univalence}
