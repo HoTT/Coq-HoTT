@@ -3,8 +3,8 @@
 # Diagnose bottlenecks in parallel builds by reporting Rocq compiler concurrency.
 #
 # To use this wrapper, run for example:
-#   make -j8 ROCQ=etc/coqccount.sh theories/HoTT.vo
-# Alternatively, export ROCQ=etc/coqccount.sh before running make, and unset
+#   make -j8 ROCQ=etc/rocqcount.sh theories/HoTT.vo
+# Alternatively, export ROCQ=etc/rocqcount.sh before running make, and unset
 # ROCQ when done.
 #
 # For each compiled .v file, "-> N FILE" reports the number of compilation
