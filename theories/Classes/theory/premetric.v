@@ -97,10 +97,7 @@ apply le_equiv_lt in E. destruct E as [E|E].
   rewrite E'. apply rounded_plus. trivial.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see coq/coq#6483 **)
-Definition rounded_le@{i j} := ltac:(first [exact @rounded_le'@{j i Ularge}|
-                                            exact @rounded_le'@{j i Ularge j}|
-                                            exact @rounded_le'@{i j}]).
+Definition rounded_le@{i j} := @rounded_le'@{i j}.
 Arguments rounded_le {A _ _} e u v _ d _.
 
 Section close_prod.
@@ -165,10 +162,7 @@ intros e u v. split.
   rewrite E1;split;apply rounded_plus,E2.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see coq/coq#6483 **)
-Definition close_prod_rounded@{j} := ltac:(first [exact @close_prod_rounded'@{j j j j j}|
-                                                  exact @close_prod_rounded'@{j j}|
-                                                  exact @close_prod_rounded'@{j j j}]).
+Definition close_prod_rounded@{j} := @close_prod_rounded'@{j j j}.
 Arguments close_prod_rounded {_ _} _ _ _.
 #[export] Existing Instance close_prod_rounded.
 
@@ -320,8 +314,7 @@ Qed.
 
 Definition nonexpanding_lipschitz@{} `{!NonExpanding f}
   : Lipschitz f 1
-  := ltac:(first [exact nonexpanding_lipschitz'@{Ularge}|
-                  exact nonexpanding_lipschitz'@{}]).
+  := nonexpanding_lipschitz'.
 #[export] Existing Instance nonexpanding_lipschitz.
 
 
@@ -403,8 +396,7 @@ Qed.
 #[export] Instance lipschitz_compose_nonexpanding_r@{}
   L {Eg : Lipschitz g L} {Ef : NonExpanding f}
   : Lipschitz (Compose g f) L
-  := ltac:(first [exact (lipschitz_compose_nonexpanding_r'@{Ularge} L)|
-                  exact (lipschitz_compose_nonexpanding_r'@{} L)]).
+  := lipschitz_compose_nonexpanding_r' L.
 
 Lemma lipschitz_compose_nonexpanding_l'
   L {Eg : NonExpanding g} {Ef : Lipschitz f L}
@@ -416,8 +408,7 @@ Qed.
 #[export] Instance lipschitz_compose_nonexpanding_l@{}
   L {Eg : NonExpanding g} {Ef : Lipschitz f L}
   : Lipschitz (Compose g f) L
-  := ltac:(first [exact (lipschitz_compose_nonexpanding_l'@{Ularge} L)|
-                  exact (lipschitz_compose_nonexpanding_l'@{} L)]).
+  := lipschitz_compose_nonexpanding_l' L.
 
 Lemma uniform_compose@{} mu {Eg : Uniform g mu} mu' {Ef : Uniform f mu'}
   : Uniform (Compose g f) (Compose mu' mu).
@@ -591,8 +582,7 @@ intros e u v xi. split;simpl.
     apply join_ub_r.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see coq/coq#6483 **)
-Definition map2_lipschitz@{i} := ltac:(first [exact @map2_lipschitz'@{i i i}|exact @map2_lipschitz'@{i i i i}]).
+Definition map2_lipschitz@{i} := @map2_lipschitz'@{i i i i}.
 Arguments map2_lipschitz {_ _} Lf Lg {_ _} e x y xi.
 Existing Instance map2_lipschitz.
 
@@ -613,8 +603,7 @@ split;simpl.
   + apply meet_lb_r.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see coq/coq#6483 **)
-Definition map2_continuous@{i} := ltac:(first [exact @map2_continuous'@{i i i}|exact @map2_continuous'@{i i i i}]).
+Definition map2_continuous@{i} := @map2_continuous'@{i i i i}.
 Arguments map2_continuous {_ _ _ _} u e.
 Existing Instance map2_continuous.
 

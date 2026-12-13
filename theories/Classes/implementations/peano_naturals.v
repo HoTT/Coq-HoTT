@@ -563,10 +563,7 @@ split;[exact _|split|].
     destruct E;auto.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
-Definition nat_full@{} := ltac:(first[exact nat_full'@{Ularge Ularge}|
-                                      exact nat_full'@{Ularge Ularge N}|
-                                      exact nat_full'@{}]).
+Definition nat_full@{} := nat_full'.
 Local Existing Instance nat_full.
 
 Lemma le_nat_max_l n m : n <= Nat.Core.nat_max n m.

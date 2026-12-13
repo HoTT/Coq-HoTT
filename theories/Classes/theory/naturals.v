@@ -155,7 +155,7 @@ Section borrowed_from_nat.
   Proof.
   refine (from_nat_stmt@{i U}
     nat (fun s => forall z : s, LeftCancellation plus z) _).
-  simpl. first [exact nat_plus_cancel_l@{U i}|exact nat_plus_cancel_l@{U}].
+  simpl. exact nat_plus_cancel_l@{U}.
   Qed.
 
   #[export] Instance rightcancellation_plus_nat : forall z : N, RightCancellation (+) z.

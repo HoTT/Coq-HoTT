@@ -530,10 +530,8 @@ split;[apply _|apply _|split|].
   apply (antisymmetry le);trivial.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
 Instance Z_partial_order@{} : PartialOrder Zle
-  := ltac:(first [exact Z_partial_order'@{Ularge Ularge Ularge Ularge Ularge}|
-                  exact Z_partial_order']).
+  := Z_partial_order'.
 
 Lemma Zle_cast_embedding' : OrderEmbedding (cast N Z).
 Proof.
@@ -544,10 +542,8 @@ split;red.
   rewrite 2!plus_0_r;trivial.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
 #[export] Instance Zle_cast_embedding@{} : OrderEmbedding (cast N Z)
-  := ltac:(first [exact Zle_cast_embedding'@{Ularge Ularge}|
-                  exact Zle_cast_embedding']).
+  := Zle_cast_embedding'.
 
 Lemma Zle_plus_preserving_l' : forall z : Z, OrderPreserving ((+) z).
 Proof.
@@ -562,10 +558,8 @@ rewrite Hrw;clear Hrw.
 apply (order_preserving _),E.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
 Instance Zle_plus_preserving_l@{} : forall z : Z, OrderPreserving ((+) z)
-  := ltac:(first [exact Zle_plus_preserving_l'@{Ularge Ularge}|
-                  exact Zle_plus_preserving_l']).
+  := Zle_plus_preserving_l'.
 
 Lemma Zmult_nonneg' : forall x y : Z, PropHolds (0 ≤ x) -> PropHolds (0 ≤ y) ->
   PropHolds (0 ≤ x * y).
@@ -582,11 +576,9 @@ apply compose_le with (a * b).
 - ring_with_nat.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
 Instance Zmult_nonneg@{} : forall x y : Z, PropHolds (0 ≤ x) -> PropHolds (0 ≤ y) ->
   PropHolds (0 ≤ x * y)
-  := ltac:(first [exact Zmult_nonneg'@{Ularge Ularge Ularge}|
-                  exact Zmult_nonneg']).
+  := Zmult_nonneg'.
 
 #[export] Instance Z_order@{} : SemiRingOrder Zle.
 Proof. pose proof Z_ring; apply rings.from_ring_order; exact _. Qed.
@@ -616,8 +608,7 @@ Proof. unfold Zlt;exact _. Qed.
 Lemma Zlt_def' : forall a b, (' a < ' b) = PairT.Tlt a b.
 Proof. reflexivity. Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
-Definition Zlt_def@{i} := ltac:(first [exact Zlt_def'@{Uhuge i}|exact Zlt_def'@{i}]).
+Definition Zlt_def@{i} := Zlt_def'@{i}.
 
 Lemma Zlt_strict' : StrictOrder Zlt.
 Proof.
@@ -640,8 +631,7 @@ split.
 Qed.
 
 Instance Zlt_strict@{} : StrictOrder Zlt
-  := ltac:(first [exact Zlt_strict'@{Ularge Ularge Ularge Ularge Ularge}|
-                  exact Zlt_strict'@{}]).
+  := Zlt_strict'.
 
 Lemma plus_strict_order_preserving_l'
   : forall z : Z, StrictlyOrderPreserving ((+) z).
@@ -659,8 +649,7 @@ Qed.
 
 Instance Zplus_strict_order_preserving_l@{}
   : forall z : Z, StrictlyOrderPreserving ((+) z)
-  := ltac:(first [exact plus_strict_order_preserving_l'@{Ularge Ularge}|
-                  exact plus_strict_order_preserving_l'@{}]).
+  := plus_strict_order_preserving_l'.
 
 Lemma Zmult_pos' : forall x y : Z, PropHolds (0 < x) -> PropHolds (0 < y) ->
   PropHolds (0 < x * y).
@@ -679,8 +668,7 @@ Qed.
 
 Instance Zmult_pos@{} : forall x y : Z, PropHolds (0 < x) -> PropHolds (0 < y) ->
   PropHolds (0 < x * y)
-  := ltac:(first [exact Zmult_pos'@{Ularge Ularge Ularge}|
-                  exact Zmult_pos'@{}]).
+  := Zmult_pos'.
 
 #[export] Instance Z_strict_srorder : StrictSemiRingOrder Zlt.
 Proof. pose proof Z_ring; apply from_strict_ring_order; exact _. Qed.
@@ -709,9 +697,7 @@ Defined.
 Lemma Zapart_def' : forall a b, apart (' a) (' b) = PairT.Tapart a b.
 Proof. reflexivity. Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
-Definition Zapart_def@{i} := ltac:(first [exact Zapart_def'@{Uhuge i}|
-                                          exact Zapart_def'@{i}]).
+Definition Zapart_def@{i} := Zapart_def'@{i}.
 
 #[export] Instance ishprop_Zapart : is_mere_relation _ Zapart.
 Proof. unfold Zapart;exact _. Qed.
@@ -732,8 +718,7 @@ Qed.
 
 #[export] Instance Z_trivial_apart@{} `{!TrivialApart N}
   : TrivialApart Z
-  := ltac:(first [exact Z_trivial_apart'@{Ularge}|
-                  exact Z_trivial_apart'@{}]).
+  := Z_trivial_apart'.
 
 Lemma Z_is_apart' : IsApart Z.
 Proof.
@@ -770,9 +755,7 @@ split.
 Qed.
 
 Instance Z_is_apart@{} : IsApart Z
-  := ltac:(first [exact Z_is_apart'@{Ularge Ularge Ularge Ularge Ularge
-                                     Ularge}|
-                  exact Z_is_apart'@{}]).
+  := Z_is_apart'.
 
 Lemma Z_full_psorder' : FullPseudoOrder Zle Zlt.
 Proof.
@@ -809,13 +792,8 @@ split;[apply _|split;try apply _|].
   apply le_iff_not_lt_flip.
 Qed.
 
-(* Coq pre 8.8 produces phantom universes, see GitHub Coq/Coq#1033. *)
 Instance Z_full_psorder@{} : FullPseudoOrder Zle Zlt
-  := ltac:(first [exact Z_full_psorder'@{Ularge Ularge Ularge Ularge Ularge
-                                                Ularge Ularge Ularge Ularge}|
-                  exact Z_full_psorder'@{Ularge Ularge Ularge Ularge Ularge
-                                         Ularge Ularge Ularge Ularge Ularge}|
-                  exact Z_full_psorder'@{}]).
+  := Z_full_psorder'.
 
 Lemma Zmult_strong_ext_l' : forall z : Z, StrongExtensionality (z *.).
 Proof.
@@ -838,15 +816,13 @@ refine (merely_destruct (strong_binary_extensionality (+)
 Qed.
 
 Instance Zmult_strong_ext_l@{} : forall z : Z, StrongExtensionality (z *.)
-  := ltac:(first [exact Zmult_strong_ext_l'@{Ularge Ularge}|
-                  exact Zmult_strong_ext_l'@{}]).
+  := Zmult_strong_ext_l'.
 
 Instance Z_full_pseudo_srorder@{}
   : FullPseudoSemiRingOrder Zle Zlt.
 Proof.
 pose proof Z_ring.
-first [apply from_full_pseudo_ring_order@{UN UN UN UN UN UN UN Ularge}|
-       apply from_full_pseudo_ring_order]; try exact _.
+apply from_full_pseudo_ring_order; try exact _.
 exact apartness.strong_binary_setoid_morphism_commutative.
 Qed.
 
@@ -900,8 +876,7 @@ split;split;red.
 Qed.
 
 Instance Z_to_ring_morphism@{} `{IsCRing B} : IsSemiRingPreserving (integers_to_ring Z B)
-  := ltac:(first [exact Z_to_ring_morphism'@{Ularge}|
-                  exact Z_to_ring_morphism'@{}]).
+  := Z_to_ring_morphism'.
 
 Lemma Z_to_ring_unique@{} `{IsCRing B} (h : Z -> B) `{!IsSemiRingPreserving h}
   : forall x : Z, integers_to_ring Z B x = h x.
@@ -1103,8 +1078,7 @@ destruct (int_abs_sig Z N x) as [[a Ea]|[a Ea]],
 Qed.
 
 #[export] Instance Z_zero_product@{} : ZeroProduct Z
-  := ltac:(first [exact Z_zero_product'@{Ularge Ularge}|
-                  exact Z_zero_product'@{}]).
+  := Z_zero_product'.
 
 End contents.
 

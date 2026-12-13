@@ -24,8 +24,7 @@ assert (E : sig (fun n : R => sig (fun d : R => d <> 0 )) <~> Frac).
 Qed.
 
 #[export] Instance Frac_ishset@{} : IsHSet Frac
-  := ltac:(first [exact Frac_ishset'@{UR Ularge Set}|
-                  exact Frac_ishset'@{}]).
+  := Frac_ishset'.
 
 Local Existing Instance den_ne_0.
 
