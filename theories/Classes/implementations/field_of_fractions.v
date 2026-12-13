@@ -1,4 +1,4 @@
-Require Import HoTT.HIT.quotient.
+Require Import HoTT.Basics.Notations HoTT.Colimits.Quotient.
 Require Import 
   HoTT.Classes.interfaces.abstract_algebra
   HoTT.Classes.theory.dec_fields.
@@ -225,17 +225,15 @@ Import Frac.
 Module FracField.
 
 Section contents.
-(* NB: we need a separate IsHSet instance
-   so we don't need to depend on everything to define F. *)
 Universe UR.
-Context `{Funext} `{Univalence} {R:Type@{UR} } `{IsHSet R} `{IsIntegralDomain R}
+Context `{Funext} `{Univalence} {R : Type@{UR}} `{IsIntegralDomain R}
   `{DecidablePaths R}.
 
 Local Existing Instance den_ne_0.
 
 (* Add Ring R: (stdlib_ring_theory R). *)
 
-Definition F@{} := quotient equiv.
+Definition F@{} := Quotient equiv.
 
 #[export] Instance class@{} : Cast (Frac R) F := class_of _.
 
@@ -243,65 +241,53 @@ Definition F@{} := quotient equiv.
 
 #[export] Instance inject@{} : Cast R F := Compose class (Frac_inject _).
 
-Definition path@{} {x y} : equiv x y -> ' x = ' y := related_classes_eq _.
+Definition path@{} {x y} : equiv x y -> ' x = ' y := qglue.
 
 Definition F_rect@{i} (P : F -> Type@{i}) {sP : forall x, IsHSet (P x)}
   (dclass : forall x : Frac R, P (' x))
   (dequiv : forall x y E, (path E) # (dclass x) = (dclass y))
   : forall q, P q
-  := quotient_ind equiv P dclass dequiv.
+  := Quotient_ind equiv P dclass dequiv.
 
 Definition F_compute P {sP} dclass dequiv x
  : @F_rect P sP dclass dequiv (' x) = dclass x := 1.
 
 Definition F_compute_path P {sP} dclass dequiv q r (E : equiv q r)
   : apD (@F_rect P sP dclass dequiv) (path E) = dequiv q r E
-  := quotient_ind_compute_path _ _ _ _ _ _ _ _.
+  := Quotient_ind_beta_qglue equiv P dclass dequiv q r E.
 
 Definition F_ind@{i} (P : F -> Type@{i}) {sP : forall x, IsHProp (P x)}
-  (dclass : forall x : Frac R, P (' x)) : forall x, P x.
-Proof.
-apply (@F_rect P (fun _ => istrunc_hprop) dclass).
-intros;apply path_ishprop.
-Qed.
+  (dclass : forall x : Frac R, P (' x)) : forall x, P x
+  := Quotient_ind_hprop equiv P dclass.
 
-Definition F_ind2@{i j} (P : F -> F -> Type@{i}) {sP : forall x y, IsHProp (P x y)}
-  (dclass : forall x y : Frac R, P (' x) (' y)) : forall x y, P x y.
-Proof.
-apply (@F_ind (fun x => forall y, _)).
-- intros;apply istrunc_forall@{UR i j}.
-- intros x.
-  apply (F_ind _);intros y.
-  apply dclass.
-Qed.
+Definition F_ind2@{i} (P : F -> F -> Type@{i}) {sP : forall x y, IsHProp (P x y)}
+  (dclass : forall x y : Frac R, P (' x) (' y)) : forall x y, P x y
+  := Quotient_ind2_hprop equiv P dclass.
 
-Definition F_ind3@{i j} (P : F -> F -> F -> Type@{i})
+Definition F_ind3@{i} (P : F -> F -> F -> Type@{i})
   {sP : forall x y z, IsHProp (P x y z)}
   (dclass : forall x y z : Frac R, P (' x) (' y) (' z))
-  : forall x y z, P x y z.
-Proof.
-apply (@F_ind (fun x => forall y z, _)).
-- intros;apply istrunc_forall@{UR j j}.
-- intros x.
-  apply (F_ind2@{i j} _). auto.
-Qed.
+  : forall x y z, P x y z
+  := Quotient_ind3_hprop equiv P dclass.
 
 Definition F_rec@{i} {T : Type@{i} } {sT : IsHSet T}
   : forall (dclass : Frac R -> T)
   (dequiv : forall x y, equiv x y -> dclass x = dclass y),
   F -> T
-  := quotient_rec equiv.
+  := Quotient_rec equiv T.
 
 Definition F_rec_compute T sT dclass dequiv x
   : @F_rec T sT dclass dequiv (' x) = dclass x
   := 1.
 
-Definition F_rec2@{i j} {T:Type@{i} } {sT : IsHSet T}
+Definition F_rec2@{i} {T : Type@{i}} {sT : IsHSet T}
   : forall (dclass : Frac R -> Frac R -> T)
   (dequiv : forall x1 x2, equiv x1 x2 -> forall y1 y2, equiv y1 y2 ->
     dclass x1 y1 = dclass x2 y2),
   F -> F -> T
-  := @quotient_rec2@{UR UR UR j i} _ _ _ _ _ (Build_HSet _).
+  := fun dclass dequiv => Quotient_rec2 equiv T dclass
+       (fun x x' y p => dequiv x x' p y y (reflexivity y))
+       (fun x y y' p => dequiv x x (reflexivity x) y y' p).
 
 Definition F_rec2_compute {T sT} dclass dequiv x y
   : @F_rec2 T sT dclass dequiv (' x) (' y) = dclass x y
@@ -400,7 +386,7 @@ Defined.
 
 Lemma classes_eq_related@{} : forall q r, ' q = ' r -> equiv q r.
 Proof.
-apply classes_eq_related@{UR UR Ularge UR Ularge};apply _.
+  exact (related_quotient_paths@{UR UR UR Ularge} equiv).
 Qed.
 
 Lemma class_neq@{} : forall q r, ~ (equiv q r) -> ' q <> ' r.
@@ -505,7 +491,7 @@ Qed.
 
 End contents.
 
-Arguments F R {_ _ _}.
+Arguments F R {_ _}.
 
 Module Lift.
 
@@ -522,11 +508,11 @@ apply (F_rec (fun x => class (Frac.lift f x))).
 intros;apply path,Frac.lift_respects;trivial.
 Defined.
 
-#[export] Instance lift_sr_morphism@{i} : IsSemiRingPreserving lift.
+#[export] Instance lift_sr_morphism@{} : IsSemiRingPreserving lift.
 Proof.
 (* This takes a few seconds. *)
 split;split;red.
-- apply (F_ind2@{UR1 UR2 i} _).
+- apply (F_ind2 _).
   intros;simpl.
   apply @path. (* very slow or doesn't terminate without the @ but fast with it *)
   red;simpl.
@@ -534,7 +520,7 @@ split;split;red.
   reflexivity.
 - simpl. apply path.
   red;simpl. rewrite (preserves_0 (f:=f)). rewrite 2!mult_0_l. reflexivity.
-- apply (F_ind2@{UR1 UR2 i} _).
+- apply (F_ind2 _).
   intros;simpl. apply @path.
   red;simpl.
   rewrite <-!(preserves_mult (f:=f)). reflexivity.
@@ -545,7 +531,7 @@ Qed.
 #[export] Instance lift_injective@{i} : IsInjective lift.
 Proof.
 red.
-apply (F_ind2@{UR1 i i} (fun _ _ => _ -> _)).
+apply (F_ind2@{UR1 i} (fun _ _ => _ -> _)).
 intros x y E.
 simpl in E.
 apply classes_eq_related in E. red in E;simpl in E.
