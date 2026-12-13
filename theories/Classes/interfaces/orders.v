@@ -104,11 +104,11 @@ Proof.
   unfold OrderPreserving; exact _.
 Defined.
 
-Instance id_order_preserving {A : Type} {Ale : Le A}
-  : OrderPreserving (@id A)
+Instance orderpreserving_idmap {A : Type} {Ale : Le A}
+  : OrderPreserving (idmap : A -> A)
   := fun _ _ => idmap.
 
-Instance compose_order_preserving {A B C : Type}
+Instance orderpreserving_compose {A B C : Type}
   {Ale : Le A} {Ble : Le B} {Cle : Le C} (f : A -> B) (g : B -> C)
   : OrderPreserving f -> OrderPreserving g -> OrderPreserving (g ∘ f).
 Proof.
@@ -118,7 +118,7 @@ Defined.
 
 #[export]
 Hint Extern 4 (OrderPreserving (_ ∘ _)) =>
-  class_apply @compose_order_preserving : typeclass_instances.
+  class_apply @orderpreserving_compose : typeclass_instances.
 
 Section srorder_maps.
   Context {A B : Type} {Alt: Lt A} {Blt: Lt B} (f : A -> B).
