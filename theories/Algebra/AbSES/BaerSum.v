@@ -94,19 +94,14 @@ Proof.
   exact (ap (abses_pullback _) (abses_directsum_distributive_pullbacks f g)).
 Defined.
 
-(** The map of pushouts used to show that the Baer sum is commutative.  It swaps the two summands and fixes the [A] component. *)
+(** The map of pushouts used to show that the Baer sum is commutative.  It swaps the two summands and fixes the [A] component.  This is a special case of [functor_ab_pushout], but making it a separate definition speeds up [baer_sum_commutative']. *)
 Definition baer_sum_swap_pushout `{Funext} {A B : AbGroup} (E F : AbSES B A)
   : ab_pushout ab_codiagonal (inclusion (abses_direct_sum E F))
-    $-> ab_pushout ab_codiagonal (inclusion (abses_direct_sum F E)).
-Proof.
-  snapply grp_quotient_rec; unfold normalsubgroup_subgroup.
-  1: exact (grp_quotient_map $o functor_ab_biprod grp_homo_id direct_sum_swap).
-  intros n Nn.
-  napply grp_quotient_map_trivial; unfold normalsubgroup_subgroup.
-  revert Nn; apply Trunc_functor; intros [[a1 a2] q]; destruct q.
-  exists (a2, a1).
-  exact (path_prod' (ap (fun z => - z) (abgroup_commutative _ a2 a1)) idpath).
-Defined.
+    $-> ab_pushout ab_codiagonal (inclusion (abses_direct_sum F E))
+  := functor_ab_pushout ab_codiagonal ab_codiagonal
+       (inclusion (abses_direct_sum E F)) (inclusion (abses_direct_sum F E))
+       direct_sum_swap grp_homo_id direct_sum_swap
+       (fun a => abgroup_commutative _ (fst a) (snd a)) (fun _ => idpath).
 
 (** The Baer sum is commutative, as path data.  We construct the isomorphism directly, so that it computes well on representatives. *)
 Definition baer_sum_commutative' `{Univalence} {A B : AbGroup} (E F : AbSES B A)
