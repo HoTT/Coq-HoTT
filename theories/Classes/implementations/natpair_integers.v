@@ -508,7 +508,7 @@ Lemma Zle_def@{} : forall a b : PairT.T N,
   @paths@{Uhuge} Type@{UN} (' a <= ' b) (PairT.Tle@{UN UNalt} a b).
 Proof. intros; exact idpath. Qed.
 
-Lemma Z_partial_order' : PartialOrder Zle.
+Instance Z_partial_order@{} : PartialOrder Zle.
 Proof.
 split;[apply _|apply _|split|].
 - hnf. apply (Z_ind _).
@@ -530,10 +530,7 @@ split;[apply _|apply _|split|].
   apply (antisymmetry le);trivial.
 Qed.
 
-Instance Z_partial_order@{} : PartialOrder Zle
-  := Z_partial_order'.
-
-Lemma Zle_cast_embedding' : OrderEmbedding (cast N Z).
+#[export] Instance Zle_cast_embedding@{} : OrderEmbedding (cast N Z).
 Proof.
 split;red.
 - intros. rewrite Zle_def. unfold PairT.Tle. simpl.
@@ -542,10 +539,7 @@ split;red.
   rewrite 2!plus_0_r;trivial.
 Qed.
 
-#[export] Instance Zle_cast_embedding@{} : OrderEmbedding (cast N Z)
-  := Zle_cast_embedding'.
-
-Lemma Zle_plus_preserving_l' : forall z : Z, OrderPreserving ((+) z).
+Instance Zle_plus_preserving_l@{} : forall z : Z, OrderPreserving ((+) z).
 Proof.
 red.
 apply (Z_ind3 (fun _ _ _ => _ -> _)).
@@ -558,10 +552,7 @@ rewrite Hrw;clear Hrw.
 apply (order_preserving _),E.
 Qed.
 
-Instance Zle_plus_preserving_l@{} : forall z : Z, OrderPreserving ((+) z)
-  := Zle_plus_preserving_l'.
-
-Lemma Zmult_nonneg' : forall x y : Z, PropHolds (0 ≤ x) -> PropHolds (0 ≤ y) ->
+Instance Zmult_nonneg@{} : forall x y : Z, PropHolds (0 ≤ x) -> PropHolds (0 ≤ y) ->
   PropHolds (0 ≤ x * y).
 Proof.
 unfold PropHolds.
@@ -575,10 +566,6 @@ apply compose_le with (a * b).
 - apply nonneg_mult_compat;trivial.
 - ring_with_nat.
 Qed.
-
-Instance Zmult_nonneg@{} : forall x y : Z, PropHolds (0 ≤ x) -> PropHolds (0 ≤ y) ->
-  PropHolds (0 ≤ x * y)
-  := Zmult_nonneg'.
 
 #[export] Instance Z_order@{} : SemiRingOrder Zle.
 Proof. pose proof Z_ring; apply rings.from_ring_order; exact _. Qed.
@@ -610,7 +597,7 @@ Proof. reflexivity. Qed.
 
 Definition Zlt_def@{i} := Zlt_def'@{i}.
 
-Lemma Zlt_strict' : StrictOrder Zlt.
+Instance Zlt_strict@{} : StrictOrder Zlt.
 Proof.
 split.
 - exact _.
@@ -630,10 +617,7 @@ split.
   apply plus_lt_compat;trivial.
 Qed.
 
-Instance Zlt_strict@{} : StrictOrder Zlt
-  := Zlt_strict'.
-
-Lemma plus_strict_order_preserving_l'
+Instance Zplus_strict_order_preserving_l@{}
   : forall z : Z, StrictlyOrderPreserving ((+) z).
 Proof.
 red; apply (Z_ind3 (fun _ _ _ => _ -> _)).
@@ -647,11 +631,7 @@ rewrite Hrw;clear Hrw.
 apply (strictly_order_preserving _),E.
 Qed.
 
-Instance Zplus_strict_order_preserving_l@{}
-  : forall z : Z, StrictlyOrderPreserving ((+) z)
-  := plus_strict_order_preserving_l'.
-
-Lemma Zmult_pos' : forall x y : Z, PropHolds (0 < x) -> PropHolds (0 < y) ->
+Instance Zmult_pos@{} : forall x y : Z, PropHolds (0 < x) -> PropHolds (0 < y) ->
   PropHolds (0 < x * y).
 Proof.
 unfold PropHolds.
@@ -665,10 +645,6 @@ apply compose_lt with (a * b).
 - apply pos_mult_compat;trivial.
 - ring_with_nat.
 Qed.
-
-Instance Zmult_pos@{} : forall x y : Z, PropHolds (0 < x) -> PropHolds (0 < y) ->
-  PropHolds (0 < x * y)
-  := Zmult_pos'.
 
 #[export] Instance Z_strict_srorder : StrictSemiRingOrder Zlt.
 Proof. pose proof Z_ring; apply from_strict_ring_order; exact _. Qed.
@@ -702,7 +678,7 @@ Definition Zapart_def@{i} := Zapart_def'@{i}.
 #[export] Instance ishprop_Zapart : is_mere_relation _ Zapart.
 Proof. unfold Zapart;exact _. Qed.
 
-Lemma Z_trivial_apart' `{!TrivialApart N}
+#[export] Instance Z_trivial_apart@{} `{!TrivialApart N}
   : TrivialApart Z.
 Proof.
 split;[exact _|idtac].
@@ -716,11 +692,7 @@ split;intros E1.
   apply E1,Z_path. red;simpl. trivial.
 Qed.
 
-#[export] Instance Z_trivial_apart@{} `{!TrivialApart N}
-  : TrivialApart Z
-  := Z_trivial_apart'.
-
-Lemma Z_is_apart' : IsApart Z.
+Instance Z_is_apart@{} : IsApart Z.
 Proof.
 split.
 - apply _.
@@ -754,10 +726,7 @@ split.
   + apply related_path in E. apply tight_apart,E.
 Qed.
 
-Instance Z_is_apart@{} : IsApart Z
-  := Z_is_apart'.
-
-Lemma Z_full_psorder' : FullPseudoOrder Zle Zlt.
+Instance Z_full_psorder@{} : FullPseudoOrder Zle Zlt.
 Proof.
 split;[apply _|split;try apply _|].
 - apply (Z_ind2 _).
@@ -792,10 +761,7 @@ split;[apply _|split;try apply _|].
   apply le_iff_not_lt_flip.
 Qed.
 
-Instance Z_full_psorder@{} : FullPseudoOrder Zle Zlt
-  := Z_full_psorder'.
-
-Lemma Zmult_strong_ext_l' : forall z : Z, StrongExtensionality (z *.).
+Instance Zmult_strong_ext_l@{} : forall z : Z, StrongExtensionality (z *.).
 Proof.
 red;apply (Z_ind3 (fun _ _ _ => _ -> _)).
 intros [zp zn] [xp xn] [yp yn];rewrite !Zapart_def;unfold PairT.Tapart;simpl.
@@ -814,9 +780,6 @@ refine (merely_destruct (strong_binary_extensionality (+)
   + apply symmetry;apply (strong_extensionality (zn *.)).
     trivial.
 Qed.
-
-Instance Zmult_strong_ext_l@{} : forall z : Z, StrongExtensionality (z *.)
-  := Zmult_strong_ext_l'.
 
 Instance Z_full_pseudo_srorder@{}
   : FullPseudoSemiRingOrder Zle Zlt.
@@ -838,7 +801,7 @@ eapply Z_rec.
 exact (PairT.to_ring_respects N).
 Defined.
 
-Lemma Z_to_ring_morphism' `{IsCRing B} : IsSemiRingPreserving (integers_to_ring Z B).
+Instance Z_to_ring_morphism@{} `{IsCRing B} : IsSemiRingPreserving (integers_to_ring Z B).
 Proof.
 split;split;red.
 - change (@sg_op B _) with (@plus B _);
@@ -874,9 +837,6 @@ split;split;red.
   rewrite (preserves_0 (f:=naturals_to_semiring N B)).
   rewrite negate_0,plus_0_r;trivial.
 Qed.
-
-Instance Z_to_ring_morphism@{} `{IsCRing B} : IsSemiRingPreserving (integers_to_ring Z B)
-  := Z_to_ring_morphism'.
 
 Lemma Z_to_ring_unique@{} `{IsCRing B} (h : Z -> B) `{!IsSemiRingPreserving h}
   : forall x : Z, integers_to_ring Z B x = h x.
@@ -1039,7 +999,7 @@ apply zero_product in E.
 destruct E as [E|E];rewrite E;[left|right];apply preserves_0.
 Qed.
 
-Lemma Z_zero_product' : ZeroProduct Z.
+#[export] Instance Z_zero_product@{} : ZeroProduct Z.
 Proof.
 intros x y E.
 destruct (int_abs_sig Z N x) as [[a Ea]|[a Ea]],
@@ -1076,9 +1036,6 @@ destruct (int_abs_sig Z N x) as [[a Ea]|[a Ea]],
     apply (injective negate).
     rewrite negate_0,<-Eb;trivial.
 Qed.
-
-#[export] Instance Z_zero_product@{} : ZeroProduct Z
-  := Z_zero_product'.
 
 #[export] Instance Z_integral_domain@{} : IsIntegralDomain Z.
 Proof.
