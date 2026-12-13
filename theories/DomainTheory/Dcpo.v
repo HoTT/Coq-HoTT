@@ -133,6 +133,15 @@ Section ScottContinuous.
   Universes v u t s u' t' s'.
   Context {A : Type@{u}} {Ale : Le@{u t} A} `{!IsDcpo@{v u t s} Ale}.
 
+  Local Definition issup_bool_family (x y : A) (p : x ≤ y)
+    : IsSup (Bool_rec A y x) y.
+  Proof.
+    split.
+    - intros [|]; [reflexivity | exact p].
+    - intros t ub.
+      exact (ub true).
+  Defined.
+
   Local Definition isdirected_bool_family (x y : A) (p : x ≤ y)
     : IsDirected (Bool_rec A y x).
   Proof.
@@ -141,18 +150,8 @@ Section ScottContinuous.
     - intros i j.
       apply tr.
       exists true.
-      split.
-      + destruct i; [reflexivity | exact p].
-      + destruct j; [reflexivity | exact p].
-  Defined.
-
-  Local Definition issup_bool_family (x y : A) (p : x ≤ y)
-    : IsSup (Bool_rec A y x) y.
-  Proof.
-    split.
-    - intros [|]; [reflexivity | exact p].
-    - intros t ub.
-      exact (ub true).
+      pose (ub := fst (issup_bool_family@{v s} x y p)).
+      exact (ub i, ub j).
   Defined.
 
   Context {B : Type@{u'}} {Ble : Le@{u' t'} B}.
@@ -239,10 +238,11 @@ Section SubdcpoInclusion.
     - intros I x d.
       pose (d' := isdirected_compose pr1 x d).
       exists (dcpo_sup (pr1 o x) d'; issubdcpo B I (pr1 o x) d' (fun i => (x i).2)).
+      pose (s := issup_dcpo_sup (pr1 o x) d').
       split.
-      + exact (fst (issup_dcpo_sup (pr1 o x) d')).
+      + exact (fst s).
       + intros b ub.
-        exact (snd (issup_dcpo_sup (pr1 o x) d') b.1 ub).
+        exact (snd s b.1 ub).
   Defined.
 
   #[export] Instance isscottcontinuous_pr1_sig : IsScottContinuous (@pr1 A B).
