@@ -1,8 +1,29 @@
 #!/usr/bin/env bash
 
-# Wrap the Rocq driver to report compiler concurrency on standard error.
-# Use: make -jJ ROCQ=etc/coqccount.sh ...
-# Counts may be smaller for very short jobs or jobs starting simultaneously.
+# Diagnose bottlenecks in parallel builds by reporting Rocq compiler concurrency.
+#
+# To use this wrapper, run for example:
+#   make -j8 ROCQ=etc/coqccount.sh theories/HoTT.vo
+# Alternatively, export ROCQ=etc/coqccount.sh before running make, and unset
+# ROCQ when done.
+#
+# For each compiled .v file, "-> N FILE" reports the number of compilation
+# workers shortly after launch, and "<- N FILE" reports the count at exit,
+# including the job that just finished. The counts are snapshots, not exact:
+# short-lived or nearly simultaneous starts may not show up in the first
+# count. The count includes other Rocq compilation workers visible to this
+# process, not just those from this build. Version queries and other
+# non-compilation calls are passed through without reporting.
+#
+# In a busy -j8 build, expect many counts near 8. If the count stays low and
+# then rises, compare the files that finished just before that transition
+# with those that started after it to identify possible dependency bottlenecks.
+#
+# The reports go to standard error. Use "make ... > build.log 2>&1" to
+# save both streams, or "make ... 2>&1 | command" to filter them.
+#
+# Requires pgrep and ps to identify rocqworker processes with --kind=compile,
+# excluding Rocq workers for checking or interactive sessions.
 
 ARGS=("$@")
 CURFILE=
