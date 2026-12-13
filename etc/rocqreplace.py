@@ -39,14 +39,14 @@
 # Search for "min(20" below for how to restrict this to the start of each file.
 
 # Can be used as
-#   path/to/coqcreplace.py path/tofile.v
+#   path/to/rocqreplace.py path/tofile.v
 # but in order to get the right arguments passed to Rocq, it is better to do
-#   make ROCQ=path/to/coqcreplace.py path/tofile.vo
+#   make ROCQ=path/to/rocqreplace.py path/tofile.vo
 # or
-#   export ROCQ=path/to/coqcreplace.py
+#   export ROCQ=path/to/rocqreplace.py
 #   make file.vo
 # To run on the whole library, avoiding test/ and contrib/, can do:
-#   export ROCQ=path/to/coqcreplace.py
+#   export ROCQ=path/to/rocqreplace.py
 #   make clean; make -j<fill in> theories/HoTT.vo theories/Categories.vo
 # Use "unset ROCQ" when done.
 

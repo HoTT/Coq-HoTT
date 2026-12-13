@@ -5,14 +5,14 @@
 # See the "Limitations" section below.
 
 # Can be used as
-#   path/to/coqcstriprequires.py file.v
+#   path/to/rocqstriprequires.py file.v
 # but in order to get the right arguments passed to Rocq, it is better to do
-#   make ROCQ=path/to/coqcstriprequires.py file.vo
+#   make ROCQ=path/to/rocqstriprequires.py file.vo
 # or
-#   export ROCQ=path/to/coqcstriprequires.py
+#   export ROCQ=path/to/rocqstriprequires.py
 #   make file.vo
 # To run on the whole library, avoiding test/ and contrib/, can do:
-#   export ROCQ=path/to/coqcstriprequires.py
+#   export ROCQ=path/to/rocqstriprequires.py
 #   make clean; make -j<fill in> theories/HoTT.vo theories/Categories.vo
 # Use "unset ROCQ" when done.
 
