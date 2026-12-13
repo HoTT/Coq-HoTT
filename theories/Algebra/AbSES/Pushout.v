@@ -168,12 +168,11 @@ Proof.
   srefine (functor_ab_pushout f f (inclusion _) (inclusion _) grp_homo_id grp_homo_id p.1 _ _; (_, _)).
   - reflexivity.
   - symmetry; exact (fst p.2).
-  - napply ab_pushout_rec_beta_left.
+  - napply functor_ab_pushout_inl.
   - srapply Quotient_ind_hprop.
     intro x; simpl.
     apply grp_cancelL.
-    refine (snd p.2 (snd x) @ ap (projection F) _).
-    exact (left_identity _)^.
+    exact (snd p.2 (snd x)).
 Defined.
 
 Instance is1functor_abses_pushout `{Univalence}
@@ -185,15 +184,9 @@ Proof.
     rapply Quotient_ind_hprop; intros [a' e]; simpl.
     by rewrite (h e).
   - intro E.
-    rapply Quotient_ind_hprop; intros [a' e]; simpl.
-    refine (ap (class_of _) (path_prod' _ _)).
-    + exact (grp_unit_r _).
-    + exact (grp_unit_l _).
+    rapply Quotient_ind_hprop; intro; reflexivity.
   - intros E F G g0 g1.
-    rapply Quotient_ind_hprop; intros [a' e]; simpl.
-    refine (ap (class_of _) (path_prod' _ _)).
-    + exact (grp_unit_r _)^.
-    + exact (ap (fun x => _ + g1.1 x) (grp_unit_l _)^).
+    rapply Quotient_ind_hprop; intro; reflexivity.
 Defined.
 
 Definition abses_pushout_path_data_1 `{Univalence} {A A' B : AbGroup} (f : A $-> A') {E : AbSES B A} 
@@ -202,17 +195,7 @@ Proof.
   srapply path_sigma_hprop.
   apply equiv_path_groupisomorphism.
   srapply Quotient_ind_hprop.
-  intros [a' e]; simpl. (* This is true even on the representatives. *)
-  apply qglue.
-  refine (tr (0; _)).
-  apply path_prod'; cbn.
-  - refine (ap _ (grp_homo_unit _) @ _).
-    refine (grp_inv_unit @ _).
-    apply grp_moveL_Vg.
-    exact (right_identity _ @ right_identity _).
-  - refine (grp_homo_unit _ @ _).
-    apply grp_moveL_Vg.
-    exact (right_identity _ @ left_identity _).
+  intro; reflexivity.
 Defined.
 
 Definition ap_abses_pushout `{Univalence} {A A' B : AbGroup} (f : A $-> A')
@@ -405,7 +388,7 @@ Proof.
   exists (abses_pushout_compose' f g).
   apply gpd_moveL_Vh. (* it's easiest to construct a path in [pt] *)
   rapply Quotient_ind_hprop; intros [a2 [a0 b]]; simpl.
-  by rewrite 7 grp_unit_l, 2 grp_unit_r.
+  by rewrite 5 grp_unit_l, grp_unit_r.
 Defined.
 
 Definition abses_pushout_pcompose `{Univalence} {A0 A1 A2 B : AbGroup}

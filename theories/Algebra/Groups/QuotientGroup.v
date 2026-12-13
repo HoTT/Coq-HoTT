@@ -268,6 +268,14 @@ Proof.
   by apply issubgroup_in_inv.
 Defined.
 
+(** Functoriality of quotient groups.  On representatives, this is definitionally [f]. *)
+Definition functor_grp_quotient {G H : Group}
+  {N : NormalSubgroup G} {M : NormalSubgroup H}
+  (f : G $-> H) (h : forall x, N x -> M (f x))
+  : G / N $-> H / M
+  := grp_quotient_rec G N (grp_quotient_map $o f)
+       (fun n Nn => grp_quotient_map_trivial M (f n) (h n Nn)).
+
 (** The universal mapping property for groups *)
 Theorem equiv_grp_quotient_ump {F : Funext} {G : Group} (N : NormalSubgroup G) (H : Group)
   : {f : G $-> H & forall (n : G), N n -> f n = mon_unit}

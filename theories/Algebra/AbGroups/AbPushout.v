@@ -148,21 +148,39 @@ Proof.
     exact (ap f z @ grp_homo_unit f).
 Defined.
 
-(** Functoriality of pushouts *)
-Definition functor_ab_pushout {A A' B B' C C' : AbGroup}
-           (f : A $-> B) (f' : A' $-> B')
-           (g : A $-> C) (g' : A' $-> C')
-           (alpha : A $-> A') (beta : B $-> B') (gamma : C $-> C')
-           (h : beta $o f == f' $o alpha) (k : g' $o alpha == gamma $o g)
-  : ab_pushout f g $-> ab_pushout f' g'.
-Proof.
-  srapply ab_pushout_rec.
-  - exact (ab_pushout_inl $o beta).
-  - exact (ab_pushout_inr $o gamma).
-  - intro a.
-    refine (ap ab_pushout_inl (h a) @ _ @ ap ab_pushout_inr (k a)).
-    exact (ab_pushout_commsq (alpha a)).
-Defined.
+Section FunctorPushout.
+
+  Context {A A' B B' C C' : AbGroup}
+    (f : A $-> B) (f' : A' $-> B')
+    (g : A $-> C) (g' : A' $-> C')
+    (alpha : A $-> A') (beta : B $-> B') (gamma : C $-> C')
+    (h : beta $o f == f' $o alpha) (k : g' $o alpha == gamma $o g).
+
+  (** Functoriality of pushouts.  We define this using [functor_grp_quotient], so that on representatives it is definitionally [functor_ab_biprod beta gamma]. *)
+  Definition functor_ab_pushout
+    : ab_pushout f g $-> ab_pushout f' g'.
+  Proof.
+    snapply (functor_grp_quotient (functor_ab_biprod beta gamma)).
+    intro x; apply Trunc_functor; intros [a q]; destruct q.
+    exists (alpha a).
+    exact (path_prod' (ap (fun z => - z) (h a)^ @ (grp_homo_inv beta _)^) (k a)).
+  Defined.
+
+  (** [functor_ab_pushout] commutes with the inclusions. *)
+
+  Definition functor_ab_pushout_inl
+    : functor_ab_pushout $o ab_pushout_inl
+      == ab_pushout_inl $o beta
+    := fun b => ap (fun z => grp_quotient_map ((beta b, z) : ab_biprod B' C'))
+                  (grp_homo_unit gamma).
+
+  Definition functor_ab_pushout_inr
+    : functor_ab_pushout $o ab_pushout_inr
+      == ab_pushout_inr $o gamma
+    := fun c => ap (fun z => grp_quotient_map ((z, gamma c) : ab_biprod B' C'))
+                  (grp_homo_unit beta).
+
+End FunctorPushout.
 
 (** ** Properties of pushouts of maps *)
 
