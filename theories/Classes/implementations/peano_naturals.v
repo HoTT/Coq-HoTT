@@ -520,7 +520,7 @@ destruct (le_lt_dec c a) as [E2|E2].
 - left;trivial.
 Defined.
 
-Lemma nat_full@{} : FullPseudoSemiRingOrder nat_le nat_lt.
+Local Instance nat_full@{} : FullPseudoSemiRingOrder nat_le nat_lt.
 Proof.
 split;[exact _|split|].
 - split;try exact _.
@@ -562,8 +562,6 @@ split;[exact _|split|].
     destruct (le_lt_dec a b);auto.
     destruct E;auto.
 Qed.
-
-Local Existing Instance nat_full.
 
 Lemma le_nat_max_l n m : n <= Nat.Core.nat_max n m.
 Proof.
@@ -656,12 +654,11 @@ Section for_another_semiring.
   Qed.
 End for_another_semiring.
 
-Lemma nat_naturals : Naturals@{N N N N N N N i} nat.
+#[export] Instance nat_naturals : Naturals@{N N N N N N N i} nat.
 Proof.
 split;try exact _.
 intros;apply toR_unique, _.
 Qed.
-#[export] Existing Instance nat_naturals.
 
 #[export] Instance nat_cut_minus: CutMinus@{N} nat := Nat.Core.nat_sub.
 

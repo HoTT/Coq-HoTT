@@ -166,12 +166,11 @@ Definition close_prod_rounded@{j} := @close_prod_rounded'@{j j j}.
 Arguments close_prod_rounded {_ _} _ _ _.
 #[export] Existing Instance close_prod_rounded.
 
-Lemma prod_premetric@{j} `{!PreMetric@{UA j} A} `{!PreMetric@{UB j} B}
+#[export] Instance prod_premetric@{j} `{!PreMetric@{UA j} A} `{!PreMetric@{UB j} B}
   : PreMetric@{i j} (A /\ B).
 Proof.
 split;try apply _.
 Qed.
-#[export] Existing Instance prod_premetric.
 
 Context {Alim : Lim A} {Blim : Lim B}.
 
@@ -306,13 +305,11 @@ Qed.
 Universe UB.
 Context {B:Type@{UB} } `{Closeness B} (f : A -> B).
 
-Lemma nonexpanding_lipschitz@{} `{!NonExpanding f}
+#[export] Instance nonexpanding_lipschitz@{} `{!NonExpanding f}
   : Lipschitz f 1.
 Proof.
 red. intro;rewrite left_identity;apply non_expanding,_.
 Qed.
-
-#[export] Existing Instance nonexpanding_lipschitz.
 
 
 Lemma lipschitz_nonexpanding@{} `{!Lipschitz f 1} : NonExpanding f.
@@ -341,13 +338,12 @@ rewrite <-(pos_unconjugate L e),<-Qpos_mult_assoc.
 apply (lipschitz f L),xi.
 Qed.
 
-Lemma uniform_continuous@{} mu `{!Uniform@{UA UB} f mu} : Continuous f.
+Local Instance uniform_continuous@{} mu `{!Uniform@{UA UB} f mu} : Continuous f | 5.
 Proof.
 hnf.
 intros u e;apply tr;exists (mu e).
 apply (uniform f mu).
 Qed.
-Existing Instance uniform_continuous | 5.
 
 Definition lipschitz_continuous@{} (L:Q+) `{!Lipschitz f L} : Continuous f
   := _.
@@ -397,13 +393,12 @@ Proof.
 rewrite <-(left_identity L). apply _.
 Qed.
 
-Lemma uniform_compose@{} mu {Eg : Uniform g mu} mu' {Ef : Uniform f mu'}
+Local Instance uniform_compose@{} mu {Eg : Uniform g mu} mu' {Ef : Uniform f mu'}
   : Uniform (Compose g f) (Compose mu' mu).
 Proof.
 intros e u v xi. unfold Compose.
 apply (uniform g _),(uniform f _),xi.
 Qed.
-Existing Instance uniform_compose.
 
 #[export] Instance continuous_compose@{} {Eg : Continuous g} {Ef : Continuous f}
   : Continuous (Compose g f).
@@ -634,7 +629,7 @@ Context `{Closeness A}.
 Arguments Interval_close _ _ _ _ _ /.
 
 (* NB: for some reason this forces UALE <= UA *)
-Lemma Interval_premetric@{i} `{!PreMetric@{UA i} A} a b
+Local Instance Interval_premetric@{i} `{!PreMetric@{UA i} A} a b
   : PreMetric@{UA i} (Interval a b).
 Proof.
 split.
@@ -653,7 +648,6 @@ split.
   + intros E. unfold close,Interval_close in E. apply (snd (rounded _ _ _)) in E.
     exact E.
 Qed.
-Existing Instance Interval_premetric.
 
 #[export] Instance interval_proj_nonexpanding (a b : A)
   : NonExpanding (interval_proj a b)
