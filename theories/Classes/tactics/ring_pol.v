@@ -66,7 +66,7 @@ Proof.
 intros [|] [|];simpl;auto.
 Qed.
 
-Lemma eval_eqb' : forall P Q : Pol, (P =? Q) = true ->
+Lemma eval_eqb@{} : forall P Q : Pol, (P =? Q) = true ->
   forall vs : Vars V, eval vs P = eval vs Q.
 Proof.
 induction P as [c|P1 IHP1 v P2 IHP2];destruct Q as [d|Q1 w Q2];intros E vs;
@@ -81,9 +81,7 @@ change eqb with Peqb in E;simpl in E.
   apply ap011;auto. apply ap011;auto.
 Qed.
 
-Definition eval_eqb@{} := eval_eqb'.
-
-Lemma eval_0' : forall P, (P =? 0) = true -> forall vs, eval vs P = 0.
+Lemma eval_0@{} : forall P, (P =? 0) = true -> forall vs, eval vs P = 0.
 Proof.
 induction P;simpl;intros E vs.
 - change eqb with Peqb in E;simpl in E.
@@ -92,8 +90,6 @@ induction P;simpl;intros E vs.
 - change eqb with Peqb in E;simpl in E.
   destruct (false_ne_true E).
 Qed.
-
-Definition eval_0@{} := eval_0'.
 
 Fixpoint addC c P :=
   match P with
@@ -224,15 +220,13 @@ induction Q as [d|Q1 IH1 w Q2 IH2].
   + simpl. reflexivity.
 Qed.
 
-Lemma eval_add' vs : forall P Q, eval vs (add P Q) = eval vs P + eval vs Q.
+Lemma eval_add@{} vs : forall P Q, eval vs (add P Q) = eval vs P + eval vs Q.
 Proof.
 induction P as [c|P1 IH1 v P2 IH2];intros Q.
 - simpl. apply eval_addC.
 - simpl. rewrite eval_add_aux;auto.
   rewrite IH2. apply plus_assoc.
 Qed.
-
-Definition eval_add@{} := eval_add'.
 
 Fixpoint mulX v P :=
   match P with
@@ -283,7 +277,7 @@ Fixpoint mul P Q :=
         (add (mulX w (mul P2 Q1)) (mul P2 Q2))
   end.
 
-Lemma eval_mul' vs : forall P Q, eval vs (mul P Q) = eval vs P * eval vs Q.
+Lemma eval_mul@{} vs : forall P Q, eval vs (mul P Q) = eval vs P * eval vs Q.
 Proof.
 induction P as [c | P1 IHP1 v P2 IHP2];[apply eval_mulC|].
 destruct Q as [d | Q1 w Q2].
@@ -303,8 +297,6 @@ destruct Q as [d | Q1 w Q2].
   + symmetry;apply mult_assoc.
   + auto.
 Qed.
-
-Definition eval_mul@{} := eval_mul'.
 
 Fixpoint toPol (e: Expr V) :=
   match e with

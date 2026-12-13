@@ -306,15 +306,12 @@ Qed.
 Universe UB.
 Context {B:Type@{UB} } `{Closeness B} (f : A -> B).
 
-Lemma nonexpanding_lipschitz' `{!NonExpanding f}
+Lemma nonexpanding_lipschitz@{} `{!NonExpanding f}
   : Lipschitz f 1.
 Proof.
 red. intro;rewrite left_identity;apply non_expanding,_.
 Qed.
 
-Definition nonexpanding_lipschitz@{} `{!NonExpanding f}
-  : Lipschitz f 1
-  := nonexpanding_lipschitz'.
 #[export] Existing Instance nonexpanding_lipschitz.
 
 
@@ -386,29 +383,19 @@ eapply transport;[|exact He].
 apply associativity.
 Qed.
 
-Lemma lipschitz_compose_nonexpanding_r'
+#[export] Instance lipschitz_compose_nonexpanding_r@{}
   L {Eg : Lipschitz g L} {Ef : NonExpanding f}
   : Lipschitz (Compose g f) L.
 Proof.
 rewrite <-(left_identity L),commutativity. apply _.
 Qed.
 
-#[export] Instance lipschitz_compose_nonexpanding_r@{}
-  L {Eg : Lipschitz g L} {Ef : NonExpanding f}
-  : Lipschitz (Compose g f) L
-  := lipschitz_compose_nonexpanding_r' L.
-
-Lemma lipschitz_compose_nonexpanding_l'
+#[export] Instance lipschitz_compose_nonexpanding_l@{}
   L {Eg : NonExpanding g} {Ef : Lipschitz f L}
   : Lipschitz (Compose g f) L.
 Proof.
 rewrite <-(left_identity L). apply _.
 Qed.
-
-#[export] Instance lipschitz_compose_nonexpanding_l@{}
-  L {Eg : NonExpanding g} {Ef : Lipschitz f L}
-  : Lipschitz (Compose g f) L
-  := lipschitz_compose_nonexpanding_l' L.
 
 Lemma uniform_compose@{} mu {Eg : Uniform g mu} mu' {Ef : Uniform f mu'}
   : Uniform (Compose g f) (Compose mu' mu).

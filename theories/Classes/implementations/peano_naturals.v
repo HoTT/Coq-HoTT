@@ -520,7 +520,7 @@ destruct (le_lt_dec c a) as [E2|E2].
 - left;trivial.
 Defined.
 
-Lemma nat_full' : FullPseudoSemiRingOrder nat_le nat_lt.
+Lemma nat_full@{} : FullPseudoSemiRingOrder nat_le nat_lt.
 Proof.
 split;[exact _|split|].
 - split;try exact _.
@@ -563,7 +563,6 @@ split;[exact _|split|].
     destruct E;auto.
 Qed.
 
-Definition nat_full@{} := nat_full'.
 Local Existing Instance nat_full.
 
 Lemma le_nat_max_l n m : n <= Nat.Core.nat_max n m.

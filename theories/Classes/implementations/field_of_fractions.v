@@ -16,15 +16,12 @@ Record Frac@{} : Type
      which did work relatively nicely with Program, but the
      extra messiness in proofs etc turned out not to be worth it. *)
 
-Lemma Frac_ishset' : IsHSet Frac.
+#[export] Instance Frac_ishset@{} : IsHSet Frac.
 Proof.
 assert (E : sig (fun n : R => sig (fun d : R => d <> 0 )) <~> Frac).
 - issig.
 - apply (istrunc_equiv_istrunc _ E).
 Qed.
-
-#[export] Instance Frac_ishset@{} : IsHSet Frac
-  := Frac_ishset'.
 
 Local Existing Instance den_ne_0.
 
