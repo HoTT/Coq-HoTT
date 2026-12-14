@@ -20,18 +20,14 @@ Definition IsSup@{u t w s} {A : Type@{u}} {Ale : Le@{u t} A}
   {I : Type@{w}} (x : I -> A) (a : A)
   := prod@{s s} (IsUpperBound x a) (forall b, IsUpperBound x b -> a ≤ b).
 
-Section Directed.
-  Universes u t w s.
-  Constraint t <= s, w <= s.
-  Context {A : Type@{u}} {Ale : Le@{u t} A}.
+Definition IsSemidirected@{u t w s} {A : Type@{u}} {Ale : Le@{u t} A}
+  {I : Type@{w}} (x : I -> A)
+  := forall i j, merely@{s}
+    (sig@{w t} (fun k => prod@{t t} (x i ≤ x k) (x j ≤ x k))).
 
-  Definition IsSemidirected {I : Type@{w}} (x : I -> A)
-    := forall i j, merely@{s}
-      (sig@{w t} (fun k => prod@{t t} (x i ≤ x k) (x j ≤ x k))).
-
-  Definition IsDirected {I : Type@{w}} (x : I -> A)
-    := prod@{w s} (merely@{w} I) (IsSemidirected x).
-End Directed.
+Definition IsDirected@{u t w s} {A : Type@{u}} {Ale : Le@{u t} A}
+  {I : Type@{w}} (x : I -> A)
+  := prod@{w s} (merely@{w} I) (IsSemidirected@{u t w s} x).
 
 (** Assuming [Funext], [IsSemidirected x] and [IsDirected x] are propositions. If the order is a mere relation, so are [IsUpperBound x a] and [IsSup x a]. *)
 
@@ -185,16 +181,11 @@ Definition path_bottom {A : Type} {Ale : Le A} `{Bottom A}
 (** ** Subdcpos *)
 
 (** A subdcpo is a subtype closed under directed suprema. This is [is-closed-under-directed-sups] and the construction [subdcpo] in TypeTopology, [DomainTheory.Basics.Miscelanea]. *)
-Section Subdcpo.
-  Universes v u t s.
-  Context {A : Type@{u}} {Ale : Le@{u t} A} `{!IsDcpo@{v u t s} Ale}.
+Class IsSubdcpo@{v u t s p} {A : Type@{u}} (Ale : Le@{u t} A)
+  `{!IsDcpo@{v u t s} Ale} (B : A -> HProp@{p}) :=
+  issubdcpo : forall (I : Type@{v}) (x : I -> A) (d : IsDirected x),
+    (forall i, B (x i)) -> B (dcpo_sup x d).
 
-  Class IsSubdcpo (B : A -> HProp) :=
-    issubdcpo : forall (I : Type@{v}) (x : I -> A) (d : IsDirected x),
-      (forall i, B (x i)) -> B (dcpo_sup x d).
-End Subdcpo.
-
-Arguments IsSubdcpo {A} Ale {_} B.
 Arguments issubdcpo {A Ale _} B {_} I x d _.
 
 Definition le_sig {A : Type} {Ale : Le A} (B : A -> Type) : Le (sig B)
@@ -203,8 +194,7 @@ Definition le_sig {A : Type} {Ale : Le A} (B : A -> Type) : Le (sig B)
 Instance partialorder_sig {A : Type} {Ale : Le A} `{!PartialOrder Ale}
   (B : A -> HProp) : PartialOrder (le_sig B).
 Proof.
-  split.
-  - exact _.
+  split; [exact _ |..].
   - exact (fun a b => po_hprop a.1 b.1).
   - split.
     + exact (fun a => reflexivity a.1).
