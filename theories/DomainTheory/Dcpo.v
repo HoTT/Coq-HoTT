@@ -147,11 +147,8 @@ Section ScottContinuous.
     `{!is_mere_relation B Ble} (f : A -> B)
     : IsHProp (IsScottContinuous@{v u t s u' t' s'} f).
   Proof.
-    do 3 (napply istrunc_forall@{w w w}; intro).
-    napply istrunc_prod@{s' s' s'}.
-    - exact _.
-    - do 2 (napply istrunc_forall@{s' s' s'}; intro).
-      exact _.
+    pose proof (@istrunc_forall@{w w w}).
+    unfold IsScottContinuous; exact _.
   Defined.
 
   (** For [x ≤ y], [y] is the supremum of the directed pair [x, y], so [f y] is an upper bound of [f x] and [f y]. *)
