@@ -8,7 +8,7 @@ Require Import AbSES.Core AbSES.Ext AbSES.Pullback AbSES.Pushout AbSES.DirectSum
 Require Import Spaces.Nat.Core.
 Require Import Universes.Smallness.
 From HoTT.Homotopy Require Import HomotopyGroup EMSpace ExactSequence Hopf
-  WhiteheadsPrinciple HSpace.Core HSpace.Coherent HSpace.Pointwise.
+  WhiteheadsPrinciple HSpace.Core HSpace.Pointwise.
 Require Import Groups.Group.
 Require Import Equiv.BiInv.
 Require Import Modalities.Identity Modalities.Descent.
@@ -489,16 +489,16 @@ Section Additivity.
     apply pmap_precompose_idmap.
   Defined.
 
-  (** For any coherent H-space structure on [K(A, n.+3)], the classifying map takes the Baer sum to the pointwise sum. *)
+  (** For any H-space structure on [K(A, n.+3)], the classifying map takes the Baer sum to the pointwise sum. *)
   Definition abses_classifying_map_baer_sum {B A : AbGroup@{u}}
-    `{IsHSpace K(A, n.+3)} `{!IsCoherent K(A, n.+3)} (E F : AbSES B A)
+    `{IsHSpace K(A, n.+3)} (E F : AbSES B A)
     : abses_classifying_map n (abses_baer_sum E F)
       ==* sgop_pmap (abses_classifying_map n E) (abses_classifying_map n F).
   Proof.
     lhs' napply abses_classifying_map_pullback.
     lhs' napply (pmap_prewhisker _ (abses_classifying_map_pushout _ _)).
     lhs' tapply (pmap_prewhisker _
-                   (pmap_prewhisker _ (fmap_em_codiagonal A n.+1))).
+                   (pmap_prewhisker _ (fmap_em_codiagonal A n.+2))).
     lhs' napply (pmap_prewhisker _ (sgop_pmap_precompose _ _ _)).
     lhs' napply sgop_pmap_precompose.
     napply sgop_pmap_phomotopy.

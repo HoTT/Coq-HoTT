@@ -9,9 +9,9 @@ Require Import Homotopy.ClassifyingSpace.Core.
 Import ClassifyingSpaceNotation.
 Require Import Homotopy.HSpace.Core Homotopy.HSpace.Coherent Homotopy.HSpace.Moduli
   Homotopy.HSpace.Pointwise.
-Require Import Homotopy.HomotopyGroup Homotopy.ExactSequence Homotopy.WhiteheadsPrinciple.
+Require Import Homotopy.HomotopyGroup Homotopy.ExactSequence.
 Require Import Homotopy.Hopf.
-Require Import Modalities.Identity Modalities.ReflectiveSubuniverse.
+Require Import Modalities.Identity.
 Require Import Truncations.Core Truncations.Connectedness.
 
 (** * Eilenberg-Mac Lane spaces *)
@@ -452,92 +452,58 @@ Section EilenbergMacLane.
     : fmap (Pi n.+1) (pequiv_em_connected_truncated X n) == grp_iso_pi_em_pi X n
     := fmap_pi_pequiv_pi_connected_truncated n (grp_iso_pi_em_pi X n).
 
-  Local Open Scope pointed_scope.
+  (** Under [equiv_em_fmap _ _ n] (whose underlying map is [fmap (K' n.+1)]), precomposing a pointed map with [fmap (K' n.+1) h] corresponds to precomposing a homomorphism with [h]. *)
+  Local Definition fmap_em_inv_precompose {A B C : AbGroup} (n : nat)
+    (h : A $-> B) (f : K(B, n.+1) ->* K(C, n.+1))
+    (e := equiv_em_fmap B C n : (B $-> C) <~> _)
+    : fmap (K' n.+1) (e^-1%equiv f $o h) ==* f o* fmap (K' n.+1) h
+    := fmap_comp (K' n.+1) h _ @* pmap_prewhisker _ (phomotopy_path (eisretr e f)).
 
-  (** [grp_iso_pi_prod] takes the action of [pprod_corec Z f g] on [Pi n.+1] to the pair of the actions of [f] and [g]. *)
-  Local Definition grp_iso_pi_prod_pprod_corec {n : nat} {Z X Y : pType}
-    (f : Z ->* X) (g : Z ->* Y) (z : Pi n.+1 Z)
-    : grp_iso_pi_prod X Y (fmap (Pi n.+1) (pprod_corec Z f g) z)
-      = (fmap (Pi n.+1) f z, fmap (Pi n.+1) g z).
+  (** Pointed maps out of [K(ab_biprod G G', n.+1)] are determined by their composites with [K] of the two inclusions. *)
+  Definition phomotopy_em_biprod {G G' C : AbGroup} (n : nat)
+    {f g : K(ab_biprod G G', n.+1) ->* K(C, n.+1)}
+    (hl : f o* fmap (K' n.+1) ab_biprod_inl
+          ==* g o* fmap (K' n.+1) ab_biprod_inl)
+    (hr : f o* fmap (K' n.+1) ab_biprod_inr
+          ==* g o* fmap (K' n.+1) ab_biprod_inr)
+    : f ==* g.
   Proof.
-    apply path_prod.
-    - exact ((fmap_comp (Pi n.+1) (pprod_corec Z f g) pfst z)^
-             @ fmap2 (Pi n.+1) (pprod_corec_beta_fst Z f g) z).
-    - exact ((fmap_comp (Pi n.+1) (pprod_corec Z f g) psnd z)^
-             @ fmap2 (Pi n.+1) (pprod_corec_beta_snd Z f g) z).
+    apply phomotopy_path, (equiv_inj (equiv_em_fmap _ C n)^-1%equiv),
+      equiv_path_grouphomomorphism.
+    snapply ab_biprod_ind_homotopy.
+    all: apply equiv_path_grouphomomorphism^-1, (equiv_inj (equiv_em_fmap _ C n)),
+      path_pforall.
+    - exact (fmap_em_inv_precompose n _ f @* hl @* (fmap_em_inv_precompose n _ g)^*).
+    - exact (fmap_em_inv_precompose n _ f @* hr @* (fmap_em_inv_precompose n _ g)^*).
   Defined.
 
-  (** The map [K(ab_biprod G G', n.+1) -> K(G, n.+1) * K(G', n.+1)] given by [K] of the projections is an equivalence. *)
-  Local Lemma isequiv_em_biprod (G G' : AbGroup) (n : nat)
-    : IsEquiv (pprod_corec K(ab_biprod G G', n.+1)
-                 (fmap (K' n.+1) ab_biprod_pr1)
-                 (fmap (K' n.+1) ab_biprod_pr2)).
+  (** For any H-space structure on [K(G, n.+1)], [K] of the codiagonal is the pointwise sum of [K] of the projections. (It follows from this that [fmap (K' n.+1)] sends [sgop_hom] to [sgop_pmap].) *)
+  Definition fmap_em_codiagonal (G : AbGroup) (n : nat) `{IsHSpace K(G, n.+1)}
+    : fmap (K' n.+1) ab_codiagonal
+      ==* sgop_pmap (fmap (K' n.+1) ab_biprod_pr1)
+                    (fmap (K' n.+1) ab_biprod_pr2).
   Proof.
-    snapply (isequiv_isconnected_istrunc_isequiv_pi n.+1).
-    1,3: try napply isconnected_prod; exact (isconnected_em n).
-    1: exact istrunc_em.
-    1: exact istrunc_prod.
-    snapply (cancelR_isequiv (equiv_g_pi_n_em (ab_biprod G G') n)).
-    1: exact (isequiv_group_iso _ _ _).
-    snapply (cancelL_isequiv (grp_iso_pi_prod _ _)).
-    1: exact (isequiv_group_iso _ _ _).
-    snapply (isequiv_homotopic' (equiv_functor_prod'
-               (equiv_g_pi_n_em G n) (equiv_g_pi_n_em G' n))).
-    intro a.
-    rhs napply grp_iso_pi_prod_pprod_corec.
-    apply path_prod.
-    - exact (pi_em_fmap ab_biprod_pr1 n a)^%path.
-    - exact (pi_em_fmap ab_biprod_pr2 n a)^%path.
-  Defined.
-
-  (** [K(-, n.+1)] takes biproducts to products. *)
-  Definition pequiv_em_biprod (G G' : AbGroup@{u}) (n : nat)
-    : K(ab_biprod G G', n.+1) <~>* K(G, n.+1) * K(G', n.+1)
-    := Build_pEquiv _ (isequiv_em_biprod G G' n).
-
-  (** The codiagonal makes [K(G, n.+1)] an H-space. *)
-  Definition ishspace_em_codiagonal (G : AbGroup) (n : nat)
-    : IsHSpace K(G, n.+1).
-  Proof.
-    snapply Build_IsHSpace.
-    - exact (fun x y => fmap (K' n.+1) ab_codiagonal
-                          ((pequiv_em_biprod G G n)^-1* (x, y))).
-    - intro y; cbn beta.
-      lhs tapply (ap _ (moveR_equiv_V (f := pequiv_em_biprod G G n) (pt, y)
-                         (fmap (K' n.+1) ab_biprod_inr y) _)).
-      + apply path_prod; symmetry.
-        * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inr)
-                   (f := ab_biprod_pr1) (fun _ => idpath) y).
-        * exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_biprod_pr2
-                   (fun _ => idpath) y).
-      + exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_codiagonal
-                 grp_unit_l y).
-    - intro x; cbn beta.
-      lhs tapply (ap _ (moveR_equiv_V (f := pequiv_em_biprod G G n) (x, pt)
-                         (fmap (K' n.+1) ab_biprod_inl x) _)).
-      + apply path_prod; symmetry.
-        * exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_biprod_pr1
-                   (fun _ => idpath) x).
-        * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inl)
-                   (f := ab_biprod_pr2) (fun _ => idpath) x).
-      + exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_codiagonal
-                 grp_unit_r x).
-  Defined.
-
-  (** For any coherent H-space structure on [K(G, n.+2)], [K] of the codiagonal is the pointwise sum of [K] of the projections. *)
-  Definition fmap_em_codiagonal (G : AbGroup) (n : nat)
-    `{IsHSpace K(G, n.+2)} `{!IsCoherent K(G, n.+2)}
-    : fmap (K' n.+2) ab_codiagonal
-      ==* sgop_pmap (fmap (K' n.+2) ab_biprod_pr1)
-            (fmap (K' n.+2) ab_biprod_pr2).
-  Proof.
-    apply hspace_phomotopy_from_homotopy; intro w.
-    lhs napply (ap _ (eissect (pequiv_em_biprod G G n.+1) w)^).
-    symmetry.
-    exact (ap (fun H' => @hspace_op _ (ishspace_cohhspace _ H') _ _)
-              (path_contr (Build_IsCohHSpace _ _ _)
-                 (iscohhspace_hspace _
-                    (m := ishspace_em_codiagonal G n.+1)))).
+    napply phomotopy_em_biprod.
+    all: apply hspace_phomotopy_from_homotopy; intro x.
+    all: cbn [pointed_fun pmap_compose sgop_pmap Build_pMap pmap_idmap].
+    - lhs exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_codiagonal
+                   grp_unit_r x).
+      symmetry.
+      rhs_V exact (hspace_right_identity x).
+      apply ap011.
+      + exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_biprod_pr1
+                 (fun _ => idpath) x).
+      + exact (fmap_iscomplex (K' n.+1) (i:=@ab_biprod_inl G G) (f:=ab_biprod_pr2)
+                 (fun _ => idpath) x).
+    - lhs exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_codiagonal
+                   grp_unit_l x).
+      symmetry.
+      rhs_V exact (hspace_left_identity x).
+      apply ap011.
+      + exact (fmap_iscomplex (K' n.+1) (i:=@ab_biprod_inr G G) (f:=ab_biprod_pr1)
+                 (fun _ => idpath) x).
+      + exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_biprod_pr2
+                 (fun _ => idpath) x).
   Defined.
 
 End EilenbergMacLane.
