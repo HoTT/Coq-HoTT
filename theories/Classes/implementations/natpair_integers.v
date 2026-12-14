@@ -1,4 +1,4 @@
-Require Import HoTT.HIT.quotient
+Require Import HoTT.Basics.Notations HoTT.Colimits.Quotient
   HoTT.Universes.TruncType.
 Require Import
   HoTT.Classes.implementations.peano_naturals
@@ -302,73 +302,63 @@ Context `{Funext} `{Univalence} (N : Type@{UN})
 Instance N_fullpartial : FullPartialOrder Ale Alt
   := fullpseudo_fullpartial@{UN UN UN UN UN UN UN Ularge}.
 
-Definition Z@{} : Type@{UN} := @quotient _ PairT.equiv@{UN UNalt} _.
+Definition Z@{} : Type@{UN} := Quotient PairT.equiv@{UN UNalt}.
 
 #[export] Instance Z_of_pair : Cast (PairT.T N) Z := class_of _.
 
 #[export] Instance Z_of_N : Cast N Z := Compose Z_of_pair (PairT.inject@{UN UNalt} _).
 
 Definition Z_path {x y} : PairT.equiv x y -> Z_of_pair x = Z_of_pair y
-  := related_classes_eq _.
+  := qglue.
 
 Definition related_path {x y} : Z_of_pair x = Z_of_pair y -> PairT.equiv x y
-  := classes_eq_related@{UN UN Ularge UN Ularge} _ _ _.
+  := related_quotient_paths@{UN UN UN Ularge} PairT.equiv x y.
 
 Definition Z_rect@{i} (P : Z -> Type@{i}) {sP : forall x, IsHSet (P x)}
   (dclass : forall x : PairT.T N, P (' x))
   (dequiv : forall x y E, (Z_path E) # (dclass x) = (dclass y))
   : forall q, P q
-  := quotient_ind PairT.equiv P dclass dequiv.
+  := Quotient_ind PairT.equiv P dclass dequiv.
 
 Definition Z_compute P {sP} dclass dequiv x
  : @Z_rect P sP dclass dequiv (Z_of_pair x) = dclass x := 1.
 
 Definition Z_compute_path P {sP} dclass dequiv q r (E : PairT.equiv q r)
   : apD (@Z_rect P sP dclass dequiv) (Z_path E) = dequiv q r E
-  := quotient_ind_compute_path _ _ _ _ _ _ _ _.
+  := Quotient_ind_beta_qglue PairT.equiv P dclass dequiv q r E.
 
 Definition Z_ind@{i} (P : Z -> Type@{i}) {sP : forall x : Z, IsHProp (P x)}
-  (dclass : forall x : PairT.T N, P (cast (PairT.T N) Z x)) : forall x : Z, P x.
-Proof.
-apply (Z_rect@{i} P dclass).
-intros;apply path_ishprop@{i}.
-Defined.
+  (dclass : forall x : PairT.T N, P (cast (PairT.T N) Z x)) : forall x : Z, P x
+  := Quotient_ind_hprop PairT.equiv P dclass.
 
 Definition Z_ind2 (P : Z -> Z -> Type) {sP : forall x y, IsHProp (P x y)}
-  (dclass : forall x y : PairT.T N, P (' x) (' y)) : forall x y, P x y.
-Proof.
-apply (Z_ind (fun x => forall y, _));intros x.
-apply (Z_ind _);intros y.
-apply dclass.
-Defined.
+  (dclass : forall x y : PairT.T N, P (' x) (' y)) : forall x y, P x y
+  := Quotient_ind2_hprop PairT.equiv P dclass.
 
-Definition Z_ind3@{i j} (P : Z -> Z -> Z -> Type@{i})
+Definition Z_ind3@{i} (P : Z -> Z -> Z -> Type@{i})
   {sP : forall x y z : Z, IsHProp (P x y z)}
   (dclass : forall x y z : PairT.T N, P (' x) (' y) (' z))
-  : forall x y z : Z, P x y z.
-Proof.
-apply (@Z_ind (fun x => forall y z, _));intros x.
-2:apply (Z_ind2@{i j} _);auto.
-apply (@istrunc_forall@{UN j j} _).
-intros. exact istrunc_forall@{UN i j}.
-Defined.
+  : forall x y z : Z, P x y z
+  := Quotient_ind3_hprop PairT.equiv P dclass.
 
 Definition Z_rec@{i} {T : Type@{i} } {sT : IsHSet T}
   : forall (dclass : PairT.T N -> T)
   (dequiv : forall x y, PairT.equiv x y -> dclass x = dclass y),
   Z -> T
-  := quotient_rec _.
+  := Quotient_rec PairT.equiv T.
 
 Definition Z_rec_compute T sT dclass dequiv x
   : @Z_rec T sT dclass dequiv (' x) = dclass x
   := 1.
 
-Definition Z_rec2@{i j} {T:Type@{i} } {sT : IsHSet T}
-  : forall (dclass : PairT.T N -> PairT.T N -> T)
+Definition Z_rec2@{i} {T : Type@{i}} {sT : IsHSet T}
+  (dclass : PairT.T N -> PairT.T N -> T)
   (dequiv : forall x1 x2, PairT.equiv x1 x2 -> forall y1 y2, PairT.equiv y1 y2 ->
-    dclass x1 y1 = dclass x2 y2),
-  Z -> Z -> T
-  := @quotient_rec2@{UN UN UN j i} _ _ _ _ _ (Build_HSet _).
+    dclass x1 y1 = dclass x2 y2)
+  : Z -> Z -> T
+  := Quotient_rec2 PairT.equiv T dclass
+       (fun x x' y p => dequiv x x' p y y (reflexivity y))
+       (fun x y y' p => dequiv x x (reflexivity x) y y' p).
 
 Definition Z_rec2_compute {T sT} dclass dequiv x y
   : @Z_rec2 T sT dclass dequiv (' x) (' y) = dclass x y
@@ -385,7 +375,7 @@ destruct (dec (PairT.equiv q r)) as [E|E].
 Defined.
 
 #[export] Instance R_dec `{DecidablePaths N}
-  : DecidablePaths Z.
+  : DecidablePaths Z | 5.
 Proof.
 hnf. apply (Z_ind2 _).
 exact dec_Z_of_pair.
@@ -493,7 +483,7 @@ Qed.
 
 Definition Zle_HProp@{} : Z -> Z -> HProp@{UN}.
 Proof.
-apply (@Z_rec2@{Ularge Ularge} _ (@trunctype_istrunc@{Ularge} _ _)
+apply (@Z_rec2@{Ularge} _ (@trunctype_istrunc@{Ularge} _ _)
   (fun q r => Build_HProp (PairT.Tle q r))).
 intros. apply path_hprop. simpl.
 apply (PairT.le_respects _);trivial.
@@ -581,7 +571,7 @@ Qed.
 
 Definition Zlt_HProp@{} : Z -> Z -> HProp@{UN}.
 Proof.
-apply (@Z_rec2@{Ularge Ularge} _ (@trunctype_istrunc@{Ularge} _ _)
+apply (@Z_rec2@{Ularge} _ (@trunctype_istrunc@{Ularge} _ _)
   (fun q r => Build_HProp (PairT.Tlt q r))).
 intros. apply path_hprop. simpl.
 apply (PairT.lt_respects _);trivial.
@@ -662,7 +652,7 @@ Local Existing Instance pseudo_order_apart.
 
 Definition Zapart_HProp@{} : Z -> Z -> HProp@{UN}.
 Proof.
-apply (@Z_rec2@{Ularge Ularge} _ _
+apply (@Z_rec2@{Ularge} _ _
   (fun q r => Build_HProp (PairT.Tapart q r))).
 intros. apply path_hprop. simpl.
 apply (PairT.apart_respects _);trivial.
@@ -1046,8 +1036,10 @@ Qed.
 End contents.
 
 Module Instances.
+  (* The default cost of [R_dec] is 11, behind the opaque [integers.int_dec] at 10. Ring normalization needs [R_dec] to be found before [int_dec], so we give [R_dec] a lower cost. *)
+  Existing Instance R_dec | 5.
   Existing Instances
-    T_set inject Tle_hprop Tlt_hprop Tapart_hprop Z_of_pair Z_of_N R_dec Z0 Z1 Z_plus Z_mult Z_negate Z_of_N_injective Zle ishprop_Zle Zle_cast_embedding Z_order Zle_dec Zlt ishprop_Zlt Z_strict_srorder Zlt_dec Zapart ishprop_Zapart Z_trivial_apart Z_to_ring Z_integers Z_abs Z_zero_product Z_integral_domain Z_of_N_morphism.
+    T_set inject Tle_hprop Tlt_hprop Tapart_hprop Z_of_pair Z_of_N Z0 Z1 Z_plus Z_mult Z_negate Z_of_N_injective Zle ishprop_Zle Zle_cast_embedding Z_order Zle_dec Zlt ishprop_Zlt Z_strict_srorder Zlt_dec Zapart ishprop_Zapart Z_trivial_apart Z_to_ring Z_integers Z_abs Z_zero_product Z_integral_domain Z_of_N_morphism.
 End Instances.
 Export Instances.
 End NatPair.

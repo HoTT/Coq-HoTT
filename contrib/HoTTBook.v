@@ -58,6 +58,7 @@
 *)
 
 From HoTT Require Import Basics Truncations.
+From HoTT Require Types.Universe Colimits.Quotient.
 From HoTT Require Idempotents Spaces.No Spaces.Nat.Core Spaces.Nat.Paths.
 From HoTT Require HIT.V HIT.Flattening Homotopy.WhiteheadsPrinciple Homotopy.Hopf.
 From HoTT Require Categories.
@@ -878,12 +879,12 @@ Definition Book_6_9_2 := @HoTT.Modalities.ReflectiveSubuniverse.isequiv_o_to_O.
 (* ================================================== thm:quotient-surjective *)
 (** Lemma 6.10.2 *)
 
-Definition Book_6_10_2 := @HoTT.HIT.quotient.quotient_surjective.
+Definition Book_6_10_2 := @HoTT.Colimits.Quotient.issurj_class_of.
 
 (* ================================================== thm:quotient-ump *)
 (** Lemma 6.10.3 *)
 
-Definition Book_6_10_3 := @HoTT.HIT.quotient.quotient_ump.
+Definition Book_6_10_3 := @HoTT.Colimits.Quotient.equiv_quotient_ump.
 
 (* ================================================== def:VVquotient *)
 (** Definition 6.10.5 *)
@@ -1903,7 +1904,10 @@ Definition Book_10_1_4_iii_i := @HIT.epi.issurj_isepi.
 (* ================================================== lem:sets_exact *)
 (** Lemma 10.1.8 *)
 
-Definition Book_10_1_8 := @HIT.quotient.sets_exact.
+Definition Book_10_1_8 `{Universe.Univalence} {A : Type} (R : Relation A)
+  `{is_mere_relation _ R} `{Transitive _ R} `{Symmetric _ R}
+  `{Reflexive _ R} (x y : A)
+  := (HoTT.Colimits.Quotient.path_quotient R x y)^-1%equiv.
 
 (* ================================================== prop:kernels_are_effective *)
 (** Theorem 10.1.9 *)
