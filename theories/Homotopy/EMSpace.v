@@ -488,7 +488,7 @@ Section EilenbergMacLane.
     apply path_prod.
     - exact (pi_em_fmap ab_biprod_pr1 n a)^%path.
     - exact (pi_em_fmap ab_biprod_pr2 n a)^%path.
-  Qed.
+  Defined.
 
   (** [K(-, n.+1)] takes biproducts to products. *)
   Definition pequiv_em_biprod (G G' : AbGroup@{u}) (n : nat)
