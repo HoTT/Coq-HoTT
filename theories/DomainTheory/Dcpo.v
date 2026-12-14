@@ -83,16 +83,11 @@ Definition isdirected_compose@{u t u' t' w s s'}
   (d : IsDirected@{u t w s} x)
   : IsDirected@{u' t' w s'} (f o x).
 Proof.
-  split.
-  - exact (fst d).
-  - intros i j.
-    refine (Trunc_rec@{s s'} _ (snd d i j)).
-    intros [k [p q]].
-    apply tr.
-    exists k.
-    split.
-    + exact (order_preserving f _ _ p).
-    + exact (order_preserving f _ _ q).
+  nrefine (fst d, _).
+  intros i j.
+  refine (Trunc_rec@{s s'} _ (snd d i j)).
+  intros [k [p q]].
+  exact (tr (k; (order_preserving f _ _ p, order_preserving f _ _ q))).
 Defined.
 
 Definition le_increasing_sequence {A : Type} {Ale : Le A} `{!PreOrder Ale}
@@ -109,14 +104,11 @@ Definition isdirected_increasing_sequence {A : Type} {Ale : Le A}
   `{!PreOrder Ale} (x : nat -> A) (c : forall n, x n ≤ x n.+1%nat)
   : IsDirected x.
 Proof.
-  split.
-  - exact (tr 0%nat).
-  - intros n m.
-    apply tr.
-    exists (nat_max n m).
-    split.
-    + exact (le_increasing_sequence x c (leq_nat_max_l n m)).
-    + exact (le_increasing_sequence x c (leq_nat_max_r n m)).
+  split; [exact (tr 0%nat) |].
+  intros n m.
+  nrefine (tr (nat_max n m; _)).
+  exact (le_increasing_sequence x c (leq_nat_max_l n m),
+         le_increasing_sequence x c (leq_nat_max_r n m)).
 Defined.
 
 (** ** Monotone and Scott continuous maps *)
@@ -136,31 +128,30 @@ Section ScottContinuous.
   Local Definition issup_bool_family (x y : A) (p : x ≤ y)
     : IsSup (Bool_rec A y x) y.
   Proof.
-    split.
-    - intros [|]; [reflexivity | exact p].
-    - intros t ub.
-      exact (ub true).
+    nrefine (_, fun _ ub => ub true).
+    intros [|]; [reflexivity | exact p].
   Defined.
 
   Local Definition isdirected_bool_family (x y : A) (p : x ≤ y)
     : IsDirected (Bool_rec A y x).
   Proof.
-    split.
-    - exact (tr true).
-    - intros i j.
-      apply tr.
-      exists true.
-      pose (ub := fst (issup_bool_family@{v s} x y p)).
-      exact (ub i, ub j).
+    split; [exact (tr true) |].
+    intros i j.
+    pose (ub := fst (issup_bool_family@{v s} x y p)).
+    exact (tr (true; (ub i, ub j))).
   Defined.
 
   Context {B : Type@{u'}} {Ble : Le@{u' t'} B}.
 
-  #[export] Instance ishprop_isscottcontinuous `{Funext}
+  #[export] Instance ishprop_isscottcontinuous@{w} `{Funext}
     `{!is_mere_relation B Ble} (f : A -> B)
     : IsHProp (IsScottContinuous@{v u t s u' t' s'} f).
   Proof.
-    unfold IsScottContinuous; exact _.
+    do 3 (napply istrunc_forall@{w w w}; intro).
+    napply istrunc_prod@{s' s' s'}.
+    - exact _.
+    - do 2 (napply istrunc_forall@{s' s' s'}; intro).
+      exact _.
   Defined.
 
   (** For [x ≤ y], [y] is the supremum of the directed pair [x, y], so [f y] is an upper bound of [f x] and [f y]. *)
@@ -172,7 +163,7 @@ Section ScottContinuous.
     pose (d := isdirected_bool_family x y p).
     refine (transport (fun a => f x ≤ f a)
       (path_dcpo_sup _ d (issup_bool_family x y p)) _).
-    exact (fst (scott_continuous f Bool (Bool_rec A y x) d) false).
+    exact (fst (scott_continuous f _ _ d) false).
   Defined.
 End ScottContinuous.
 
@@ -213,10 +204,10 @@ Instance partialorder_sig {A : Type} {Ale : Le A} `{!PartialOrder Ale}
 Proof.
   split.
   - exact _.
-  - intros a b. exact (po_hprop a.1 b.1).
+  - exact (fun a b => po_hprop a.1 b.1).
   - split.
-    + intro a. exact (reflexivity a.1).
-    + intros a b c. unfold le, le_sig. apply transitivity.
+    + exact (fun a => reflexivity a.1).
+    + exact (fun _ b _ => transitivity (R:=Ale) (y:=b.1)).
   - intros a b p q.
     apply path_sigma_hprop.
     exact (antisymmetry Ale a.1 b.1 p q).
@@ -233,21 +224,14 @@ Section SubdcpoInclusion.
 
   #[export] Instance isdcpo_sig : IsDcpo@{v _ t _} (le_sig B).
   Proof.
-    split.
-    - exact _.
-    - intros I x d.
-      pose (d' := isdirected_compose pr1 x d).
-      exists (dcpo_sup (pr1 o x) d'; issubdcpo B I (pr1 o x) d' (fun i => (x i).2)).
-      pose (s := issup_dcpo_sup (pr1 o x) d').
-      split.
-      + exact (fst s).
-      + intros b ub.
-        exact (snd s b.1 ub).
+    split; [exact _ |].
+    intros I x d.
+    pose (d' := isdirected_compose pr1 x d).
+    pose (s := dcpo_hassup I (pr1 o x) d').
+    exists (s.1; issubdcpo B I _ d' (pr2 o x)).
+    exact (fst s.2, fun b => snd s.2 b.1).
   Defined.
 
-  #[export] Instance isscottcontinuous_pr1_sig : IsScottContinuous (@pr1 A B).
-  Proof.
-    intros I x d.
-    exact (issup_dcpo_sup (pr1 o x) (isdirected_compose pr1 x d)).
-  Defined.
+  #[export] Instance isscottcontinuous_pr1_sig : IsScottContinuous (@pr1 A B)
+    := fun _ x d => issup_dcpo_sup _ (isdirected_compose pr1 x d).
 End SubdcpoInclusion.
