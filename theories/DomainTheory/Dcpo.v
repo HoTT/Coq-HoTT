@@ -4,23 +4,26 @@ From HoTT Require Import Basics Types TruncType Truncations.Core.
 From HoTT.Classes.interfaces Require Import canonical_names orders.
 From HoTT.Spaces Require Import Nat.Core.
 
-(** We develop domain theory following de Jong and Escardó, "Domain theory in constructive and predicative univalent foundations" (CSL 2021), and its formalization in the [DomainTheory] directory of the TypeTopology library. Suprema are taken of families [x : I -> A] rather than of subsets of [A]. Without propositional resizing it matters which universe the index types [I] live in: for a universe [v], a _[v]-dcpo_ is a partial order in which every directed family indexed by a type in [Type@{v}] has a supremum. The carrier and the order may live in other universes. The universe parameters of [IsDcpo@{v u t s}] are the index universe [v], the universe [u] of the carrier, the universe [t] of the order, and a universe [s] containing the other three, in which the statements about directed families live. *)
+(** We follow de Jong and Escardó, "Domain theory in constructive and predicative univalent foundations" (CSL 2021), and the formalization in the [DomainTheory] directory of the TypeTopology library. See also Sections 3 and 4 of de Jong, "Domain theory in univalent foundations I: Directed complete posets and Scott's D∞" (2024, arXiv:2407.06952). *)
+
+(** Suprema are taken of families [x : I -> A] rather than of subsets of [A]. Without propositional resizing it matters which universe the index types [I] live in: for a universe [v], a _[v]-dcpo_ is a partial order in which every directed family indexed by a type in [Type@{v}] has a supremum. The carrier and the order may live in other universes. The universe parameters of [IsDcpo@{v u t s}] are the index universe [v], the universe [u] of the carrier, the universe [t] of the order, and a universe [s] containing the other three, in which the statements about directed families live. *)
 
 (** ** Suprema and directed families *)
 
-(** The universe parameters are [u] for the carrier, [t] for the order, [w] for the index type of a family, and [s], containing the other three, for the statements that a family is directed or has a given supremum. *)
+(** The universe parameters are [u] for the carrier, [t] for the order and [w] for the index type. For directedness, [s] need only contain [t] and [w]. For [IsSup], [s] must also contain [u] since we quantify over all upper bounds. *)
 
 Definition IsUpperBound@{u t w} {A : Type@{u}} {Ale : Le@{u t} A}
   {I : Type@{w}} (x : I -> A) (a : A)
   := forall i, x i ≤ a.
 
-Section Sup.
-  Universes u t w s.
-  Constraint u <= s, t <= s, w <= s.
-  Context {A : Type@{u}} {Ale : Le@{u t} A}.
+Definition IsSup@{u t w s} {A : Type@{u}} {Ale : Le@{u t} A}
+  {I : Type@{w}} (x : I -> A) (a : A)
+  := prod@{s s} (IsUpperBound x a) (forall b, IsUpperBound x b -> a ≤ b).
 
-  Definition IsSup {I : Type@{w}} (x : I -> A) (a : A)
-    := prod@{s s} (IsUpperBound x a) (forall b, IsUpperBound x b -> a ≤ b).
+Section Directed.
+  Universes u t w s.
+  Constraint t <= s, w <= s.
+  Context {A : Type@{u}} {Ale : Le@{u t} A}.
 
   Definition IsSemidirected {I : Type@{w}} (x : I -> A)
     := forall i j, merely@{s}
@@ -28,7 +31,7 @@ Section Sup.
 
   Definition IsDirected {I : Type@{w}} (x : I -> A)
     := prod@{w s} (merely@{w} I) (IsSemidirected x).
-End Sup.
+End Directed.
 
 (** Assuming [Funext], [IsSemidirected x] and [IsDirected x] are propositions. If the order is a mere relation, so are [IsUpperBound x a] and [IsSup x a]. *)
 
@@ -77,7 +80,8 @@ End DcpoSup.
 
 (** ** Directed families *)
 
-Definition isdirected_compose@{u t u' t' w s s'}
+Definition isdirected_compose@{u t u' t' w s s' |
+  t <= s, w <= s, t' <= s', w <= s'}
   {A : Type@{u}} {Ale : Le@{u t} A} {B : Type@{u'}} {Ble : Le@{u' t'} B}
   (f : A -> B) `{!OrderPreserving f} {I : Type@{w}} (x : I -> A)
   (d : IsDirected@{u t w s} x)
@@ -85,7 +89,7 @@ Definition isdirected_compose@{u t u' t' w s s'}
 Proof.
   nrefine (fst d, _).
   intros i j.
-  refine (Trunc_rec@{s s'} _ (snd d i j)).
+  refine (Trunc_rec@{s' s} _ (snd d i j)).
   intros [k [p q]].
   exact (tr (k; (order_preserving f _ _ p, order_preserving f _ _ q))).
 Defined.
