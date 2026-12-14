@@ -116,10 +116,6 @@ Proof.
   exact (order_preserving g _ _ (order_preserving f x y p)).
 Defined.
 
-#[export]
-Hint Extern 4 (OrderPreserving (_ ∘ _)) =>
-  class_apply @orderpreserving_compose : typeclass_instances.
-
 Section srorder_maps.
   Context {A B : Type} {Alt: Lt A} {Blt: Lt B} (f : A -> B).
 
