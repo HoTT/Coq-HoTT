@@ -92,6 +92,25 @@ Proof.
   all: reflexivity.
 Defined.
 
+(** The projections from [abses_direct_sum E F] to [E] and to [F] are morphisms of short exact sequences. *)
+Definition abses_directsum_pr1 `{Funext} {A A' B B' : AbGroup}
+  (E : AbSES B A) (F : AbSES B' A')
+  : AbSESMorphism (abses_direct_sum E F) E.
+Proof.
+  snapply Build_AbSESMorphism.
+  1,2,3: exact ab_biprod_pr1.
+  all: reflexivity.
+Defined.
+
+Definition abses_directsum_pr2 `{Funext} {A A' B B' : AbGroup}
+  (E : AbSES B A) (F : AbSES B' A')
+  : AbSESMorphism (abses_direct_sum E F) F.
+Proof.
+  snapply Build_AbSESMorphism.
+  1,2,3: exact ab_biprod_pr2.
+  all: reflexivity.
+Defined.
+
 (** For [E, F, G : AbSES B A], there is a morphism [(E + F) + G -> (G + F) + E] induced by the above map, where [+] denotes [abses_direct_sum]. *)
 Lemma abses_twist_directsum `{Funext} {A B : AbGroup} (E F G : AbSES B A)
   : AbSESMorphism (abses_direct_sum (abses_direct_sum E F) G)

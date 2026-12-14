@@ -406,6 +406,12 @@ Arguments fmap_comp {A B
   isgraph_B is2graph_B is01cat_B is1cat_B}
   F {is0functor_F is1functor_F a b c} f g : rename.
 
+(** A 1-functor takes retractions to retractions. *)
+Definition fmap_retraction {A B} (F : A -> B) `{Is1Functor A B F}
+  {a b : A} (s : a $-> b) (r : b $-> a) (h : r $o s $== Id a)
+  : fmap F r $o fmap F s $== Id (F a)
+  := (fmap_comp F s r)^$ $@ fmap2 F h $@ fmap_id F a.
+
 Class Faithful {A B : Type} (F : A -> B) `{Is1Functor A B F} :=
   faithful : forall (x y : A) (f g : x $-> y),
       fmap F f $== fmap F g -> f $== g.

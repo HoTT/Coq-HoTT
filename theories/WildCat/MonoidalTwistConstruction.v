@@ -184,7 +184,7 @@ Section TwistConstruction.
     refine (_ $@ (_ $@L _)).
     2: { refine (_^$ $@ (_ $@L _^$)).
       2: apply cate_buildequiv_fun.
-      refine ((fmap_comp _ _ _)^$ $@ fmap2 _ _ $@ fmap_id _ _).
+      rapply fmap_retraction.
       refine ((_ $@L _) $@ _).
       1: apply cate_buildequiv_fun.
       apply twist_twist. }
@@ -407,7 +407,7 @@ Section TwistConstruction.
     1,3,4: apply associator_twist'_unfold.
     do 2 refine (((cat_assoc _ _ _)^$ $@R _) $@ _).
     refine (cat_assoc _ _ _ $@ (_ $@L _) $@ _).
-    { refine ((fmap_comp _ _ _)^$ $@ fmap2 _ _ $@ fmap_id _ _).
+    { rapply fmap_retraction.
       apply braid_braid. }
     refine (cat_idr _ $@ _).
     refine (_ $@ cat_assoc _ _ _).

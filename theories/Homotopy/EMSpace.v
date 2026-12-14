@@ -3,11 +3,12 @@ From HoTT.WildCat Require Import Core Universe Equiv PointedCat Yoneda.
 Require Import Pointed.
 Require Import HSet.
 Require Import Spaces.Nat.Core.
-Require Import Algebra.AbGroups.AbelianGroup.
+Require Import Algebra.AbGroups.AbelianGroup Algebra.AbGroups.Biproduct.
 Require Import Homotopy.Suspension.
 Require Import Homotopy.ClassifyingSpace.Core.
 Import ClassifyingSpaceNotation.
-Require Import Homotopy.HSpace.Coherent Homotopy.HSpace.Moduli.
+Require Import Homotopy.HSpace.Core Homotopy.HSpace.Coherent Homotopy.HSpace.Moduli
+  Homotopy.HSpace.Pointwise.
 Require Import Homotopy.HomotopyGroup Homotopy.ExactSequence.
 Require Import Homotopy.Hopf.
 Require Import Modalities.Identity.
@@ -450,6 +451,60 @@ Section EilenbergMacLane.
     (n : nat) `{IsConnected n X} `{IsTrunc n.+1 X}
     : fmap (Pi n.+1) (pequiv_em_connected_truncated X n) == grp_iso_pi_em_pi X n
     := fmap_pi_pequiv_pi_connected_truncated n (grp_iso_pi_em_pi X n).
+
+  (** Under [equiv_em_fmap _ _ n] (whose underlying map is [fmap (K' n.+1)]), precomposing a pointed map with [fmap (K' n.+1) h] corresponds to precomposing a homomorphism with [h]. *)
+  Local Definition fmap_em_inv_precompose {A B C : AbGroup} (n : nat)
+    (h : A $-> B) (f : K(B, n.+1) ->* K(C, n.+1))
+    (e := equiv_em_fmap B C n : (B $-> C) <~> _)
+    : fmap (K' n.+1) (e^-1%equiv f $o h) ==* f o* fmap (K' n.+1) h
+    := fmap_comp (K' n.+1) h _ @* pmap_prewhisker _ (phomotopy_path (eisretr e f)).
+
+  (** Pointed maps out of [K(ab_biprod G G', n.+1)] are determined by their composites with [K] of the two inclusions. *)
+  Definition phomotopy_em_biprod {G G' C : AbGroup} (n : nat)
+    {f g : K(ab_biprod G G', n.+1) ->* K(C, n.+1)}
+    (hl : f o* fmap (K' n.+1) ab_biprod_inl
+          ==* g o* fmap (K' n.+1) ab_biprod_inl)
+    (hr : f o* fmap (K' n.+1) ab_biprod_inr
+          ==* g o* fmap (K' n.+1) ab_biprod_inr)
+    : f ==* g.
+  Proof.
+    apply phomotopy_path, (equiv_inj (equiv_em_fmap _ C n)^-1%equiv),
+      equiv_path_grouphomomorphism.
+    snapply ab_biprod_ind_homotopy.
+    all: apply equiv_path_grouphomomorphism^-1, (equiv_inj (equiv_em_fmap _ C n)),
+      path_pforall.
+    - exact (fmap_em_inv_precompose n _ f @* hl @* (fmap_em_inv_precompose n _ g)^*).
+    - exact (fmap_em_inv_precompose n _ f @* hr @* (fmap_em_inv_precompose n _ g)^*).
+  Defined.
+
+  (** For any H-space structure on [K(G, n.+1)], [K] of the codiagonal is the pointwise sum of [K] of the projections. (It follows from this that [fmap (K' n.+1)] sends [sgop_hom] to [sgop_pmap].) *)
+  Definition fmap_em_codiagonal (G : AbGroup) (n : nat) `{IsHSpace K(G, n.+1)}
+    : fmap (K' n.+1) ab_codiagonal
+      ==* sgop_pmap (fmap (K' n.+1) ab_biprod_pr1)
+                    (fmap (K' n.+1) ab_biprod_pr2).
+  Proof.
+    napply phomotopy_em_biprod.
+    all: apply hspace_phomotopy_from_homotopy; intro x.
+    all: cbn [pointed_fun pmap_compose sgop_pmap Build_pMap pmap_idmap].
+    - lhs exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_codiagonal
+                   grp_unit_r x).
+      symmetry.
+      rhs_V exact (hspace_right_identity x).
+      apply ap011.
+      + exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_biprod_pr1
+                 (fun _ => idpath) x).
+      + exact (fmap_iscomplex (K' n.+1) (i:=@ab_biprod_inl G G) (f:=ab_biprod_pr2)
+                 (fun _ => idpath) x).
+    - lhs exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_codiagonal
+                   grp_unit_l x).
+      symmetry.
+      rhs_V exact (hspace_left_identity x).
+      apply ap011.
+      + exact (fmap_iscomplex (K' n.+1) (i:=@ab_biprod_inr G G) (f:=ab_biprod_pr1)
+                 (fun _ => idpath) x).
+      + exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_biprod_pr2
+                 (fun _ => idpath) x).
+  Defined.
 
 End EilenbergMacLane.
 
