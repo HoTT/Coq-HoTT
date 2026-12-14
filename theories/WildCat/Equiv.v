@@ -434,8 +434,8 @@ Instance iemap {A B : Type} `{HasEquivs A} `{HasEquivs B}
   : CatIsEquiv (fmap F f).
 Proof.
   refine (catie_adjointify (fmap F f) (fmap F f^-1$) _ _).
-  - exact ((fmap_comp F f^-1$ f)^$ $@ fmap2 F (cate_isretr _) $@ fmap_id F _).
-  - exact ((fmap_comp F f f^-1$)^$ $@ fmap2 F (cate_issect _) $@ fmap_id F _).
+  - exact (fmap_retraction F f^-1$ f (cate_isretr _)).
+  - exact (fmap_retraction F f f^-1$ (cate_issect _)).
 Defined.
 
 Definition emap {A B : Type} `{HasEquivs A} `{HasEquivs B}

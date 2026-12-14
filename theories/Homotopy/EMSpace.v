@@ -495,12 +495,6 @@ Section EilenbergMacLane.
     : K(ab_biprod G G', n.+1) <~>* K(G, n.+1) * K(G', n.+1)
     := Build_pEquiv _ (isequiv_em_biprod G G' n).
 
-  (** [K(-, n)] takes retractions to retractions. *)
-  Local Definition fmap_em_retraction {G H : AbGroup} (n : nat)
-    (s : G $-> H) (r : H $-> G) (h : r $o s $== Id G)
-    : fmap (K' n) r o* fmap (K' n) s ==* pmap_idmap
-    := (fmap_comp (K' n) s r)^* @* fmap2 (K' n) h @* fmap_id (K' n) G.
-
   (** The codiagonal makes [K(G, n.+1)] an H-space. *)
   Definition ishspace_em_codiagonal (G : AbGroup) (n : nat)
     : IsHSpace K(G, n.+1).
@@ -514,19 +508,19 @@ Section EilenbergMacLane.
       + apply path_prod; symmetry.
         * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inr)
                    (f := ab_biprod_pr1) (fun _ => idpath) y).
-        * exact (fmap_em_retraction n.+1 ab_biprod_inr ab_biprod_pr2
+        * exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_biprod_pr2
                    (fun _ => idpath) y).
-      + exact (fmap_em_retraction n.+1 ab_biprod_inr ab_codiagonal
+      + exact (fmap_retraction (K' n.+1) ab_biprod_inr ab_codiagonal
                  grp_unit_l y).
     - intro x; cbn beta.
       lhs tapply (ap _ (moveR_equiv_V (f := pequiv_em_biprod G G n) (x, pt)
                          (fmap (K' n.+1) ab_biprod_inl x) _)).
       + apply path_prod; symmetry.
-        * exact (fmap_em_retraction n.+1 ab_biprod_inl ab_biprod_pr1
+        * exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_biprod_pr1
                    (fun _ => idpath) x).
         * exact (fmap_iscomplex (K' n.+1) (i := ab_biprod_inl)
                    (f := ab_biprod_pr2) (fun _ => idpath) x).
-      + exact (fmap_em_retraction n.+1 ab_biprod_inl ab_codiagonal
+      + exact (fmap_retraction (K' n.+1) ab_biprod_inl ab_codiagonal
                  grp_unit_r x).
   Defined.
 

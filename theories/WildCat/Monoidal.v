@@ -328,7 +328,7 @@ Section SymmetricBraid.
     refine (_ $@ (_ $@L _)).
     2: { refine (_^$ $@ (_ $@L _^$)).
       2: apply cate_buildequiv_fun.
-      refine ((fmap_comp _ _ _)^$ $@ fmap2 _ _ $@ fmap_id _ _).
+      rapply fmap_retraction.
       refine ((_ $@L _) $@ _).
       1: apply cate_buildequiv_fun.
       apply braid_braid. }
@@ -384,10 +384,10 @@ Section SymmetricBraid.
     refine (_ $@ (_ $@L _)).
     2: { refine (_^$ $@ (_ $@L _^$)).
       2: apply cate_buildequiv_fun.
-      refine ((fmap_comp _ _ _)^$ $@ fmap2 _ _ $@ fmap_id _ _).
+      rapply fmap_retraction.
       refine ((_ $@L _) $@ _).
       1: apply cate_buildequiv_fun.
-      refine ((fmap_comp _ _ _)^$ $@ fmap2 _ _ $@ fmap_id _ _).
+      rapply fmap_retraction.
       refine ((_ $@L _) $@ _).
       1: apply cate_buildequiv_fun.
       apply braid_braid. }
