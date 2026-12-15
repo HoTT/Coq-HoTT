@@ -1389,10 +1389,16 @@ request, it often helps to have the LLM (or a different LLM) review
 the commits in a fresh session, asking it the same questions as above,
 and pointing it at this document.
 
-Have the LLM also check the timing of the contribution, as we like
-to keep the build of the library as fast as possible (balanced
+Have the LLM also check the timing of build of the contribution, as
+we like to keep the build of the library as fast as possible (balanced
 with keeping the code as readable a possible).  See the section
 below on "Timing scripts".
+
+If you use an LLM to draft the description of your pull request,
+please be sure to polish the text and trim it to what is
+necessary. Comments are usually better written by you, as it's no fun
+for a reviewer to have a conversation with your LLM. Also be sure that
+AI-generated text is marked as such, as described in AGENTS.md.
 
 Large contributions should be broken into smaller pieces, as discussed
 in the section "Pull requests and commit structure".  Before starting

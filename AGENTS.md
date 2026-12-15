@@ -56,6 +56,11 @@ and developer tooling in `etc/`.
 - Do not stage, commit, or rewrite repository history unless explicitly asked.
 - When asked to commit, keep commits atomic and self-contained, with tests
   and implementation grouped so that each commit is independently valid.
+- Add a Co-Authored-By line to each commit that used AI assistance,
+  indicating the model and version number.
+- Mark all text you write in a PR, such a descriptions and comments,
+  as being AI generated, e.g. "The following comment was prepared by
+  <model> on behalf of <user>:"
 
 ## Build and Test
 
