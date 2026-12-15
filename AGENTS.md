@@ -14,11 +14,11 @@ and developer tooling in `etc/`.
 - Note that `Basics` (especially `Basics.Overture`) provides many of the
   things usually provided by `Init` in standard Rocq developments.
 - Look up the supported Rocq versions in the CI matrices
-  (`.github/workflows/ci.yml`); avoid
-  unnecessary version-specific features.
+  (`.github/workflows/ci.yml`); avoid unnecessary version-specific features.
 
 ## Proof Development
 
+- Read `doc/STYLE.md` for advice on AI-assisted contributions.
 - Read `doc/STYLE.md` before changing `.v` files and match the surrounding style.
   In particular, do not hard-wrap prose in Rocq comments.
 - Prove results at their natural level of generality: consider arbitrary
