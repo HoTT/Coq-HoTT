@@ -60,7 +60,7 @@
 From HoTT Require Import Basics Truncations.
 From HoTT Require Types.Universe Colimits.Quotient.
 From HoTT Require Idempotents Spaces.No Spaces.Nat.Core Spaces.Nat.Paths.
-From HoTT Require HIT.V HIT.Flattening Homotopy.WhiteheadsPrinciple Homotopy.Hopf.
+From HoTT Require HIT.V Colimits.Coeq Homotopy.WhiteheadsPrinciple Homotopy.Hopf.
 From HoTT Require Categories.
 From HoTT Require Metatheory.IntervalImpliesFunext Metatheory.UnivalenceImpliesFunext.
 From HoTT Require Classes.theory.premetric.
@@ -929,7 +929,7 @@ Definition Book_6_12_1 := @HoTT.Types.Universe.transport_path_universe'.
 (* ================================================== thm:flattening *)
 (** Lemma 6.12.2 *)
 
-Definition Book_6_12_2 := @HoTT.HIT.Flattening.equiv_flattening.
+Definition Book_6_12_2 := @HoTT.Colimits.Coeq.equiv_cd_flatten.
 
 (* ================================================== thm:flattening-cp *)
 (** Lemma 6.12.3 *)
@@ -939,12 +939,12 @@ Definition Book_6_12_2 := @HoTT.HIT.Flattening.equiv_flattening.
 (* ================================================== thm:flattening-rect *)
 (** Lemma 6.12.4 *)
 
-Definition Book_6_12_4 := @HoTT.HIT.Flattening.sWtil_ind.
+Definition Book_6_12_4 := @HoTT.Colimits.Coeq.cdepdescent_ind.
 
 (* ================================================== thm:flattening-rectnd *)
 (** Lemma 6.12.5 *)
 
-Definition Book_6_12_5 := @HoTT.HIT.Flattening.sWtil_rec.
+Definition Book_6_12_5 := @HoTT.Colimits.Coeq.cdepdescent_rec.
 
 (* ================================================== thm:ap-sigma-rect-path-pair *)
 (** Lemma 6.12.7 *)
@@ -954,7 +954,7 @@ Definition Book_6_12_7 := @HoTT.Types.Sigma.ap_sig_rec_path_sigma.
 (* ================================================== thm:flattening-rectnd-beta-ppt *)
 (** Lemma 6.12.8 *)
 
-Definition Book_6_12_8 := @HoTT.HIT.Flattening.sWtil_rec_beta_ppt.
+Definition Book_6_12_8 := @HoTT.Colimits.Coeq.cdepdescent_rec_beta_cglue.
 
 (* ================================================== eg:unnatural-hit *)
 (** Example 6.13.1 *)

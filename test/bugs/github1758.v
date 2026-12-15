@@ -1,4 +1,4 @@
-From HoTT Require Import Basics.Overture HIT.Interval HIT.Flattening Colimits.GraphQuotient
+From HoTT Require Import Basics.Overture HIT.Interval Colimits.GraphQuotient
           Spaces.Torus.Torus Cubical.DPath.
 
 (* Test that various higher inductive types are defined correctly.  If they are defined in the most naive way, two uses of the induction principle that are definitionally equal on the point constructors will be considered definitionally equal, which is inconsistent.  There is an idiom that must be used in order to force Coq to regard the supplementary data as being required as well.  See, for example, Colimits/GraphQuotient.v for the idiom. *)
@@ -6,13 +6,6 @@ From HoTT Require Import Basics.Overture HIT.Interval HIT.Flattening Colimits.Gr
 Fail Definition test_interval (P : interval -> Type) (a : P zero) (b : P one)
   (p p' : seg # a = b) :
   interval_ind P a b p = interval_ind P a b p'
-  := 1.
-
-Fail Definition test_wtil {A B f g C D} (Q : Wtil A B f g C D -> Type)
-  (cct' : forall a x, Q (cct a x))
-  (ppt' : forall b y, (ppt b y) # (cct' (f b) y) = cct' (g b) (D b y))
-  (ppt'' : forall b y, (ppt b y) # (cct' (f b) y) = cct' (g b) (D b y))
-  : Wtil_ind Q cct' ppt' = Wtil_ind Q cct' ppt''
   := 1.
 
 Section GraphQuotient_bug.
