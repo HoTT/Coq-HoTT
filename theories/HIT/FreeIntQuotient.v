@@ -1,6 +1,6 @@
 Require Import HoTT.Basics HoTT.Types.
 Require Import Spaces.Int Spaces.Circle.
-Require Import Colimits.Coeq HIT.Flattening Truncations.Core Truncations.Connectedness.
+Require Import Colimits.Coeq Truncations.Core Truncations.Connectedness.
 
 Local Open Scope path_scope.
 
@@ -24,45 +24,14 @@ Section FreeIntAction.
   (** Together, [R] and [f] define a fibration over [Circle].  By the flattening lemma, its total space is equivalent to the quotient. *)
   #[export] Instance isset_RmodZ : IsHSet RmodZ.
   Proof.
-    nrefine (istrunc_equiv_istrunc
-              { z : Circle & Circle_rec Type R (path_universe f) z}
-              (_ oE (@equiv_flattening _ Unit Unit idmap idmap
-                                  (fun _ => R) (fun _ => f))^-1
-              oE _));
-    try exact _.
-    - unshelve rapply equiv_adjointify.
-      + simple refine (Wtil_rec _ _ _).
-        * intros u r; exact (coeq r).
-        * intros u r; cbn. exact ((cglue r)^).
-      + simple refine (Coeq_rec _ _ _).
-        * exact (cct tt).
-        * intros r; exact ((ppt tt r)^).
-      + refine (Coeq_ind _ (fun a => 1) _); cbn; intros b.
-        rewrite transport_paths_FlFr, concat_p1, ap_idmap.
-        apply moveR_Vp; rewrite concat_p1.
-        rewrite ap_compose.
-        rewrite (Coeq_rec_beta_cglue
-                   (Wtil Unit Unit idmap idmap (unit_name R) (unit_name f))
-                   (cct tt) (fun r => (ppt tt r)^) b).
-        rewrite ap_V; symmetry.
-        exact (inverse2
-                  (Wtil_rec_beta_ppt
-                     RmodZ (unit_name (fun r => coeq r))
-                     (unit_name (fun r => (cglue r)^)) tt b) @ inv_V _).
-      + simple refine (Wtil_ind _ _ _); cbn.
-        { intros [] ?; reflexivity. }
-        intros [] r; cbn.
-        rewrite transport_paths_FlFr, concat_p1, ap_idmap.
-        apply moveR_Vp; rewrite concat_p1.
-        rewrite ap_compose.
-        refine (_ @ ap (ap _) (Wtil_rec_beta_ppt
-                   RmodZ (unit_name (fun r => coeq r))
-                   (unit_name (fun r => (cglue r)^)) tt r)^).
-        rewrite ap_V.
-        rewrite (Coeq_rec_beta_cglue
-                   (Wtil Unit Unit idmap idmap (unit_name R) (unit_name f))
-                   (cct tt) (fun r0 : R => (ppt tt r0)^) r).
-        symmetry; apply inv_V.
+    pose (D := @Build_cDescent Unit Unit idmap idmap
+      (fun _ => R) (fun _ => f)).
+    pose (P := Circle_rec Type R (path_universe f)).
+    snrefine (istrunc_equiv_istrunc (sig P)
+      (Coeq_sym oE _ oE equiv_cd_flatten D oE _)).
+    - snapply equiv_functor_coeq'.
+      1,2: exact (equiv_contr_sigma (fun _ : Unit => R)).
+      1,2: intros [[] r]; reflexivity.
     - apply equiv_functor_sigma_id; intros x.
       apply equiv_path.
       revert x; refine (Circle_ind _ 1 _); cbn.
@@ -77,7 +46,6 @@ Section FreeIntAction.
       destruct xu as [x u], yv as [y v]; cbn.
       apply hprop_allpath.
       intros [p r] [q s].
-      set (P := Circle_rec Type R (path_universe f)) in *.
       assert (forall z, IsHSet (P z)).
       { simple refine (Circle_ind _ _ _); cbn beta.
         - exact _.

@@ -45,7 +45,6 @@ Require Export HoTT.Idempotents.
 Require Export HoTT.ExcludedMiddle.
 
 Require Export HoTT.HIT.Interval.
-Require Export HoTT.HIT.Flattening.
 Require Export HoTT.HIT.FreeIntQuotient.
 Require Export HoTT.HIT.SetCone.
 Require Export HoTT.HIT.epi.
