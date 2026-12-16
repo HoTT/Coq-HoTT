@@ -1,5 +1,5 @@
 Require Import Basics.Overture Basics.Equivalences Basics.Trunc Basics.Tactics
-  Basics.Nat Types.Unit Types.Sigma Types.Universe Types.Equiv HFiber.
+  Basics.Nat Types.Unit Types.Sum Types.Sigma Types.Universe Types.Equiv HFiber.
 
 Set Universe Minimization ToSet.
 
@@ -41,6 +41,15 @@ Definition issmall_equiv_issmall@{i1 j1 i2 j2 | i1 <= i2} {A : Type@{j1}} {B : T
 Proof.
   exists (smalltype A).
   exact (e oE (equiv_smalltype A)).
+Defined.
+
+(** The small types are closed under binary sums. *)
+Definition issmall_sum@{s i j u | i <= u, j <= u}
+  {A : Type@{i}} {B : Type@{j}} (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B)
+  : IsSmall@{s u} (A + B).
+Proof.
+  exists (smalltype A + smalltype B)%type.
+  exact (equiv_functor_sum' (equiv_smalltype A) (equiv_smalltype B)).
 Defined.
 
 (** The small types are closed under dependent sums. *)
