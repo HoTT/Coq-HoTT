@@ -9,22 +9,32 @@ Local Open Scope path_scope.
 
 (** We define pushouts in terms of coproducts and coequalizers. *)
 
-Definition Pushout@{i j k l} {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+Definition Pushout@{i j k l | i <= l, j <= l, k <= l}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
   (f : A -> B) (g : A -> C) : Type@{l}
-  := Coeq@{l l _} (inl o f) (inr o g).
+  := Coeq@{i l l} (inl o f) (inr o g).
 
-Definition push {A B C : Type} {f : A -> B} {g : A -> C}
- : B+C -> Pushout f g
+Definition push@{i j k l | i <= l, j <= l, k <= l}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+  {f : A -> B} {g : A -> C}
+  : B + C -> Pushout@{i j k l} f g
   := @coeq _ _ (inl o f) (inr o g).
 
-Definition pushl {A B C} {f : A -> B} {g : A -> C} (b : B)
-  : Pushout f g := push (inl b).
-Definition pushr {A B C} {f : A -> B} {g : A -> C} (c : C)
-  : Pushout f g := push (inr c).
+Definition pushl@{i j k l | i <= l, j <= l, k <= l}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+  {f : A -> B} {g : A -> C} (b : B)
+  : Pushout@{i j k l} f g := push (inl b).
 
-Definition pglue {A B C : Type} {f : A -> B} {g : A -> C} (a : A)
-  : pushl (f a) = pushr (g a)
-  := @cglue A (B+C) (inl o f) (inr o g) a.
+Definition pushr@{i j k l | i <= l, j <= l, k <= l}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+  {f : A -> B} {g : A -> C} (c : C)
+  : Pushout@{i j k l} f g := push (inr c).
+
+Definition pglue@{i j k l | i <= l, j <= l, k <= l}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+  {f : A -> B} {g : A -> C} (a : A)
+  : pushl@{i j k l} (f a) = pushr (g a)
+  := @cglue A (B + C) (inl o f) (inr o g) a.
 
 (* Some versions with explicit parameters. *)
 Definition pushl' {A B C} (f : A -> B) (g : A -> C) (b : B) : Pushout f g := pushl b.
@@ -34,22 +44,26 @@ Definition pglue' {A B C : Type} (f : A -> B) (g : A -> C) (a : A) : pushl (f a)
 
 Section PushoutInd.
 
-  Context {A B C : Type} {f : A -> B} {g : A -> C}
-    (P : Pushout f g -> Type)
+  Universes i j k l p.
+  Constraint i <= l, j <= l, k <= l.
+  Context {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+    {f : A -> B} {g : A -> C}
+    (P : Pushout@{i j k l} f g -> Type@{p})
     (pushb : forall b : B, P (pushl b))
     (pushc : forall c : C, P (pushr c))
     (pusha : forall a : A, (pglue a) # (pushb (f a)) = pushc (g a)).
 
-  Definition Pushout_ind
+  (* With [P] a section variable, [P o push] introduces a fresh upper bound for [p]. *)
+  Definition Pushout_ind@{|}
     : forall (w : Pushout f g), P w
-    := Coeq_ind P (sum_ind (P o push) pushb pushc) pusha.
+    := Coeq_ind P (sum_ind (fun s => P (push s)) pushb pushc) pusha.
 
-  Definition Pushout_ind_beta_pushl (b:B) : Pushout_ind (pushl b) = pushb b
+  Definition Pushout_ind_beta_pushl@{|} (b:B) : Pushout_ind (pushl b) = pushb b
     := 1.
-  Definition Pushout_ind_beta_pushr (c:C) : Pushout_ind (pushr c) = pushc c
+  Definition Pushout_ind_beta_pushr@{|} (c:C) : Pushout_ind (pushr c) = pushc c
     := 1.
 
-  Definition Pushout_ind_beta_pglue (a:A)
+  Definition Pushout_ind_beta_pglue@{|} (a:A)
     : apD Pushout_ind (pglue a) = pusha a
     := Coeq_ind_beta_cglue P (fun bc => match bc with inl b => pushb b | inr c => pushc c end) pusha a.
 
@@ -62,19 +76,23 @@ Arguments pglue : simpl never.
 Arguments Pushout_ind_beta_pglue : simpl never.
 (** However, we do allow [Pushout_ind] to simplify, as it computes on point constructors. *)
 
-Definition Pushout_rec {A B C} {f : A -> B} {g : A -> C} (P : Type)
+Definition Pushout_rec@{i j k l p | i <= l, j <= l, k <= l}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+  {f : A -> B} {g : A -> C} (P : Type@{p})
   (pushb : B -> P)
   (pushc : C -> P)
   (pusha : forall a : A, pushb (f a) = pushc (g a))
-  : @Pushout A B C f g -> P
+  : Pushout@{i j k l} f g -> P
   := @Coeq_rec _ _ (inl o f) (inr o g) P (sum_rec P pushb pushc) pusha.
 
-Definition Pushout_rec_beta_pglue {A B C f g} (P : Type)
+Definition Pushout_rec_beta_pglue@{i j k l p | i <= l, j <= l, k <= l}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+  {f : A -> B} {g : A -> C} (P : Type@{p})
   (pushb : B -> P)
   (pushc : C -> P)
   (pusha : forall a : A, pushb (f a) = pushc (g a))
   (a : A)
-  : ap (Pushout_rec P pushb pushc pusha) (pglue a) = pusha a.
+  : ap (Pushout_rec@{i j k l p} P pushb pushc pusha) (pglue a) = pusha a.
 Proof.
   napply Coeq_rec_beta_cglue.
 Defined.
