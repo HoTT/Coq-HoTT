@@ -1,6 +1,7 @@
 From HoTT Require Import Basics.
 Require Import Types.Paths Types.Forall Types.Arrow Types.Sigma Types.Sum Types.Universe.
 Require Export Colimits.Coeq.
+Require Import Universes.Smallness.
 Require Import Homotopy.IdentitySystems.
 
 Local Open Scope path_scope.
@@ -298,6 +299,18 @@ Section EquivPushout.
   Defined.
 
 End EquivPushout.
+
+(** ** Smallness *)
+
+Definition issmall_pushout@{s i j k u | i <= u, j <= u, k <= u}
+  {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
+  (f : A -> B) (g : A -> C)
+  (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B) (sC : IsSmall@{s k} C)
+  : IsSmall@{s u} (Pushout@{i j k u} f g).
+Proof.
+  napply (issmall_coeq _ _ sA).
+  by napply issmall_sum.
+Defined.
 
 (** ** Contractibility *)
 
