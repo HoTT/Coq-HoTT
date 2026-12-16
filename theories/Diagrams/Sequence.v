@@ -9,18 +9,18 @@ Local Open Scope path_scope.
 
 (** A Sequence is a sequence of maps from [X(n)] to [X(n+1)]. *)
 
-Definition sequence_graph : Graph.
+Definition sequence_graph@{} : Graph@{Set Set}.
 Proof.
   srapply (Build_Graph nat).
   intros n m; exact (S n = m).
 Defined.
 
-Definition Sequence := Diagram sequence_graph.
+Definition Sequence@{i} := Diagram@{i Set Set} sequence_graph.
 
-Definition Build_Sequence
-  (X : nat -> Type)
+Definition Build_Sequence@{i}
+  (X : nat -> Type@{i})
   (f : forall n, X n -> X n.+1)
-  : Sequence.
+  : Sequence@{i}.
 Proof.
   srapply Build_Diagram.
   1: exact X.
