@@ -50,21 +50,26 @@ However we notice that the path type forms a contractible component, so we can u
 <<
 {x : sig D & {j : G & G x.1 j}}
 >>
-*)
-Definition Colimit {G : Graph} (D : Diagram G) : Type :=
-  @Coeq
-    {x : sig D & {j : G & G x.1 j}}
+We form the outer [sig] and the coequalizer at the result level [u] to avoid introducing intermediate universe parameters. *)
+Definition Colimit@{i j k u | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} (D : Diagram@{k i j} G) : Type@{u} :=
+  @Coeq@{u u u}
+    (sig@{u u} (fun x : sig D => {j : G & G x.1 j}))
     (sig D)
     (fun t => t.1)
     (fun t => (t.2.1; D _f t.2.2 t.1.2))
   .
 
-Definition colim {G : Graph} {D : Diagram G} (i : G) (x : D i) : Colimit D :=
-  coeq (i ; x).
+Definition colim@{i j k u | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} {D : Diagram@{k i j} G} (i : G) (x : D i)
+  : Colimit@{i j k u} D
+  := coeq (i; x).
 
-Definition colimp {G : Graph} {D : Diagram G} (i j : G) (f : G i j) (x : D i)
-  : colim j (D _f f x) = colim i x
-  := (cglue ((i; x); j; f))^.
+Definition colimp@{i j k u | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} {D : Diagram@{k i j} G}
+  (i j : G) (f : G i j) (x : D i)
+  : colim@{i j k u} j (D _f f x) = colim i x
+  := (cglue (exist@{u u} _ (i; x) (j; f)))^.
 
 (** To obtain a path [colim j (D _f f x) = colim j (D _f f y)] from a path [x = y], one can either use [ap (D _f f)] followed by [ap (colim j)], or conjugate [ap (colim i)] by [colimp i j f]. These paths are equivalent. *)
 Definition ap_colim_homotopic {G : Graph} {D : Diagram G} {i j : G} (f : G i j) {x y : D i} (p : x = y)
@@ -75,11 +80,13 @@ Proof.
   exact (ap_homotopic (colimp _ _ _) p).
 Defined.
 
-Definition Colimit_ind {G : Graph} {D : Diagram G} (P : Colimit D -> Type)
-(q : forall i x, P (colim i x))
-(pp_q : forall (i j : G) (g: G i j) (x : D i),
-  (@colimp G D i j g x) # (q j (D _f g x)) = q i x)
-: forall w, P w.
+Definition Colimit_ind@{i j k u p | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} {D : Diagram@{k i j} G}
+  (P : Colimit@{i j k u} D -> Type@{p})
+  (q : forall i x, P (colim i x))
+  (pp_q : forall (i j : G) (g : G i j) (x : D i),
+    @colimp G D i j g x # q j (D _f g x) = q i x)
+  : forall w, P w.
 Proof.
   srapply Coeq_ind.
   - intros [x i].
@@ -91,10 +98,12 @@ Proof.
     exact (pp_q _ _ _ _).
 Defined.
 
-Definition Colimit_ind_beta_colimp {G : Graph} {D : Diagram G}
-  (P : Colimit D -> Type) (q : forall i x, P (colim i x))
-  (pp_q : forall (i j: G) (g: G i j) (x: D i),
-    @colimp G D i j g x # q _ (D _f g x) = q _ x)
+Definition Colimit_ind_beta_colimp@{i j k u p | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} {D : Diagram@{k i j} G}
+  (P : Colimit@{i j k u} D -> Type@{p})
+  (q : forall i x, P (colim i x))
+  (pp_q : forall (i j : G) (g : G i j) (x : D i),
+    @colimp G D i j g x # q j (D _f g x) = q i x)
   (i j : G) (g : G i j) (x : D i)
   : apD (Colimit_ind P q pp_q) (colimp i j g x) = pp_q i j g x.
 Proof.
@@ -106,8 +115,10 @@ Proof.
   apply moveL_transport_p_V.
 Defined.
 
-Definition Colimit_rec {G : Graph} {D : Diagram G} (P : Type) (C : Cocone D P)
-  : Colimit D -> P.
+Definition Colimit_rec@{i j k u p | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} {D : Diagram@{k i j} G}
+  (P : Type@{p}) (C : Cocone D P)
+  : Colimit@{i j k u} D -> P.
 Proof.
   srapply (Colimit_ind _ C).
   intros i j g x.
@@ -115,9 +126,10 @@ Proof.
   apply legs_comm.
 Defined.
 
-Definition Colimit_rec_beta_colimp {G : Graph} {D : Diagram G}
-  (P : Type) (C : Cocone D P) (i j : G) (g: G i j) (x: D i)
-  : ap (Colimit_rec P C) (colimp i j g x) = legs_comm C i j g x.
+Definition Colimit_rec_beta_colimp@{i j k u p | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} {D : Diagram@{k i j} G}
+  (P : Type@{p}) (C : Cocone D P) (i j : G) (g : G i j) (x : D i)
+  : ap (Colimit_rec@{i j k u p} P C) (colimp i j g x) = legs_comm C i j g x.
 Proof.
   rapply (cancelL (transport_const (colimp i j g x) _)).
   srapply ((apD_const (Colimit_ind (fun _ => P) C _) (colimp i j g x))^ @ _).
