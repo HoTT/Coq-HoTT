@@ -118,7 +118,7 @@ Definition Susp_rec_beta_merid@{u v} {X : Type@{u}} {Y : Type@{v}}
   {H_N H_S : Y} {H_merid : X -> H_N = H_S} (x:X)
   : ap (Susp_rec H_N H_S H_merid) (merid x) = H_merid x.
 Proof.
-  napply Pushout_rec_beta_pglue@{v Set Set u u Set}.
+  napply Pushout_rec_beta_pglue.
 Defined.
 
 Definition Susp_rec_beta_zigzag {X Y : Type}
