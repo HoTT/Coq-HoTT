@@ -80,61 +80,65 @@ Proof.
   exact (ap_homotopic (colimp _ _ _) p).
 Defined.
 
-Definition Colimit_ind@{i j k u p | i <= u, j <= u, k <= u}
-  {G : Graph@{i j}} {D : Diagram@{k i j} G}
-  (P : Colimit@{i j k u} D -> Type@{p})
-  (q : forall i x, P (colim i x))
-  (pp_q : forall (i j : G) (g : G i j) (x : D i),
-    @colimp G D i j g x # q j (D _f g x) = q i x)
-  : forall w, P w.
-Proof.
-  srapply Coeq_ind.
-  - intros [x i].
-    exact (q x i).
-  - intros [[i x] [j f]].
-    cbn in f; cbn.
-    apply moveR_transport_p.
+Section ColimitInd.
+
+  Universes i j k u p.
+  Constraint i <= u, j <= u, k <= u.
+  Context {G : Graph@{i j}} {D : Diagram@{k i j} G}
+    (P : Colimit@{i j k u} D -> Type@{p})
+    (q : forall i x, P (colim i x))
+    (pp_q : forall (i j : G) (g : G i j) (x : D i),
+      @colimp G D i j g x # q j (D _f g x) = q i x).
+
+  Definition Colimit_ind@{|} : forall w, P w.
+  Proof.
+    srapply Coeq_ind.
+    - intros [x i].
+      exact (q x i).
+    - intros [[i x] [j f]].
+      cbn in f; cbn.
+      apply moveR_transport_p.
+      symmetry.
+      exact (pp_q _ _ _ _).
+  Defined.
+
+  Definition Colimit_ind_beta_colimp@{|} (i j : G) (g : G i j) (x : D i)
+    : apD Colimit_ind (colimp i j g x) = pp_q i j g x.
+  Proof.
+    refine (apD_V _ _ @ _).
+    apply moveR_equiv_M.
+    apply moveR_equiv_M.
+    refine (Coeq_ind_beta_cglue _ _ _ _ @ _).
     symmetry.
-    exact (pp_q _ _ _ _).
-Defined.
+    apply moveL_transport_p_V.
+  Defined.
 
-Definition Colimit_ind_beta_colimp@{i j k u p | i <= u, j <= u, k <= u}
-  {G : Graph@{i j}} {D : Diagram@{k i j} G}
-  (P : Colimit@{i j k u} D -> Type@{p})
-  (q : forall i x, P (colim i x))
-  (pp_q : forall (i j : G) (g : G i j) (x : D i),
-    @colimp G D i j g x # q j (D _f g x) = q i x)
-  (i j : G) (g : G i j) (x : D i)
-  : apD (Colimit_ind P q pp_q) (colimp i j g x) = pp_q i j g x.
-Proof.
-  refine (apD_V _ _ @ _).
-  apply moveR_equiv_M.
-  apply moveR_equiv_M.
-  refine (Coeq_ind_beta_cglue _ _ _ _ @ _).
-  symmetry.
-  apply moveL_transport_p_V.
-Defined.
+End ColimitInd.
 
-Definition Colimit_rec@{i j k u p | i <= u, j <= u, k <= u}
-  {G : Graph@{i j}} {D : Diagram@{k i j} G}
-  (P : Type@{p}) (C : Cocone D P)
-  : Colimit@{i j k u} D -> P.
-Proof.
-  srapply (Colimit_ind _ C).
-  intros i j g x.
-  refine (transport_const _ _ @ _).
-  apply legs_comm.
-Defined.
+Section ColimitRec.
 
-Definition Colimit_rec_beta_colimp@{i j k u p | i <= u, j <= u, k <= u}
-  {G : Graph@{i j}} {D : Diagram@{k i j} G}
-  (P : Type@{p}) (C : Cocone D P) (i j : G) (g : G i j) (x : D i)
-  : ap (Colimit_rec@{i j k u p} P C) (colimp i j g x) = legs_comm C i j g x.
-Proof.
-  rapply (cancelL (transport_const (colimp i j g x) _)).
-  srapply ((apD_const (Colimit_ind (fun _ => P) C _) (colimp i j g x))^ @ _).
-  exact (Colimit_ind_beta_colimp (fun _ => P) C _ i j g x).
-Defined.
+  Universes i j k u p.
+  Constraint i <= u, j <= u, k <= u.
+  Context {G : Graph@{i j}} {D : Diagram@{k i j} G}
+    (P : Type@{p}) (C : Cocone D P).
+
+  Definition Colimit_rec@{|} : Colimit@{i j k u} D -> P.
+  Proof.
+    srapply (Colimit_ind _ C).
+    intros i j g x.
+    refine (transport_const _ _ @ _).
+    apply legs_comm.
+  Defined.
+
+  Definition Colimit_rec_beta_colimp@{|} (i j : G) (g : G i j) (x : D i)
+    : ap Colimit_rec (colimp i j g x) = legs_comm C i j g x.
+  Proof.
+    rapply (cancelL (transport_const (colimp i j g x) _)).
+    srapply ((apD_const (Colimit_ind (fun _ => P) C _) (colimp i j g x))^ @ _).
+    exact (Colimit_ind_beta_colimp (fun _ => P) C _ i j g x).
+  Defined.
+
+End ColimitRec.
 
 Arguments colim : simpl never.
 Arguments colimp : simpl never.
