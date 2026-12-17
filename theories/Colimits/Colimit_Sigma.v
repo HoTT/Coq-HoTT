@@ -11,7 +11,7 @@ Require Import Colimits.Colimit.
 
 Section ColimitSigma.
 
-  Context `{Funext} {G : Graph} {Y : Type} (D : Y -> Diagram G).
+  Context {G : Graph} {Y : Type} (D : Y -> Diagram G).
 
   (** The diagram of the sigmas. *)
 
@@ -49,7 +49,7 @@ Section ColimitSigma.
 
   (** The main result: [sig Q] is a colimit of the diagram of sigma types. *)
 
-  Lemma iscolimit_sigma (HQ : forall y, IsColimit (D y) (Q y))
+  Lemma iscolimit_sigma `{Funext} (HQ : forall y, IsColimit (D y) (Q y))
   : IsColimit sigma_diagram (sig Q).
   Proof.
     pose (SigmaC := sigma_cocone (fun y => HQ y)).
@@ -129,10 +129,10 @@ Section SigmaDiagram.
       srapply (functor_sigma idmap _).
       intros y; apply m.
     - intros i j g x; simpl in *.
-    srapply path_sigma'.
-    1: reflexivity.
-    simpl.
-    apply (DiagramMap_comm (m x.1)).
+      srapply path_sigma'.
+      1: reflexivity.
+      simpl.
+      apply (DiagramMap_comm (m x.1)).
   Defined.
 
   Definition sigma_diag_functor_equiv (m : forall y, (D1 y) ~d~ (D2 y))
@@ -145,3 +145,34 @@ Section SigmaDiagram.
   Defined.
 
 End SigmaDiagram.
+
+(** The pointwise colimit of a family of diagrams is a family whose sigma type is equivalent to a colimit of the sigma types of those diagrams. In other words, sigma types commute with colimits. This is proven above, but this proof doesn't require Funext. *)
+Definition equiv_sigma_colimit {G : Graph} {Y : Type} (D : Y -> Diagram G)
+  : {y : Y & Colimit (D y)} <~> Colimit (sigma_diagram D).
+Proof.
+  snapply equiv_adjointify.
+  - snapply sig_rec; intro y; cbn beta.
+    exact (functor_Colimit (sigma_diagram_map D y)).
+  - snapply Colimit_rec.
+    exact (sigma_cocone D (cocone_colimit o D)).
+  - snapply Colimit_ind; cbn beta.
+    1: reflexivity.
+    intros i j g [y x].
+    transport_paths FFlr.
+    napply equiv_p1_1q.
+    lhs napply (ap _ (Colimit_rec_beta_colimp _ _ _ _ _ _)); simpl.
+    lhs_V napply (ap_compose (exist _ y) _ (colimp _ _ _ _)).
+    lhs napply Colimit_rec_beta_colimp.
+    exact (concat_1p _).
+  - snapply sig_ind; intro y; cbn beta.
+    snapply Colimit_ind.
+    1: reflexivity.
+    intros i j g x; unfold sig_rec.
+    transport_paths FFlFr.
+    napply equiv_p1_1q.
+    lhs napply (ap _ (Colimit_rec_beta_colimp _ _ _ _ _ _)).
+    lhs napply (ap _ (concat_1p _)).
+    simpl.
+    exact (Colimit_rec_beta_colimp _ (sigma_cocone D (cocone_colimit o D))
+      _ _ _ (y; x)).
+Defined.

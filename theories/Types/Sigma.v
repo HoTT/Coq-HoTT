@@ -250,10 +250,8 @@ Definition pr1_path_V {A : Type} {P : A -> Type} {u v : sig P} (p : u = v)
 (** Applying [exist] to one argument is the same as [path_sigma] with reflexivity in the first place. *)
 Definition ap_exist {A : Type} (P : A -> Type) (x : A) (y1 y2 : P x)
   (q : y1 = y2)
-  : ap (exist P x) q = path_sigma' P 1 q.
-Proof.
-  destruct q; reflexivity.
-Defined.
+  : ap (exist P x) q = path_sigma' P 1 q
+  := 1.
 
 (** Dependent transport is the same as transport along a [path_sigma]. *)
 Definition transportD_is_transport
