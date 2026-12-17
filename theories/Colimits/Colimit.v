@@ -51,8 +51,8 @@ However we notice that the path type forms a contractible component, so we can u
 {x : sig D & {j : G & G x.1 j}}
 >>
 We form the outer [sig] and the coequalizer at the result level [u] to avoid introducing intermediate universe parameters. *)
-Definition Colimit@{i j k u | i <= u, j <= u, k <= u}
-  {G : Graph@{i j}} (D : Diagram@{k i j} G) : Type@{u} :=
+Definition Colimit@{v e d u | v <= u, e <= u, d <= u}
+  {G : Graph@{v e}} (D : Diagram@{d v e} G) : Type@{u} :=
   @Coeq@{u u u}
     (sig@{u u} (fun x : sig D => {j : G & G x.1 j}))
     (sig D)
@@ -60,15 +60,15 @@ Definition Colimit@{i j k u | i <= u, j <= u, k <= u}
     (fun t => (t.2.1; D _f t.2.2 t.1.2))
   .
 
-Definition colim@{i j k u | i <= u, j <= u, k <= u}
-  {G : Graph@{i j}} {D : Diagram@{k i j} G} (i : G) (x : D i)
-  : Colimit@{i j k u} D
+Definition colim@{v e d u | v <= u, e <= u, d <= u}
+  {G : Graph@{v e}} {D : Diagram@{d v e} G} (i : G) (x : D i)
+  : Colimit@{v e d u} D
   := coeq (i; x).
 
-Definition colimp@{i j k u | i <= u, j <= u, k <= u}
-  {G : Graph@{i j}} {D : Diagram@{k i j} G}
+Definition colimp@{v e d u | v <= u, e <= u, d <= u}
+  {G : Graph@{v e}} {D : Diagram@{d v e} G}
   (i j : G) (f : G i j) (x : D i)
-  : colim@{i j k u} j (D _f f x) = colim i x
+  : colim@{v e d u} j (D _f f x) = colim i x
   := (cglue (exist@{u u} _ (i; x) (j; f)))^.
 
 (** To obtain a path [colim j (D _f f x) = colim j (D _f f y)] from a path [x = y], one can either use [ap (D _f f)] followed by [ap (colim j)], or conjugate [ap (colim i)] by [colimp i j f]. These paths are equivalent. *)
@@ -82,13 +82,13 @@ Defined.
 
 Section ColimitInd.
 
-  Universes i j k u p.
-  Constraint i <= u, j <= u, k <= u.
-  Context {G : Graph@{i j}} {D : Diagram@{k i j} G}
-    (P : Colimit@{i j k u} D -> Type@{p})
+  Universes v e d u p.
+  Constraint v <= u, e <= u, d <= u.
+  Context {G : Graph@{v e}} {D : Diagram@{d v e} G}
+    (P : Colimit@{v e d u} D -> Type@{p})
     (q : forall i x, P (colim i x))
     (pp_q : forall (i j : G) (g : G i j) (x : D i),
-      @colimp G D i j g x # q j (D _f g x) = q i x).
+      colimp i j g x # q j (D _f g x) = q i x).
 
   Definition Colimit_ind@{|} : forall w, P w.
   Proof.
@@ -117,12 +117,12 @@ End ColimitInd.
 
 Section ColimitRec.
 
-  Universes i j k u p.
-  Constraint i <= u, j <= u, k <= u.
-  Context {G : Graph@{i j}} {D : Diagram@{k i j} G}
+  Universes v e d u p.
+  Constraint v <= u, e <= u, d <= u.
+  Context {G : Graph@{v e}} {D : Diagram@{d v e} G}
     (P : Type@{p}) (C : Cocone D P).
 
-  Definition Colimit_rec@{|} : Colimit@{i j k u} D -> P.
+  Definition Colimit_rec@{|} : Colimit@{v e d u} D -> P.
   Proof.
     srapply (Colimit_ind _ C).
     intros i j g x.
