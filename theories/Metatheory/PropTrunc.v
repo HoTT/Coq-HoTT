@@ -46,7 +46,7 @@ Definition contr_proptrunc_inhab {A : Type}
   : A -> Contr (PropTrunc A).
 Proof.
   intro a.
-  snapply contr_colim_seq_into_prop.
+  snapply contr_colim_seq_const.
   - intros [].
     + exact a.
     + exact (joinl a).

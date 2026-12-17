@@ -31,8 +31,8 @@ Proof.
   exact _.
 Defined.
 
-(** If a sequential colimit has maps homotopic to a constant map then the colimit is contractible. *)
-Instance contr_colim_seq_into_prop@{k | } (A : Sequence@{k})
+(** A sequential colimit is contractible if each structure map is homotopic to a constant map. *)
+Instance contr_colim_seq_const@{k | } (A : Sequence@{k})
   (a : forall n, A n) (H : forall n, const (a n.+1) == A _f idpath@{Set})
   : Contr (Colimit A).
 Proof.
