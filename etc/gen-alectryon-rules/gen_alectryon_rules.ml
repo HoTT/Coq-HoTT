@@ -79,7 +79,7 @@ let find_v_files dirs =
   let rec walk dir =
     let entries = Sys.readdir dir in
     Array.iter (fun entry ->
-      let path = Filename.concat dir entry in
+      let path = dir ^ "/" ^ entry in
       if Sys.is_directory path then walk path
       else if Filename.check_suffix entry ".v" then
         files := path :: !files
