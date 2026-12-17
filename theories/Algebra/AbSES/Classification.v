@@ -388,10 +388,10 @@ Section Smallness.
   Context `{Univalence} {B A : AbGroup@{u}}.
 
   #[export] Instance issmall_abses : IsSmall@{u _} (AbSES B A)
-    := Build_IsSmall _ _ (equiv_abses_classifying_map 0)^-1%equiv.
+    := Build_IsSmall _ (equiv_abses_classifying_map 0)^-1%equiv.
 
   #[export] Instance issmall_ext : IsSmall@{u _} (Ext B A)
-    := Build_IsSmall _ _ (equiv_ext_classifying 0)^-1%equiv.
+    := Build_IsSmall _ (equiv_ext_classifying 0)^-1%equiv.
 
 End Smallness.
 

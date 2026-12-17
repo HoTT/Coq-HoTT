@@ -30,18 +30,17 @@ Proof.
   exact (equiv_functor_postcompose_equiv Y e).
 Defined.
 
+Arguments Build_IsSmall {X} smalltype equiv_smalltype.
+
 (** A type in [Type@{i}] is clearly small. This is not an instance since using the type itself as its small representative can impose unnecessary universe constraints. *)
 Definition issmall_in@{i j | i <= j} (X : Type@{i}) : IsSmall@{i j} X
-  := Build_IsSmall X X equiv_idmap.
+  := Build_IsSmall X equiv_idmap.
 
 (** The small types are closed under equivalence. *)
 Definition issmall_equiv_issmall@{i1 j1 i2 j2 | i1 <= i2} {A : Type@{j1}} {B : Type@{j2}}
   (e : A <~> B) (sA : IsSmall@{i1 j1} A)
-  : IsSmall@{i2 j2} B.
-Proof.
-  exists (smalltype A).
-  exact (e oE (equiv_smalltype A)).
-Defined.
+  : IsSmall@{i2 j2} B
+  := Build_IsSmall (smalltype A) (e oE (equiv_smalltype A)).
 
 (** Small types have small path spaces. *)
 Instance issmall_paths@{s i | } {A : Type@{i}} (x y : A)
@@ -55,20 +54,14 @@ Defined.
 (** The small types are closed under binary products. *)
 Instance issmall_prod@{s i j u | i <= u, j <= u}
   {A : Type@{i}} {B : Type@{j}} (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B)
-  : IsSmall@{s u} (A * B).
-Proof.
-  exists (smalltype A * smalltype B)%type.
-  exact (equiv_functor_prod' (equiv_smalltype A) (equiv_smalltype B)).
-Defined.
+  : IsSmall@{s u} (A * B)
+  := Build_IsSmall _ (equiv_functor_prod' (equiv_smalltype A) (equiv_smalltype B)).
 
 (** The small types are closed under binary sums. *)
 Instance issmall_sum@{s i j u | i <= u, j <= u}
   {A : Type@{i}} {B : Type@{j}} (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B)
-  : IsSmall@{s u} (A + B).
-Proof.
-  exists (smalltype A + smalltype B)%type.
-  exact (equiv_functor_sum' (equiv_smalltype A) (equiv_smalltype B)).
-Defined.
+  : IsSmall@{s u} (A + B)
+  := Build_IsSmall _ (equiv_functor_sum' (equiv_smalltype A) (equiv_smalltype B)).
 
 (** The small types are closed under dependent sums. *)
 Instance sigma_closed_issmall@{i j | } {A : Type@{j}}
