@@ -34,24 +34,26 @@ Defined.
 (** If a sequential colimit has maps homotopic to a constant map then the colimit is contractible. *)
 Instance contr_colim_seq_into_prop@{k | } (A : Sequence@{k})
   (a : forall n, A n) (H : forall n, const (a n.+1) == A _f idpath@{Set})
-  : Contr (Colimit@{Set Set k k} A).
+  : Contr (Colimit A).
 Proof.
-  pose (i := @colim sequence_graph A).
+  pose (i := colim (D:=A)).
   (* Each point at stage [n] is connected to the chosen point at the next stage. *)
   pose (p := fun n (x : A n) => ap (i n.+1) (H n x) @ colimp (D:=A) _ _ idpath@{Set} x).
+  cbn in p.
   pose (c := i 1%nat (a 1%nat)).
   transparent assert (q : (forall n, c = i n.+1 (a n.+1))).
   { intro n; induction n as [ | n IH].
     - reflexivity.
     - exact (IH @ (p n.+1 (a n.+1))^). }
   refine (Build_Contr _ c _).
-  refine (Colimit_ind (fun y => c = y) (fun n x => q n @ p n x) _).
-  intros n m [] x.
+  refine (Colimit_ind (fun y => c = y) (fun n x => q n @ p n x) _); cbn.
+  intros n m r x; destruct r.
+  transport_paths r; simpl.
   pose proof (concat_Ap (p n.+1) (H n x)) as e.
   unfold const in e; rewrite ap_const, concat_1p in e.
-  rewrite transport_paths_r, e, concat_p_pp.
-  cbn [q nat_ind]; rewrite concat_pV_p, concat_pp_p.
-  reflexivity.
+  rewrite e.
+  rewrite concat_p_pp, concat_pV_p.
+  apply concat_pp_p.
 Defined.
 
 Definition seq_shift_from_zero_by {A : Sequence} (a : A 0) k : A k.

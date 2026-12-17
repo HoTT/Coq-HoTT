@@ -58,13 +58,13 @@ Instance ishprop_proptrunc (A : Type) : IsHProp (PropTrunc A).
 Proof.
   napply hprop_allpath.
   intros x y; revert x.
-  snapply Colimit_ind.
+  snrefine (let f:=_ in (Colimit_ind _ f _)); cbn.
   - simple_induction n n IH.
     + intros a.
       napply path_contr.
       napply contr_proptrunc_inhab.
       exact a.
-    + snapply Join_ind; cbn.
+    + snapply (Join_ind (B:=iterated_join A n)); cbn.
       * intros a.
         napply path_contr.
         napply contr_proptrunc_inhab.
@@ -75,7 +75,7 @@ Proof.
         napply path2_contr.
         napply contr_proptrunc_inhab.
         exact a.
-  - intros n m [] a.
-    lhs napply transport_paths_l.
+  - intros n m r a; destruct r.
+    transport_paths l; simpl.
     napply concat_V_pp.
 Defined.
