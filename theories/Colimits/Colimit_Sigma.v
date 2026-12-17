@@ -146,8 +146,9 @@ Section SigmaDiagram.
 
 End SigmaDiagram.
 
+(** The pointwise colimit of a family of diagrams is a family whose sigma type is equivalent to a colimit of the sigma types of those diagrams. In other words, sigma types commute with colimits. This is proven above, but this proof doesn't require Funext. *)
 Definition equiv_sigma_colimit {G : Graph} {Y : Type} (D : Y -> Diagram G)
-  : sig (fun y => Colimit (D y)) <~> Colimit (sigma_diagram D).
+  : {y : Y & Colimit (D y)} <~> Colimit (sigma_diagram D).
 Proof.
   snapply equiv_adjointify.
   - snapply sig_rec; intro y; cbn beta.
@@ -160,7 +161,6 @@ Proof.
     transport_paths FFlr.
     napply equiv_p1_1q.
     lhs napply (ap _ (Colimit_rec_beta_colimp _ _ _ _ _ _)); simpl.
-    change (path_sigma' ?P 1 ?p) with (ap (exist P y) p).
     lhs_V napply (ap_compose (exist _ y) _ (colimp _ _ _ _)).
     lhs napply Colimit_rec_beta_colimp.
     exact (concat_1p _).
