@@ -1,5 +1,5 @@
 Require Import Basics.Overture Basics.Equivalences Basics.Trunc Basics.Tactics
-  Basics.Nat Types.Unit Types.Sigma Types.Universe Types.Equiv HFiber.
+  Basics.Nat Types.Unit Types.Prod Types.Sum Types.Sigma Types.Universe Types.Equiv HFiber.
 
 Set Universe Minimization ToSet.
 
@@ -30,24 +30,44 @@ Proof.
   exact (equiv_functor_postcompose_equiv Y e).
 Defined.
 
-(** A type in [Type@{i}] is clearly small. *)
-Instance issmall_in@{i j | i <= j} (X : Type@{i}) : IsSmall@{i j} X | 10
-  := Build_IsSmall X X equiv_idmap.
+Arguments Build_IsSmall {X} smalltype equiv_smalltype.
+
+(** A type in [Type@{i}] is clearly small. This is not an instance since using the type itself as its small representative can impose unnecessary universe constraints. *)
+Definition issmall_in@{i j | i <= j} (X : Type@{i}) : IsSmall@{i j} X
+  := Build_IsSmall X equiv_idmap.
 
 (** The small types are closed under equivalence. *)
 Definition issmall_equiv_issmall@{i1 j1 i2 j2 | i1 <= i2} {A : Type@{j1}} {B : Type@{j2}}
   (e : A <~> B) (sA : IsSmall@{i1 j1} A)
-  : IsSmall@{i2 j2} B.
+  : IsSmall@{i2 j2} B
+  := Build_IsSmall (smalltype A) (e oE (equiv_smalltype A)).
+
+(** Small types have small path spaces. *)
+Instance issmall_paths@{s i | } {A : Type@{i}} (x y : A)
+  (sA : IsSmall@{s i} A) : IsSmall@{s i} (x = y).
 Proof.
-  exists (smalltype A).
-  exact (e oE (equiv_smalltype A)).
+  pose (e := (equiv_smalltype A)^-1%equiv).
+  exists (e x = e y).
+  exact (equiv_ap' e x y)^-1%equiv.
 Defined.
 
+(** The small types are closed under binary products. *)
+Instance issmall_prod@{s i j u | i <= u, j <= u}
+  {A : Type@{i}} {B : Type@{j}} (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B)
+  : IsSmall@{s u} (A * B)
+  := Build_IsSmall _ (equiv_functor_prod' (equiv_smalltype A) (equiv_smalltype B)).
+
+(** The small types are closed under binary sums. *)
+Instance issmall_sum@{s i j u | i <= u, j <= u}
+  {A : Type@{i}} {B : Type@{j}} (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B)
+  : IsSmall@{s u} (A + B)
+  := Build_IsSmall _ (equiv_functor_sum' (equiv_smalltype A) (equiv_smalltype B)).
+
 (** The small types are closed under dependent sums. *)
-Definition sigma_closed_issmall@{i j | } {A : Type@{j}}
+Instance sigma_closed_issmall@{i j | } {A : Type@{j}}
   (B : A -> Type@{j}) (sA : IsSmall@{i j} A)
   (sB : forall a, IsSmall@{i j} (B a))
-  : IsSmall@{i j} { a : A & B a }.
+  : IsSmall@{i j} (sig B).
 Proof.
   exists { a : (smalltype A) & (smalltype (B (equiv_smalltype A a))) }.
   snapply equiv_functor_sigma'; intros; apply equiv_smalltype.
@@ -68,7 +88,7 @@ Defined.
 (** Every contractible type is small. *)
 Definition issmall_contr@{i j| } (X : Type@{j}) (T : Contr X)
   : IsSmall@{i j} X
-  := issmall_equiv_issmall (equiv_contr_unit)^-1 _.
+  := issmall_equiv_issmall (equiv_contr_unit)^-1 (issmall_in Unit).
 
 (** If we can show that [X] is small when it is inhabited, then it is in fact small. This is Remark 2.9 in the paper. It lets us simplify the statement of Proposition 2.8. Note that this implies propositional resizing, so the [PropResizing] assumption is necessary. *)
 Definition issmall_inhabited_issmall@{i j k | i < k, j <= k} `{PropResizing} `{Univalence}
@@ -78,8 +98,6 @@ Definition issmall_inhabited_issmall@{i j k | i < k, j <= k} `{PropResizing} `{U
 Proof.
   (* Since [IsSmall] is cumulative in the universe [j], it suffices to prove [IsSmall@{i k} X] for [k] the universe that [IsSmall@{i j}] lives in.  We think of [k] as max(i+1,j). *)
   rapply (issmall_issmall_codomain_fibers@{i k} isX).
-  intro sX.
-  rapply sigma_closed_issmall.
 Defined.
 
 (** If a type [X] is truncated, then so is [smalltype X]. *)

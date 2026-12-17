@@ -1,6 +1,7 @@
 From HoTT Require Import Basics.
 Require Import Types.Paths Types.Arrow Types.Sigma Types.Forall Types.Universe Types.Prod.
 Require Import Colimits.GraphQuotient.
+Require Import Universes.Smallness.
 Require Import Homotopy.IdentitySystems.
 
 Local Open Scope path_scope.
@@ -454,6 +455,14 @@ Section CoeqInd2.
   Qed.
 
 End CoeqInd2.
+
+(** ** Smallness *)
+
+Instance issmall_coeq@{s i j u | i <= u, j <= u}
+  {A : Type@{i}} {B : Type@{j}} (f g : A -> B)
+  (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B)
+  : IsSmall@{s u} (Coeq@{i j u} f g)
+  := _.
 
 (** ** Symmetry *)
 

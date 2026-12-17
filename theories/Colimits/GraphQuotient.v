@@ -468,3 +468,17 @@ Definition equiv_functor_gq {A B : Type} (f : A <~> B)
   (R : A -> A -> Type) (S : B -> B -> Type) (e : forall a b, R a b <~> S (f a) (f b))
   : GraphQuotient R <~> GraphQuotient S
   := Build_Equiv _ _ (functor_gq f e) _.
+
+(** ** Smallness *)
+
+Instance issmall_gq@{s i j u | i <= u, j <= u}
+  {A : Type@{i}} (R : A -> A -> Type@{j})
+  (sA : IsSmall@{s i} A) (sR : forall a b, IsSmall@{s j} (R a b))
+  : IsSmall@{s u} (GraphQuotient@{i j u} R).
+Proof.
+  pose (e := equiv_smalltype A).
+  exists (GraphQuotient (fun a b => smalltype (R (e a) (e b)))).
+  napply (equiv_functor_gq e).
+  intros a a'.
+  napply equiv_smalltype.
+Defined.

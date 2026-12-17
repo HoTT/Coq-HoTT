@@ -5,6 +5,7 @@ Require Import Diagrams.Cocone.
 Require Import Diagrams.ConstantDiagram.
 Require Import Diagrams.CommutativeSquares.
 Require Import Colimits.Coeq.
+Require Import Universes.Smallness.
 
 Local Open Scope path_scope.
 Generalizable All Variables.
@@ -439,3 +440,13 @@ Proof.
   refine (equiv_colimit_rec C oE _).
   apply equiv_diagram_const_cocone.
 Defined.
+
+(** ** Smallness *)
+
+Instance issmall_colimit@{s i j k u | i <= u, j <= u, k <= u}
+  {G : Graph@{i j}} (D : Diagram@{k i j} G)
+  (sG : IsSmall@{s i} G)
+  (sE : forall v : sig D, IsSmall@{s u} {y : G & G v.1 y})
+  (sD : forall x, IsSmall@{s k} (D x))
+  : IsSmall@{s u} (Colimit@{i j k u} D)
+  := _.
