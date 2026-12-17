@@ -2,7 +2,9 @@ Require Import HoTT.Basics HoTT.Types HoTT.Cubical.DPath.
 Require Import HFiber Extensions Factorization Limits.Pullback.
 Require Import Modality Accessible Descent.
 Require Import Truncations.Core.
-Require Import Homotopy.Suspension.
+Require Import Homotopy.Suspension Homotopy.Join.Fiberwise.
+Require Import Colimits.Pushout Colimits.Colimit_Sigma Colimits.Sequential.
+Require Import Metatheory.PropTrunc Universes.Smallness.
 
 Local Open Scope path_scope.
 Local Open Scope subuniverse_scope.
@@ -211,30 +213,55 @@ Definition equiv_toSepO_inO `{Funext} (O : ReflectiveSubuniverse)
   : (forall y, P y) <~> (forall x, P (to (Sep O) X x))
   := Build_Equiv _ _ _ (isequiv_toSepO_inO O P).
 
-(** TODO: Actually prove this, and put it somewhere more appropriate. *)
+(** ** The join construction *)
+
+(* TODO: move somewhere else? *)
+Definition issmall_himage@{a i j k | a <= i, a <= j, i < k, j <= k}
+  {A : Type@{a}} {X : Type@{j}} (f : A -> X)
+  (ls : IsLocallySmall@{i j k} 1 X)
+  : IsSmall@{i j} {x : X & Trunc (-1) (hfiber f x)}.
+Proof.
+  (* TODO: proof needs some work *)
+  napply issmall_equiv_issmall.
+  - nrefine (_ oE (equiv_sigma_colimit (fun x => Join_seq (hfiber f x)))^-1).
+    apply equiv_functor_sigma_id; intro x.
+    exact (equiv_iff_hprop (PropTrunc_rec tr) (Trunc_rec ptr_in)).
+  - napply issmall_seq_colimit.
+    pose (s0 := Build_IsSmall A (equiv_fibration_replacement f)).
+    simple_induction n n IHn.
+    1: exact s0.
+    cbn in ls.
+    exact (issmall_equiv_issmall (equiv_sigma_join _ _)^-1 _).
+Defined.
+
+(** Use the small representative of the homotopy image for the join factorization. *)
 Section JoinConstruction.
   Universes i j.
   Context {X : Type@{i}} {Y : Type@{j}} (f : X -> Y)
-          (ls : forall (y1 y2 : Y),
-              @sig@{j j} Type@{i} (fun (Z : Type@{i}) => Equiv@{i j} Z (y1 = y2))).
-  Definition jc_image@{} : Type@{i}.
-  Proof.
-  Admitted.
-  Definition jc_factor1@{} : X -> jc_image.
-  Proof.
-  Admitted.
-  Definition jc_factor2@{} : jc_image -> Y.
-  Proof.
-  Admitted.
-  Definition jc_factors@{} : jc_factor2 o jc_factor1 == f.
-  Proof.
-  Admitted.
-  #[export] Instance jc_factor1_issurj@{} : IsSurjection jc_factor1.
-  Proof.
-  Admitted.
-  #[export] Instance jc_factor2_isemb : IsEmbedding jc_factor2.
-  Proof.
-  Admitted.
+          (ls : IsLocallySmall@{i j j} 1 Y).
+
+  Local Instance jc_small : IsSmall@{i j} (himage f) := issmall_himage f ls.
+
+  Definition jc_image@{} : Type@{i} := smalltype (himage f).
+
+  Definition jc_equiv : jc_image <~> himage f := equiv_smalltype (himage f).
+
+  Definition jc_factor1@{} : X -> jc_image
+    := jc_equiv^-1 o factor1 (himage f).
+
+  Definition jc_factor2@{} : jc_image -> Y
+    := factor2 (himage f) o jc_equiv.
+
+  Definition jc_factors@{} : jc_factor2 o jc_factor1 == f
+    := fun x =>
+      ap (factor2 (himage f)) (eisretr jc_equiv (factor1 (himage f) x))
+         @ fact_factors (himage f) x.
+
+  #[export] Instance jc_factor1_issurj : IsSurjection jc_factor1 := _.
+
+  #[export] Instance jc_factor2_isemb@{k | i <= k, j <= k}
+    : IsEmbedding@{i j k} jc_factor2
+    := mapinO_compose (O := Tr (-1)) jc_equiv (factor2 (himage f)).
 End JoinConstruction.
 
 (** We'd like to say that the universe of [O]-modal types is [O]-separated, i.e. belongs to [Sep O].  But since a given subuniverse like [Sep O] lives only on a single universe size, trying to say that in the naive way yields a universe inconsistency. *)
@@ -255,10 +282,10 @@ Proof.
       - simpl; exact _.
       - intros x; cbn; apply ee.2. }
   intros P.
-  assert (ls : forall A B : Type_ O, { Z : Type & Z <~> (A = B) }).
+  assert (ls : IsLocallySmall 1 (Type_ O)).
   { intros A B.
     pose (q := almost_inSepO_typeO O A B).
-    exact (q.1; snd q.2). }
+    exact (Build_IsSmall q.1 (snd q.2)). }
   pose (p := jc_factor2 P ls).
   set (J := jc_image P ls) in p.
   assert (In (Sep O) J).
