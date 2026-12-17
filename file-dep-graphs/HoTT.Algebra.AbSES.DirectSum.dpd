@@ -1,0 +1,17 @@
+N: 9 "ab_biprod_exact" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 5 "abses_codiagonal" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 6 "abses_diagonal" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 8 "abses_direct_sum" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 3 "abses_directsum_pr1" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 2 "abses_directsum_pr2" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 4 "abses_swap_morphism" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 1 "abses_twist_directsum" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+N: 7 "functor_abses_directsum" [opaque=no, body=yes, kind=cnst, prop=no, path="DirectSum", ];
+E: 1 8 [weight=18, ];
+E: 2 8 [weight=6, ];
+E: 3 8 [weight=6, ];
+E: 4 8 [weight=9, ];
+E: 5 8 [weight=15, ];
+E: 6 8 [weight=3, ];
+E: 7 8 [weight=28, ];
+E: 8 9 [weight=1, ];
