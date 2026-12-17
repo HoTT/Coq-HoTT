@@ -471,7 +471,7 @@ Definition equiv_functor_gq {A B : Type} (f : A <~> B)
 
 (** ** Smallness *)
 
-Definition issmall_gq@{s i j u | i <= u, j <= u}
+Instance issmall_gq@{s i j u | i <= u, j <= u}
   {A : Type@{i}} (R : A -> A -> Type@{j})
   (sA : IsSmall@{s i} A) (sR : forall a b, IsSmall@{s j} (R a b))
   : IsSmall@{s u} (GraphQuotient@{i j u} R).

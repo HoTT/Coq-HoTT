@@ -20,14 +20,12 @@ Abbreviation coe := (fun p => equiv_fun (equiv_path _ _ p)).
 Notation "a ^+" := (@arr sequence_graph _ _ _ 1 a).
 
 (** A sequential colimit of small types is small. *)
-Definition issmall_seq_colimit@{s k u | k <= u} (D : Sequence@{k})
+Instance issmall_seq_colimit@{s k u | k <= u} (D : Sequence@{k})
   (sD : forall n, IsSmall@{s k} (D n))
   : IsSmall@{s u} (Colimit@{Set Set k u} D).
 Proof.
-  apply issmall_colimit.
-  - exact (issmall_in nat).
-  - intro v; exact (issmall_contr _ (contr_basedpaths@{Set} (S v.1))).
-  - exact sD.
+  assert (sn : IsSmall@{s Set} nat) by exact (issmall_in nat).
+  rapply issmall_colimit.
 Defined.
 
 (** Mapping spaces into hprops from colimits of sequences can be characterized. *)

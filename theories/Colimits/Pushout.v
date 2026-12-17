@@ -302,15 +302,12 @@ End EquivPushout.
 
 (** ** Smallness *)
 
-Definition issmall_pushout@{s i j k u | i <= u, j <= u, k <= u}
+Instance issmall_pushout@{s i j k u | i <= u, j <= u, k <= u}
   {A : Type@{i}} {B : Type@{j}} {C : Type@{k}}
   (f : A -> B) (g : A -> C)
   (sA : IsSmall@{s i} A) (sB : IsSmall@{s j} B) (sC : IsSmall@{s k} C)
-  : IsSmall@{s u} (Pushout@{i j k u} f g).
-Proof.
-  napply (issmall_coeq _ _ sA).
-  by napply issmall_sum.
-Defined.
+  : IsSmall@{s u} (Pushout@{i j k u} f g)
+  := _.
 
 (** ** Contractibility *)
 

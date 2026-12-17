@@ -443,15 +443,10 @@ Defined.
 
 (** ** Smallness *)
 
-Definition issmall_colimit@{s i j k u | i <= u, j <= u, k <= u}
+Instance issmall_colimit@{s i j k u | i <= u, j <= u, k <= u}
   {G : Graph@{i j}} (D : Diagram@{k i j} G)
   (sG : IsSmall@{s i} G)
   (sE : forall v : sig D, IsSmall@{s u} {y : G & G v.1 y})
   (sD : forall x, IsSmall@{s k} (D x))
-  : IsSmall@{s u} (Colimit@{i j k u} D).
-Proof.
-  pose (sV := sigma_closed_issmall@{s u} D sG sD).
-  napply issmall_coeq.
-  - by napply sigma_closed_issmall.
-  - exact sV.
-Defined.
+  : IsSmall@{s u} (Colimit@{i j k u} D)
+  := _.
