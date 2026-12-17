@@ -97,6 +97,25 @@ Section order_maps.
 
 End order_maps.
 
+Instance ishprop_orderpreserving `{Funext} {A B : Type}
+  {Ale : Le A} {Ble : Le B} `{!is_mere_relation B Ble} (f : A -> B)
+  : IsHProp (OrderPreserving f).
+Proof.
+  unfold OrderPreserving; exact _.
+Defined.
+
+Instance orderpreserving_idmap {A : Type} {Ale : Le A}
+  : OrderPreserving (idmap : A -> A)
+  := fun _ _ => idmap.
+
+Instance orderpreserving_compose {A B C : Type}
+  {Ale : Le A} {Ble : Le B} {Cle : Le C} (f : A -> B) (g : B -> C)
+  : OrderPreserving f -> OrderPreserving g -> OrderPreserving (g ∘ f).
+Proof.
+  intros ? ? x y p.
+  exact (order_preserving g _ _ (order_preserving f x y p)).
+Defined.
+
 Section srorder_maps.
   Context {A B : Type} {Alt: Lt A} {Blt: Lt B} (f : A -> B).
 

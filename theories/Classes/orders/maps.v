@@ -272,11 +272,6 @@ intros P1 P2. split.
     intros F. apply E,P2. trivial.
 Qed.
 
-Instance id_order_preserving `{PartialOrder A} : OrderPreserving (@id A).
-Proof.
-red;trivial.
-Qed.
-
 Instance id_order_reflecting `{PartialOrder A} : OrderReflecting (@id A).
 Proof.
 red;trivial.
@@ -284,14 +279,6 @@ Qed.
 
 Section composition.
   Context {A B C} `{Le A} `{Le B} `{Le C} (f : A -> B) (g : B -> C).
-
-  Instance compose_order_preserving:
-    OrderPreserving f -> OrderPreserving g -> OrderPreserving (g ∘ f).
-  Proof.
-  red;intros. unfold Compose.
-  do 2 apply (order_preserving _).
-  trivial.
-  Qed.
 
   Instance compose_order_reflecting:
     OrderReflecting f -> OrderReflecting g -> OrderReflecting (g ∘ f).
@@ -305,9 +292,6 @@ Section composition.
     OrderEmbedding f -> OrderEmbedding g -> OrderEmbedding (g ∘ f) := {}.
 End composition.
 
-#[export]
-Hint Extern 4 (OrderPreserving (_ ∘ _)) =>
-  class_apply @compose_order_preserving : typeclass_instances.
 #[export]
 Hint Extern 4 (OrderReflecting (_ ∘ _)) =>
   class_apply @compose_order_reflecting : typeclass_instances.

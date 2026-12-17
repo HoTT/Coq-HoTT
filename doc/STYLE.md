@@ -151,6 +151,8 @@ corresponding file `Foo.v` that imports everything in the subdirectory.
 
 - `Algebra/*`: Files related to algebra.
 
+- `DomainTheory/*`: Directed-complete partial orders and Scott continuous maps.
+
 - `Analysis/*`: Files related to analysis.
 
 - `Sets/*`: Files related to set theory.
