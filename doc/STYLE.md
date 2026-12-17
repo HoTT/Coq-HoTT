@@ -56,12 +56,14 @@
     - [11.5. Available tactics](#115-available-tactics)
   - [12. Contributing to the library](#12-contributing-to-the-library)
     - [12.1. Fork \& Pull](#121-fork--pull)
-    - [12.2. Approval of pull requests](#122-approval-of-pull-requests)
-    - [12.3. Commit messages](#123-commit-messages)
-    - [12.4. Creating new files](#124-creating-new-files)
-    - [12.5. Continuous Integration](#125-continuous-integration)
-    - [12.6. Git rebase](#126-git-rebase)
-    - [12.7. Timing scripts](#127-timing-scripts)
+    - [12.2. AI-assisted contributions](#122-AI-assisted-contributions)
+    - [12.3. Approval of pull requests](#123-approval-of-pull-requests)
+    - [12.4. Pull requests and commit structure](#124-pull-requests-and-commit-structure)
+    - [12.5. Commit messages](#125-commit-messages)
+    - [12.6. Creating new files](#126-creating-new-files)
+    - [12.7. Continuous Integration](#127-continuous-integration)
+    - [12.8. Git rebase](#128-git-rebase)
+    - [12.9. Timing scripts](#129-timing-scripts)
   - [13. Bugs in Rocq](#13-bugs-in-rocq)
     - [13.1. Reporting bugs](#131-reporting-bugs)
     - [13.2. Minimizing bugs](#132-minimizing-bugs)
@@ -230,7 +232,8 @@ master branch.
 
 ### 2.1. General principles
 
-In general, the name of a theorem (or definition, or instance, etc.)
+In general, the name of a theorem (or definition, or instance, etc.),
+generally called an "identifier",
 should begin with the property (or structure, or class, or record,
 etc.) being proven, and then state the object or construction it is
 being proven about. For instance, `isequiv_idmap` proves `IsEquiv
@@ -1365,7 +1368,44 @@ on each other.
 [pull]: https://help.github.com/articles/using-pull-requests
 [minor]: http://en.wikipedia.org/wiki/Help:Minor_edit
 
-### 12.2. Approval of pull requests
+### 12.2. AI-assisted contributions
+
+AI-assisted contributions are welcome, but the person that guides the
+AI and submits the pull request must be knowledgeable enough about the
+material to ensure that the contributions are of library quality.  It is
+frequently the case that AI-authored code is not at this level of
+quality until it has been carefully polished.
+
+The person submitting the pull request should review all of the
+changes.  Are the proofs mathematically efficient?  Are the proofs
+readable by a human, with readable intermediate goals?  Are results
+stated in their natural generality?  Are the names of results chosen
+well?  Are the comments clear and not overly verbose?  Are results
+placed in the correct file and in a natural position within the file?
+Is the work broken up into appropriate commits?
+
+After preparing a draft of the contribution, but before opening a pull
+request, it often helps to have the LLM (or a different LLM) review
+the commits in a fresh session, asking it the same questions as above,
+and pointing it at this document.
+
+Have the LLM also check the timing of build of the contribution, as
+we like to keep the build of the library as fast as possible (balanced
+with keeping the code as readable a possible).  See the section
+below on "Timing scripts".
+
+If you use an LLM to draft the description of your pull request,
+please be sure to polish the text and trim it to what is
+necessary. Comments are usually better written by you, as it's no fun
+for a reviewer to have a conversation with your LLM. Also be sure that
+AI-generated text is marked as such, as described in AGENTS.md.
+
+Large contributions should be broken into smaller pieces, as discussed
+in the section "Pull requests and commit structure".  Before starting
+work on a large contribution, it's worth opening an issue to discuss a
+plan for it.
+
+### 12.3. Approval of pull requests
 
 Before being merged, pull requests must be approved by one of
 the core developers, not counting whoever submitted it. An approval
@@ -1400,7 +1440,23 @@ comment such as LGTM ("Looks Good To Me"). Currently the rules are:
 If a pull request is lacking approval and hasn't received any
 discussion, feel free to bump it back to attention with a comment.
 
-### 12.3. Commit messages
+### 12.4. Pull requests and commit structure
+
+Pull requests should be fairly focused, to make them easier to review.
+While creating your pull request, keep in mind the limited time reviewers
+have, trying to make their job as easy as possible.
+
+Within a pull request, work should be broken up into commits, each of
+which handles one thing.  For example, a search-and-replace renaming
+should be in its own commit, allowing the reviewer to quickly skim
+such a commit, while focusing on commits containing non-trivial changes.
+Similarly, changes to indendation are often factored out as a separate
+commit.
+
+This may mean that you will need to rewrite history while working on
+your contribution, moving changes to the commit that best contains them.
+
+### 12.5. Commit messages
 
 Please try to keep commit messages clear and informative. We don’t
 currently have a specific preferred convention, but the answers
@@ -1425,7 +1481,7 @@ Some bad examples:
 [commits1]: http://stackoverflow.com/questions/43598/suggestions-for-a-good-commit-message-format-guideline
 [commits2]: http://stackoverflow.com/questions/3580013/should-i-use-past-or-present-tense-in-git-commit-messages
 
-### 12.4. Creating new files
+### 12.6. Creating new files
 
 If you create a new file, `make` will only compile it if it is being
 tracked by `git`, so you will need to `git add` it.
@@ -1434,7 +1490,7 @@ You will probably also want to add your new file to `HoTT.v`, unless
 it is outside the core (e.g. in `contrib/`) or should not be exported
 for some other reason.
 
-### 12.5. Continuous Integration
+### 12.7. Continuous Integration
 
 We use [GitHub Actions][github-actions] to check the compilation of
 pull requests, do documentation building, and run the testing suite.
@@ -1451,7 +1507,7 @@ GitHub Actions. This has to be updated very rarely.
 [github-actions]: https://github.com/features/actions
 [wiki]: https://github.com/HoTT/Coq-HoTT/wiki
 
-### 12.6. Git rebase
+### 12.8. Git rebase
 
 If the master branch has diverged in some significant way since a pull
 request was made, then merging it may result in non-compiling code.
@@ -1469,7 +1525,7 @@ branch. We encourage the use of `rebase` if you are comfortable with
 it; but for newcomers to git, rebasing can be intimidating, so merges
 are also perfectly acceptable.
 
-### 12.7. Timing scripts
+### 12.9. Timing scripts
 
 There are scripts in `etc/coq-scripts/timing` to track (compile-time)
 performance changes in the library. When you make large changes, you may

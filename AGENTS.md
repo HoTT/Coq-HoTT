@@ -14,11 +14,11 @@ and developer tooling in `etc/`.
 - Note that `Basics` (especially `Basics.Overture`) provides many of the
   things usually provided by `Init` in standard Rocq developments.
 - Look up the supported Rocq versions in the CI matrices
-  (`.github/workflows/ci.yml`); avoid
-  unnecessary version-specific features.
+  (`.github/workflows/ci.yml`); avoid unnecessary version-specific features.
 
 ## Proof Development
 
+- Read `doc/STYLE.md` for advice on AI-assisted contributions.
 - Read `doc/STYLE.md` before changing `.v` files and match the surrounding style.
   In particular, do not hard-wrap prose in Rocq comments.
 - Prove results at their natural level of generality: consider arbitrary
@@ -56,6 +56,11 @@ and developer tooling in `etc/`.
 - Do not stage, commit, or rewrite repository history unless explicitly asked.
 - When asked to commit, keep commits atomic and self-contained, with tests
   and implementation grouped so that each commit is independently valid.
+- Add a Co-Authored-By line to each commit that used AI assistance,
+  indicating the model and version number.
+- Mark all text you write in a PR, such a descriptions and comments,
+  as being AI generated, e.g. "The following comment was prepared by
+  <model> on behalf of <user>:"
 
 ## Build and Test
 
