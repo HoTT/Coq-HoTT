@@ -31,41 +31,30 @@ Proof.
   exact _.
 Defined.
 
-(** If a sequential colimit has maps homotopic to a constant map then the colimit is contractible. *)
-Instance contr_colim_seq_into_prop {funext : Funext} (A : Sequence)
-  (a : forall n, A n) (H : forall n, const (a n.+1) == A _f idpath)
+(** A sequential colimit is contractible if each structure map is homotopic to a constant map. *)
+Instance contr_colim_seq_const@{k | } (A : Sequence@{k})
+  (a : forall n, A n) (H : forall n, const (a n.+1) == A _f idpath@{Set})
   : Contr (Colimit A).
 Proof.
-  transparent assert (B : Sequence).
-  { srapply Build_Sequence.
-    1: exact A.
-    intros n.
-    exact (const (a n.+1)). }
-  rapply contr_equiv'.
-  1: rapply equiv_functor_colimit.
-  1: rapply (equiv_sequence B A).
-  1: reflexivity.
-  { intros n e.
-    exists equiv_idmap.
-    intros x.
-    symmetry.
-    exact (H _ (e x)). }
-  srapply Build_Contr.
-  1: exact (colim (D:=B) 1%nat (a 1%nat)).
-  srapply Colimit_ind.
-  { intros i x.
-    induction i.
-    1: exact (colimp (D:=B) _ _ idpath x).
-    refine (IHi (a i) @ _).
-    refine ((colimp (D:=B) _ _ idpath (a i))^ @ _).
-    refine ((colimp (D:=B) _ _ idpath (a i.+1))^ @ _).
-    exact (colimp (D:=B) _ _ idpath x). }
-  intros n m [] x.
-  rewrite transport_paths_FlFr.
-  rewrite ap_const.
-  rewrite ap_idmap.
-  destruct n; simpl; hott_simpl.
-Qed.
+  pose (i := colim (D:=A)).
+  (* Each point at stage [n] is connected to the chosen point at the next stage. *)
+  pose (p := fun n (x : A n) => ap (i n.+1) (H n x) @ colimp (D:=A) _ _ idpath@{Set} x).
+  cbn in p.
+  pose (c := i 1%nat (a 1%nat)).
+  transparent assert (q : (forall n, c = i n.+1 (a n.+1))).
+  { intro n; induction n as [ | n IH].
+    - reflexivity.
+    - exact (IH @ (p n.+1 (a n.+1))^). }
+  refine (Build_Contr _ c _).
+  refine (Colimit_ind (fun y => c = y) (fun n x => q n @ p n x) _); cbn.
+  intros n m r x; destruct r.
+  transport_paths r; simpl.
+  pose proof (concat_Ap (p n.+1) (H n x)) as e.
+  unfold const in e; rewrite ap_const, concat_1p in e.
+  rewrite e.
+  rewrite concat_p_pp, concat_pV_p.
+  apply concat_pp_p.
+Defined.
 
 Definition seq_shift_from_zero_by {A : Sequence} (a : A 0) k : A k.
 Proof.

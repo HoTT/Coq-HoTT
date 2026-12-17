@@ -1,9 +1,10 @@
 From HoTT Require Import Basics Types.
-Require Import Diagrams.Sequence.
+Require Import Diagrams.Cocone Diagrams.Diagram Diagrams.Sequence.
 Require Import Homotopy.Join.Core.
 Require Import Colimits.Colimit Colimits.Sequential.
 
 Local Open Scope nat_scope.
+Local Open Scope path_scope.
 
 (** * Propositional truncation as a colimit. *)
 
@@ -24,38 +25,57 @@ Definition PropTrunc A : Type := Colimit (Join_seq A).
 (** The constructor is given by the colimit constructor. *)
 Definition ptr_in {A} : A -> PropTrunc A := colim (D:=Join_seq A) 0.
 
-(** The sequential colimit of this sequence is the propositional truncation. *)
-
-(** Universal property of propositional truncation. *)
-Lemma equiv_PropTrunc_rec `{Funext} (A P : Type) `{IsHProp P}
-  : (PropTrunc A -> P) <~> (A -> P).
+Definition PropTrunc_rec@{i j | } {A : Type@{i}} {P : Type@{j}} `{IsHProp P} (f : A -> P)
+  : PropTrunc A -> P.
 Proof.
-  refine (_ oE equiv_colim_seq_rec _ P).
-  srapply equiv_iff_hprop.
-  { intros h.
-    exact (h 0). }
-  intros f.
-  induction n.
+  snapply Colimit_rec.
+  snapply Build_Cocone.
+  2: intros n m p x; apply path_ishprop.
+  simple_induction n n IH.
   - exact f.
-  - cbn.
-    srapply Join_rec.
-    1,2: assumption.
-    intros a b.
-    rapply path_ishprop.
+  - refine (Join_rec f IH _).
+    intros a x; apply path_ishprop.
 Defined.
 
-(** The propositional truncation is a hprop. *)
-Instance ishprop_proptrunc `{Funext} (A : Type)
-  : IsHProp (PropTrunc A).
+(** Universal property of propositional truncation. *)
+Definition equiv_proptrunc_rec `{Funext} (A P : Type) `{IsHProp P}
+  : (PropTrunc A -> P) <~> (A -> P)
+  := equiv_iff_hprop (fun g => g o ptr_in) PropTrunc_rec.
+
+Definition contr_proptrunc_inhab {A : Type}
+  : A -> Contr (PropTrunc A).
 Proof.
-  rapply hprop_inhabited_contr.
-  rapply (equiv_PropTrunc_rec _ _)^-1.
-  intros x.
-  srapply contr_colim_seq_into_prop.
-  - intros n.
-    destruct n.
-    1: exact x.
-    exact (joinl x).
-  - intros n.
-    rapply jglue.
+  intro a.
+  snapply contr_colim_seq_const.
+  - intros [].
+    + exact a.
+    + exact (joinl a).
+  - intros n a'.
+    exact (jglue a a').
+Defined.
+
+Instance ishprop_proptrunc (A : Type) : IsHProp (PropTrunc A).
+Proof.
+  napply hprop_allpath.
+  intros x y; revert x.
+  snrefine (let f:=_ in (Colimit_ind _ f _)); cbn.
+  - simple_induction n n IH.
+    + intros a.
+      napply path_contr.
+      napply contr_proptrunc_inhab.
+      exact a.
+    + snapply (Join_ind (B:=iterated_join A n)); cbn.
+      * intros a.
+        napply path_contr.
+        napply contr_proptrunc_inhab.
+        exact a.
+      * intros z.
+        exact (colimp (D:=Join_seq A) n n.+1 idpath@{Set} z @ IH z).
+      * intros a x.
+        napply path2_contr.
+        napply contr_proptrunc_inhab.
+        exact a.
+  - intros n m r a; destruct r.
+    transport_paths l; simpl.
+    napply concat_V_pp.
 Defined.
