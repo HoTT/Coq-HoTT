@@ -264,7 +264,9 @@ Section JoinConstruction.
       ap (factor2 (himage f)) (eisretr jc_equiv (factor1 (himage f) x))
          @ fact_factors (himage f) x.
 
-  #[export] Instance jc_factor1_issurj@{|} : IsSurjection jc_factor1 := _.
+  #[export] Instance jc_factor1_issurj@{s | i <= s}
+    : IsSurjection@{s} jc_factor1
+    := conn_map_compose (Tr@{m} (-1)) (factor1 (himage f)) jc_equiv^-1.
 
   #[export] Instance jc_factor2_isemb@{e | i <= e, j <= e}
     : IsEmbedding@{i j e} jc_factor2
