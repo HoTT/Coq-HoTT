@@ -95,17 +95,17 @@ Definition issmall_himage@{i j m k | i <= m, j <= m, i < k, j <= k}
   (ls : IsLocallySmall@{i j k} 1 X)
   : IsSmall@{i m} {x : X & Trunc@{m} (-1) (hfiber f x)}.
 Proof.
-  (* TODO: proof needs some work *)
-  napply issmall_equiv_issmall.
-  - nrefine (_ oE (equiv_sigma_colimit (fun x => Join_seq@{m} (hfiber f x)))^-1).
-    apply equiv_functor_sigma_id; intro x.
+  napply (issmall_equiv_issmall
+    (_ oE (equiv_sigma_colimit (Join_seq@{m} o hfiber f))^-1)).
+  - napply equiv_functor_sigma_id; intro x.
     exact (equiv_iff_hprop (PropTrunc_rec tr) (Trunc_rec ptr_in)).
-  - napply issmall_seq_colimit.
-    pose (s0 := Build_IsSmall A (equiv_fibration_replacement@{i j m} f)).
+  - napply issmall_seq_colimit; cbn.
+    pose proof (Build_IsSmall A (equiv_fibration_replacement f)) as s0.
     simple_induction n n IHn.
     1: exact s0.
+    napply (issmall_equiv_issmall (equiv_sigma_join _ _)^-1).
     cbn in ls.
-    exact (issmall_equiv_issmall (equiv_sigma_join _ _)^-1 _).
+    exact (issmall_pushout _ _ _ s0 IHn).
 Defined.
 
 (** Use the small representative of the homotopy image for the join factorization. *)
