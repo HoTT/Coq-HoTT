@@ -1,6 +1,7 @@
 Require Import Basics.Utf8 Basics.Overture Basics.Tactics Basics.Equivalences.
 Require Import WildCat.Core.
 Require Import WildCat.Opposite.
+Require Import WildCat.MonicEpic.
 
 (** We declare a scope for printing [CatEquiv] as [≅] *)
 Declare Scope wc_iso_scope.

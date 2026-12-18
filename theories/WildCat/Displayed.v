@@ -4,6 +4,7 @@ Require Import Basics.Tactics.
 Require Import Types.Sigma.
 Require Import WildCat.Core.
 Require Import WildCat.Prod.
+Require Import WildCat.MonicEpic.
 
 Class IsDGraph {A : Type} `{IsGraph A} (D : A -> Type)
   := DHom : forall {a b : A}, (a $-> b) -> D a -> D b -> Type.
@@ -150,13 +151,13 @@ Definition DMonic {A} {D : A -> Type} `{IsD1Cat A D} {b c : A}
   {f : b $-> c} {mon : Monic f} {b' : D b} {c' : D c} (f' : DHom f b' c')
   := forall (a : A) (g h : a $-> b) (p : f $o g $== f $o h) (a' : D a)
       (g' : DHom g a' b') (h' : DHom h a' b'),
-      DGpdHom p (f' $o' g') (f' $o' h') -> DGpdHom (mon a g h p) g' h'.
+      DGpdHom p (f' $o' g') (f' $o' h') -> DGpdHom (ismonic f g h p) g' h'.
 
 Definition DEpic {A} {D : A -> Type} `{IsD1Cat A D} {a b : A}
   {f : a $-> b} {epi : Epic f} {a' : D a} {b' : D b} (f' : DHom f a' b')
   := forall (c : A) (g h : b $-> c) (p : g $o f $== h $o f) (c' : D c)
       (g' : DHom g b' c') (h' : DHom h b' c'),
-      DGpdHom p (g' $o' f') (h' $o' f') -> DGpdHom (epi c g h p) g' h'.
+      DGpdHom p (g' $o' f') (h' $o' f') -> DGpdHom (isepic f g h p) g' h'.
 
 Instance isgraph_total {A : Type} (D : A -> Type) `{IsDGraph A D}
   : IsGraph (sig D).

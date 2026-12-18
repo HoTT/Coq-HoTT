@@ -1,10 +1,9 @@
-Require Import Basics.Overture Basics.Equivalences Basics.Tactics.
-Require Import Types.Bool Types.Prod.
-Require Import WildCat.Core WildCat.Bifunctor WildCat.Equiv WildCat.EquivGpd
-               WildCat.Forall WildCat.NatTrans WildCat.Opposite
-               WildCat.Universe WildCat.Yoneda WildCat.Graph WildCat.ZeroGroupoid
-               WildCat.Monoidal WildCat.MonoidalTwistConstruction
-               WildCat.FunctorCat.
+From HoTT.Basics Require Import Overture Equivalences Tactics.
+From HoTT.Types Require Import Bool Prod.
+From HoTT.WildCat Require Import Core Bifunctor Equiv EquivGpd
+                                 Forall NatTrans Opposite Universe
+                                 Yoneda Graph ZeroGroupoid Monoidal
+                                 MonoidalTwistConstruction FunctorCat.
 
 (** * Categories with products *)
 
@@ -20,6 +19,15 @@ Proof.
   snapply equiv_prod_0gpd_corec.
   intros i.
   exact (fmap (fun x => yon_0gpd x z) (pr i)).
+Defined.
+
+Definition cat_prod_corec_inv_precomp {A : Type} `{Is1Cat A}
+  {I : Type} (x : I -> A) (prod : A) (pr : forall i, prod $-> x i)
+  {y : A} (h : y $-> prod) (z : A)
+  : cat_prod_corec_inv x prod pr z $o fmap (opyon_0gpd z) h
+    $== cat_prod_corec_inv x y (fun i => pr i $o h) z.
+Proof.
+  intros ? ?; rapply cat_assoc_opp.
 Defined.
 
 (** An object is a product of an [I]-indexed family of objects of a category if there is an [I]-indexed family of projections such that the induced map defined above is an equivalence. *)
@@ -166,35 +174,27 @@ Section InducedFromEquiv.
   (y : A) (f : y $<~> cat_prod).
 
   (** A categorical equivalence into a product induces a product structure on the domain. *)
-  Local Instance cat_prod_equiv_prod : IsProduct x y.
+  Local Instance iscatprod_equiv_iscatprod : IsProduct x y.
   Proof.
-    snapply Build_IsProduct.
+    snapply Build_IsProduct'.
     - intro i.
       exact (cat_pr i $o f).
-    - intros z D.
-      exact (f^-1$ $o cat_prod_corec _ D).
-    - intros z D i; cbn beta.
-      refine (_ $@ cat_prod_beta _ _ _).
-      refine (cat_assoc _ _ _ $@ _).
-      apply cat_postwhisker.
-      apply compose_h_Vh.
-    - cbn beta; intros z g g' e.
-      napply (cate_monic_equiv f).
-      napply cat_prod_pr_eta.
-      intro i.
-      refine (cat_assoc_opp _ _ _ $@ _).
-      refine (_ $@ cat_assoc _ _ _).
-      exact (e i).
+    - intro z.
+      snapply catie_homotopic.
+      + exact (cate_cat_prod_corec_inv cat_prod $o emap (opyon_0gpd z) f).
+      + napply compose_catie.
+      + tapply cat_prod_corec_inv_precomp.
   Defined.
 
-  (** The induced projection is given by the equivalence. *)
-  Definition cat_pr_comp (i : I)
+  (** The induced projection is given by composing with the equivalence. *)
+  Definition iscatprod_pr_comp (i : I)
     : cat_pr i $== cat_pr i $o f
     := Id _.
 
-  (** The induced corecursion is given by the equivalence. *)
-  Definition cat_prod_corec_comp {z : A} (D : forall i, z $-> x i)
-    : f $o cat_prod_corec (cat_isprod:=cat_prod_equiv_prod) y D $== cat_prod_corec _ D
+  (** The induced corecursion composed with the equivalence is the original corecursion. *)
+  Definition iscatprod_corec_comp {z : A} (D : forall i, z $-> x i)
+    : f $o cat_prod_corec (cat_isprod:=iscatprod_equiv_iscatprod) y D
+      $== cat_prod_corec _ D
     := compose_h_Vh _ _.
 
 End InducedFromEquiv.

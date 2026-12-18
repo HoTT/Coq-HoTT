@@ -1,5 +1,5 @@
 From HoTT Require Import Basics Types.
-From HoTT.WildCat Require Import Core Universe Equiv Induced PointedCat.
+From HoTT.WildCat Require Import Core Universe Equiv Induced PointedCat MonicEpic.
 Require Import Truncations.Core Modalities.ReflectiveSubuniverse.
 Require Import Spaces.Nat.Core Spaces.Int.
 Require Export Classes.interfaces.canonical_names (Zero, zero, Plus, plus, Negate, negate, Involutive, involutive).
