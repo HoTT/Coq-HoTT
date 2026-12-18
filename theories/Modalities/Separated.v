@@ -266,8 +266,8 @@ Section JoinConstruction.
 
   #[export] Instance jc_factor1_issurj@{|} : IsSurjection jc_factor1 := _.
 
-  #[export] Instance jc_factor2_isemb@{|}
-    : IsEmbedding@{i j m} jc_factor2
+  #[export] Instance jc_factor2_isemb@{e | i <= e, j <= e}
+    : IsEmbedding@{i j e} jc_factor2
     := mapinO_compose (O := Tr (-1)) jc_equiv (factor2 (himage f)) (H0 := mapinO_pr1 _).
 End JoinConstruction.
 
