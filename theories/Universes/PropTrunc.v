@@ -84,39 +84,31 @@ Defined.
 
 (** * Smallness of homotopy images *)
 
-(** Universes used here:
-    i: the "small" types.
-    j: the "large" types.
-    m: max(i,j), where the image lives
-    k: max(i+1,j), only needed for technical reasons to state [IsLocallySmall]
-*)
-Definition issmall_himage@{i j m k | i <= m, j <= m, i < k, j <= k}
-  {A : Type@{i}} {X : Type@{j}} (f : A -> X)
-  (ls : IsLocallySmall@{i j k} 1 X)
-  : IsSmall@{i m} {x : X & Trunc@{m} (-1) (hfiber f x)}.
-Proof.
-  napply (issmall_equiv_issmall
-    (_ oE (equiv_sigma_colimit (Join_seq@{m} o hfiber f))^-1)).
-  - napply equiv_functor_sigma_id; intro x.
-    exact (equiv_iff_hprop (PropTrunc_rec tr) (Trunc_rec ptr_in)).
-  - napply issmall_seq_colimit; cbn.
-    pose proof (Build_IsSmall A (equiv_fibration_replacement f)) as s0.
-    simple_induction n n IHn.
-    1: exact s0.
-    napply (issmall_equiv_issmall (equiv_sigma_join _ _)^-1).
-    cbn in ls.
-    exact (issmall_pushout _ _ _ s0 IHn).
-Defined.
-
-(** Use the small representative of the homotopy image for the join factorization. *)
+(** The domain and the small representative of the image live in [i], and the codomain lives in [j]. The image lives in [m], an upper bound for [i] and [j]. Stating [IsLocallySmall] requires a separate upper bound [k] for [i+1] and [j]. *)
 Section JoinConstruction.
   Universes i j m k.
   Constraint i <= m, j <= m, i < k, j <= k.
   Context {X : Type@{i}} {Y : Type@{j}} (f : X -> Y)
           (ls : IsLocallySmall@{i j k} 1 Y).
 
-  Local Instance jc_small@{|} : IsSmall@{i m} (himage@{i j m m m} f) := issmall_himage@{i j m k} f ls.
+  (** Keep the instance local to avoid competing with [sigma_closed_issmall] on the underlying dependent sum. *)
+  Local Instance issmall_himage@{|} : IsSmall@{i m} (himage@{i j m m m} f).
+  Proof.
+    change (IsSmall@{i m} {y : Y & Trunc@{m} (-1) (hfiber f y)}).
+    napply (issmall_equiv_issmall
+      (_ oE (equiv_sigma_colimit (fun y => Join_seq@{m} (hfiber f y)))^-1)).
+    - napply equiv_functor_sigma_id; intro y.
+      exact (equiv_iff_hprop (PropTrunc_rec tr) (Trunc_rec ptr_in)).
+    - napply issmall_seq_colimit; cbn.
+      pose proof (Build_IsSmall X (equiv_fibration_replacement f)) as s0.
+      simple_induction n n IHn.
+      1: exact s0.
+      napply (issmall_equiv_issmall (equiv_sigma_join _ _)^-1).
+      cbn in ls.
+      exact (issmall_pushout _ _ _ s0 IHn).
+  Defined.
 
+  (** Use the small representative of the homotopy image for the join factorization. *)
   Definition jc_image@{|} : Type@{i} := smalltype (himage f).
 
   Definition jc_equiv@{|} : jc_image <~> himage f := equiv_smalltype (himage f).
