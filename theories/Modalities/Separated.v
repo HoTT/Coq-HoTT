@@ -4,7 +4,7 @@ Require Import Modality Accessible Descent.
 Require Import Truncations.Core.
 Require Import Homotopy.Suspension Homotopy.Join.Fiberwise.
 Require Import Colimits.Pushout Colimits.Colimit_Sigma Colimits.Sequential.
-Require Import Metatheory.PropTrunc Universes.Smallness.
+Require Import Universes.PropTrunc Universes.Smallness.
 
 Local Open Scope path_scope.
 Local Open Scope subuniverse_scope.

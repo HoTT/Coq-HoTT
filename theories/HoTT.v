@@ -31,6 +31,7 @@ Require Export HoTT.Functorish.
 Require Export HoTT.Factorization.
 
 Require Export HoTT.Universes.Smallness.
+Require Export HoTT.Universes.PropTrunc.
 Require Export HoTT.Universes.UniverseLevel.
 Require Export HoTT.Universes.TruncType.
 Require Export HoTT.Universes.ObjectClassifier.
