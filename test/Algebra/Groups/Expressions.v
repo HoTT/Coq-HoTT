@@ -6,7 +6,7 @@ Set Universe Minimization ToSet.
 
 (** In this file, we test various aspects of writing group expressions. These kinds of expressions appear throughout the library, but since mathclasses is quite sensitive to subtle changes, we keep this file to document and enforce certain behaviours.
 
-We use the [Type] vernacular command which is like [Check] but doesn't allow for evars. *)
+We use [Fail Type] and [Succeed Definition] rather than [Check] so that unresolved evars count as failures. *)
 
 Section Groups.
 
@@ -33,9 +33,9 @@ Section Groups.
   Local Open Scope mc_mult_scope.
 
   (** This gets correctly interpreted as the group operation. *)
-  Succeed Type (x * y : G).
+  Succeed Definition test := (x * y : G).
   (** So does the group inverse. *)
-  Succeed Type (x^ * y : G).
+  Succeed Definition test := (x^ * y : G).
 
 End Groups.
 
@@ -73,26 +73,26 @@ Section AbGroups.
   (** Opening [mc_add_scope] will make writing expressions of abelian groups possible. *)
   Local Open Scope mc_add_scope.
 
-  Succeed Type (x + y : A).
-  Succeed Type (-x : A).
-  Succeed Type (-x + y : A).
-  Succeed Type (x - y : A).
+  Succeed Definition test := (x + y : A).
+  Succeed Definition test := (-x : A).
+  Succeed Definition test := (-x + y : A).
+  Succeed Definition test := (x - y : A).
   
   Local Close Scope mc_add_scope.
   
   (** We can also work with the abelian group with a multiplicative notation, as we would for any group. *)
   Local Open Scope mc_mult_scope.
   
-  Succeed Type (x * y : A).
-  Succeed Type (x^ : A).
-  Succeed Type (x^ * y : A).
+  Succeed Definition test := (x * y : A).
+  Succeed Definition test := (x^ : A).
+  Succeed Definition test := (x^ * y : A).
   
   (** This can get confusing if we further allow for additive notations to also be shown, so only one of [mc_add_scope] and [mc_mult_scope] should be used. *)
   
   Local Open Scope mc_add_scope.
 
-  Succeed Type (-x * y + x^).
-  Succeed Type (-x^ + --x^).
+  Succeed Definition test := (-x * y + x^).
+  Succeed Definition test := (-x^ + --x^).
 
   Local Close Scope mc_add_scope.
   Local Close Scope mc_mult_scope.
@@ -104,10 +104,10 @@ Section AbGroups.
   Local Open Scope mc_scope.
 
   (** This allows us to write additive notations even though we don't have [mc_add_scope] or [mc_mult_scope] open. The disadvantage of working like this however, is that any group lemmas applied to abelian groups will have their [plus], [zero] and [negate] unfolded to the underlying group operations. *)
-  Succeed Type (x + y : A).
-  Succeed Type (-x : A).
-  Succeed Type (-x + y : A).
-  Succeed Type (x - y : A).
+  Succeed Definition test := (x + y : A).
+  Succeed Definition test := (-x : A).
+  Succeed Definition test := (-x + y : A).
+  Succeed Definition test := (x - y : A).
 
   Local Close Scope mc_scope.
 

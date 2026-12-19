@@ -5,5 +5,5 @@ Fail Check (fun (P : interval -> Type) (a : P Interval.zero) (b : P Interval.one
             => idpath : interval_ind P a b p = interval_rect P a b p').
 
 Fail Check Type0 : Type0.
-Check Susp nat : Type0.
+Succeed Definition test : Type0 := Susp nat.
 Fail Check Susp Type0 : Type0.

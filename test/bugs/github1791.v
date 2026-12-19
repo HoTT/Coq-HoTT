@@ -4,18 +4,18 @@ From HoTT Require Import WildCat Join.
 
 (** WildCat/Square.v: *)
 
-Check is0functor_idmap@{u1 u2}.
-Check vinverse@{u1 u2 u3 u4 u5}.
-Check transpose@{u1 u2 u3}.
+Succeed Definition test := @is0functor_idmap@{u1 u2}.
+Succeed Definition test := @vinverse@{u1 u2 u3 u4 u5}.
+Succeed Definition test := @transpose@{u1 u2 u3}.
 
 (** WildCat/Yoneda.v: *)
 
-Check opyon_equiv_0gpd@{u1 u2 u3 u4 u5 u6 u7 u8 u9}.
+Succeed Definition test := @opyon_equiv_0gpd@{u1 u2 u3 u4 u5 u6 u7 u8 u9}.
 
 (** Join/Core.v: *)
 
-Check equiv_join_sym@{u1 u2 u3 u4}.
+Succeed Definition test := @equiv_join_sym@{u1 u2 u3 u4}.
 
 (** Join/JoinAssoc.v: *)
 
-Check join_assoc@{u1 u2 u3 u4 u5 u6 u7 u8}.
+Succeed Definition test := @join_assoc@{u1 u2 u3 u4 u5 u6 u7 u8}.

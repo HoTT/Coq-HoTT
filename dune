@@ -37,8 +37,8 @@
    -Q
    test
    HoTT_Tests
-   %{deps}
-   -o)))
+   -silent
+   %{deps})))
 
 ; We modify the default alias to avoid test/
 

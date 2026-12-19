@@ -2,6 +2,6 @@ From HoTT.Metatheory Require Import FunextVarieties.
 
 (** Checking the universes of FunextVarieties.v *)
 
-Check NaiveFunext@{i j max}.
-Check NaiveNondepFunext@{i j max}.
-Check WeakFunext@{i j max}.
+Succeed Definition test := @NaiveFunext@{i j max}.
+Succeed Definition test := @NaiveNondepFunext@{i j max}.
+Succeed Definition test := @WeakFunext@{i j max}.

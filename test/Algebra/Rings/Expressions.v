@@ -4,7 +4,7 @@ Set Universe Minimization ToSet.
 
 (** In this file, we test various aspects of writing group expressions. These kinds of expressions appear throughout the library, but since mathclasses is quite sensitive to subtle changes, we keep this file to document and enforce certain behaviours.
 
-We use the [Type] vernacular command which is like [Check] but doesn't allow for evars. *)
+We use [Succeed Definition] rather than [Check] so that unresolved evars count as failures. *)
 
 Section Rings.
 
@@ -14,11 +14,11 @@ Section Rings.
 
   Local Open Scope mc_scope.
 
-  Succeed Type (x + y : R).
-  Succeed Type (x - y : R).
-  Succeed Type (x * y * x - x * y : R).
-  Succeed Type (x - y : R).
-  Succeed Type (x - y : R).
+  Succeed Definition test := (x + y : R).
+  Succeed Definition test := (x - y : R).
+  Succeed Definition test := (x * y * x - x * y : R).
+  Succeed Definition test := (x - y : R).
+  Succeed Definition test := (x - y : R).
 
   Local Close Scope mc_scope.
 End Rings.
