@@ -159,7 +159,19 @@ file-dep-graphs/%.dot: file-dep-graphs/%.dpd
 	$(SHOW)'DPD2DOT $< -o $@'
 	$(HIDE) if [ -s "$<" ]; then dpd2dot $< -graphname $(subst -,_,$(subst .,_,$*)) -o $@ >/dev/null; else (echo "" > "$@"; touch "$@"); fi
 
-$(MAIN_DPDFILES): file-dep-graphs/HoTT.%.dpd : theories/$$(subst .,/,$$*).vo
+# CI can prebuild just the graph inputs with Dune. In that case both
+# the prerequisites and the REPL must use Dune's tree, not in-place .vo's.
+.PHONY: dune-hott-core
+dune-hott-core:
+	dune build $(CORE_VOFILES)
+
+ifdef DPDGRAPH_THEORIES
+$(MAIN_DPDFILES): private COQLIBS := -R $(DPDGRAPH_THEORIES) HoTT
+else
+DPDGRAPH_THEORIES := theories
+endif
+
+$(MAIN_DPDFILES): file-dep-graphs/HoTT.%.dpd : $(DPDGRAPH_THEORIES)/$$(subst .,/,$$*).vo
 	@ mkdir -p $(dir $@)
 	$(SHOW)'COQTHMDEP HoTT.$* > $@'
 	$(HIDE)rm -f $@.ok

@@ -280,26 +280,32 @@ jobs:
         key: ${{ steps.nix-shell.outputs.cache-key }}
 
 
-  # dependency graph doc job
+  # Build the core modules alongside quick-build rather than waiting for
+  # the Make matrix. Keep Dune, dpdgraph and the REPL in the same image.
   doc-dep-graphs:
-    needs: quick-build
     runs-on: ubuntu-latest
     steps:
-    # Checkout branch
     - uses: actions/checkout@v4
       with:
         submodules: recursive
-    # Download artifact
-    - uses: actions/download-artifact@v4
+    # The tag can change in place. Key the cache on the exact toolchain,
+    # not just its version or the (different) Nix toolchain for Alectryon.
+    - name: Pull Rocq image
+      id: rocq
+      run: |
+        image=rocq/rocq-prover:${{ env.coq-version-supported }}-ocaml-${{ env.ocaml-version }}
+        docker pull "$image"
+        echo "id=$(docker image inspect --format '{{.Id}}' "$image")" >> "$GITHUB_OUTPUT"
+    - name: Restore Dune cache from master
+      id: dune-cache
+      uses: actions/cache/restore@v4
       with:
-        name: workspace-${{ env.coq-version-supported }}
-    # Unpack Tar
-    - run: tar -xf workspace.tar
-    # We use the coq docker so we don't have to build coq
+        path: .dune-cache
+        key: dune-dep-graphs-${{ steps.rocq.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: dune-dep-graphs-${{ steps.rocq.outputs.id }}-
     - uses: coq-community/docker-coq-action@v1.5.1
       with:
-        coq_version: ${{ env.coq-version-supported }}
-        ocaml_version: ${{ env.ocaml-version }}
+        custom_image: ${{ steps.rocq.outputs.id }}
         custom_script: |
           sudo apt-get update
           sudo apt-get install -y python3 graphviz
@@ -324,6 +330,13 @@ jobs:
           # The development opam file does not set the tool installation directory.
           BINDIR="$(opam var bin)" opam install coq-dpdgraph "rocq-core.$(opam var rocq-core:version)" -y
 
+          # Keep the cache on the workspace mount so Dune can hard-link
+          # its outputs and the runner can save it after the container exits.
+          export DUNE_CACHE=enabled DUNE_CACHE_ROOT="$PWD/.dune-cache"
+          make dune-hott-core
+          dune cache trim --size=0B
+          export DPDGRAPH_THEORIES=_build/default/theories
+
           # For some reason, we get a stackoverflow. So we are lax
           # with making these.
           ulimit -s unlimited
@@ -342,6 +355,12 @@ jobs:
       # to avoid a warning at cleanup time - https://github.com/coq-community/docker-coq-action#permissions
       if: ${{ always() }}
       run: sudo chown -R 1001:116 .
+    - name: Save Dune cache for master
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      uses: actions/cache/save@v4
+      with:
+        path: .dune-cache
+        key: ${{ steps.dune-cache.outputs.cache-primary-key }}
     # Tar dependency graph files
     - name: 'Tar .svg files'
       run: |
