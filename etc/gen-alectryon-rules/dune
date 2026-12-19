@@ -1,2 +1,12 @@
 (executable
  (name gen_alectryon_rules))
+
+; Exercise the plugin in documentation CI without requiring fcc for @runtest.
+(rule
+ (alias alectryon)
+ (deps
+  ../../theories/Sets/Hartogs.v
+  ../../alectryon-html/HoTT.Sets.Hartogs.v.alectryon.json
+  ../../alectryon-html/HoTT.Categories.Yoneda.v.alectryon.json)
+ (action
+  (run python3 %{dep:check-alectryon.py} %{deps})))

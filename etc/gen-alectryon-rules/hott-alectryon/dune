@@ -1,0 +1,11 @@
+(library
+ (name hott_alectryon)
+ (optional)
+ (libraries
+  coq-lsp.coq
+  coq-lsp.fleche
+  coq-lsp.lang
+  rocq-runtime.library
+  rocq-runtime.pretyping
+  rocq-runtime.printing
+  yojson))

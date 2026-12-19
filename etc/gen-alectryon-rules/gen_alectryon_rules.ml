@@ -19,7 +19,7 @@ type dep =
 type action =
   [ `Atom of string
   | `In_project of action
-  | `Progn of action list
+  | `Setenv of string * string * action
   | `Outputs_to of string * action
   | `Stdout_to of string * action ]
 
@@ -44,8 +44,9 @@ let rec pp_action fmt = function
   | `Atom s -> item fmt s
   | `In_project a ->
     open_sexp fmt "chdir .."; pp_action fmt a; close fmt
-  | `Progn actions ->
-    open_sexp fmt "progn"; List.iter (pp_action fmt) actions; close fmt
+  | `Setenv (name, value, a) ->
+    open_sexp fmt (Printf.sprintf "setenv %s %s" name value);
+    pp_action fmt a; close fmt
   | `Outputs_to (file, a) ->
     open_sexp fmt (Printf.sprintf "with-outputs-to %s" file);
     pp_action fmt a; close fmt
@@ -150,21 +151,23 @@ let vo_closure direct =
 
 let extraction_rule closure vfile : stanza =
   let m = v_to_module vfile in
+  let json = m ^ ".v.alectryon.json" and log = m ^ ".v.fcc.log" in
+  let fcc =
+    `Atom (Printf.sprintf "(run fcc --root=%%{project_root} --no_vo \
+      --ocamlpath=etc/gen-alectryon-rules --plugin=hott-alectryon \
+      %%{project_root}/%s)" vfile)
+  in
   `Rule (
-    [m ^ ".v.alectryon.json"; m ^ ".v.fcc.log"],
+    [json; log],
     [ `Sandbox
     ; `File vfile
     ; `File "_CoqProject"
-    ; `File "etc/gen-alectryon-rules/goaldump-to-alectryon.py" ]
+    ; `File "etc/gen-alectryon-rules/hott-alectryon/META"
+    ; `File "etc/gen-alectryon-rules/hott-alectryon/hott_alectryon.cmxs" ]
     @ List.map (fun vo -> `File vo) (SSet.elements (closure vfile)),
-    `In_project (`Progn [
-      `Outputs_to (Printf.sprintf "alectryon-html/%s.v.fcc.log" m,
-        `Atom (Printf.sprintf "(run fcc --root=%%{project_root} --no_vo \
-          --plugin=coq-lsp.plugin.goaldump %%{project_root}/%s)" vfile));
-      `Atom (Printf.sprintf "(run python3 \
-        etc/gen-alectryon-rules/goaldump-to-alectryon.py \
-        %s -o alectryon-html/%s.v.alectryon.json)" vfile m);
-    ]))
+    `In_project (
+      `Setenv ("ALECTRYON_OUTPUT", "alectryon-html/" ^ json,
+        `Outputs_to ("alectryon-html/" ^ log, fcc))))
 
 let rendering_rule vfile : stanza =
   let m = v_to_module vfile in
