@@ -3,6 +3,7 @@ Require Import HFiber Extensions Factorization Limits.Pullback.
 Require Import Modality Accessible Descent.
 Require Import Truncations.Core.
 Require Import Homotopy.Suspension.
+Require Import Universes.PropTrunc Universes.Smallness.
 
 Local Open Scope path_scope.
 Local Open Scope subuniverse_scope.
@@ -211,32 +212,6 @@ Definition equiv_toSepO_inO `{Funext} (O : ReflectiveSubuniverse)
   : (forall y, P y) <~> (forall x, P (to (Sep O) X x))
   := Build_Equiv _ _ _ (isequiv_toSepO_inO O P).
 
-(** TODO: Actually prove this, and put it somewhere more appropriate. *)
-Section JoinConstruction.
-  Universes i j.
-  Context {X : Type@{i}} {Y : Type@{j}} (f : X -> Y)
-          (ls : forall (y1 y2 : Y),
-              @sig@{j j} Type@{i} (fun (Z : Type@{i}) => Equiv@{i j} Z (y1 = y2))).
-  Definition jc_image@{} : Type@{i}.
-  Proof.
-  Admitted.
-  Definition jc_factor1@{} : X -> jc_image.
-  Proof.
-  Admitted.
-  Definition jc_factor2@{} : jc_image -> Y.
-  Proof.
-  Admitted.
-  Definition jc_factors@{} : jc_factor2 o jc_factor1 == f.
-  Proof.
-  Admitted.
-  #[export] Instance jc_factor1_issurj@{} : IsSurjection jc_factor1.
-  Proof.
-  Admitted.
-  #[export] Instance jc_factor2_isemb : IsEmbedding jc_factor2.
-  Proof.
-  Admitted.
-End JoinConstruction.
-
 (** We'd like to say that the universe of [O]-modal types is [O]-separated, i.e. belongs to [Sep O].  But since a given subuniverse like [Sep O] lives only on a single universe size, trying to say that in the naive way yields a universe inconsistency. *)
 Fail Goal forall (O : ReflectiveSubuniverse), In (Sep O) (Type_ O).
 
@@ -255,10 +230,10 @@ Proof.
       - simpl; exact _.
       - intros x; cbn; apply ee.2. }
   intros P.
-  assert (ls : forall A B : Type_ O, { Z : Type & Z <~> (A = B) }).
+  assert (ls : IsLocallySmall 1 (Type_ O)).
   { intros A B.
     pose (q := almost_inSepO_typeO O A B).
-    exact (q.1; snd q.2). }
+    exact (Build_IsSmall q.1 (snd q.2)). }
   pose (p := jc_factor2 P ls).
   set (J := jc_image P ls) in p.
   assert (In (Sep O) J).

@@ -104,7 +104,8 @@ corresponding file `Foo.v` that imports everything in the subdirectory.
 
 - `Universes/*`: Files related to universe levels, classifying maps, or
   to particular subuniverses, including `UniverseLevel`, `Smallness`,
-  `ObjectClassifier`, `BAut`, `HProp`, `HSet`, `DProp`, and `TruncType`.
+  `PropTrunc`, `ObjectClassifier`, `BAut`, `HProp`, `HSet`,
+  `DProp`, and `TruncType`.
   The files here depend on files in `Types/`, and occasionally on some
   files mentioned below.
 
@@ -186,7 +187,7 @@ corresponding file `Foo.v` that imports everything in the subdirectory.
   core, we track them with typeclasses).
 
 - `theories/Metatheory/*`: Contains `UnivalenceImpliesFunext`,
-  `IntervalImpliesFunext`, `ImpredicativeTruncation`, `PropTrunc`,
+  `IntervalImpliesFunext`, `ImpredicativeTruncation`,
   `Nat` (a definition of the natural numbers using univalence and
   propositional resizing), and other meta-theoretic results.
 
