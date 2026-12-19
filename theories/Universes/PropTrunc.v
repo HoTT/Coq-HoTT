@@ -82,6 +82,11 @@ Proof.
     napply concat_V_pp.
 Defined.
 
+(** Propositional truncation is equivalent to the usual propositional truncation. *)
+Definition equiv_proptrunc_trunc (A : Type)
+  : PropTrunc A <~> Trunc (-1) A
+  := equiv_iff_hprop (PropTrunc_rec tr) (Trunc_rec ptr_in).
+
 (** * Smallness of homotopy images *)
 
 (** The domain and the small representative of the image live in [i], and the codomain lives in [j]. The image lives in [m], an upper bound for [i] and [j]. Stating [IsLocallySmall] requires a separate upper bound [k] for [i+1] and [j]. *)
@@ -97,8 +102,7 @@ Section JoinConstruction.
     change (IsSmall@{i m} {y : Y & Trunc@{m} (-1) (hfiber f y)}).
     napply (issmall_equiv_issmall
       (_ oE (equiv_sigma_colimit (fun y => Join_seq@{m} (hfiber f y)))^-1)).
-    - napply equiv_functor_sigma_id; intro y.
-      exact (equiv_iff_hprop (PropTrunc_rec tr) (Trunc_rec ptr_in)).
+    - exact (equiv_functor_sigma_id (fun y => equiv_proptrunc_trunc (hfiber f y))).
     - napply issmall_seq_colimit; cbn.
       pose proof (Build_IsSmall X (equiv_fibration_replacement f)) as s0.
       simple_induction n n IHn.
