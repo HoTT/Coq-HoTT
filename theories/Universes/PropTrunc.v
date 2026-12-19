@@ -92,7 +92,7 @@ Section JoinConstruction.
           (ls : IsLocallySmall@{i j k} 1 Y).
 
   (** Keep the instance local to avoid competing with [sigma_closed_issmall] on the underlying dependent sum. *)
-  Local Instance issmall_himage@{|} : IsSmall@{i m} (himage@{i j m m m} f).
+  Local Instance issmall_himage@{|} : IsSmall@{i m} (himage@{i j m} f).
   Proof.
     change (IsSmall@{i m} {y : Y & Trunc@{m} (-1) (hfiber f y)}).
     napply (issmall_equiv_issmall

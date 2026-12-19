@@ -489,14 +489,16 @@ End EasyModalities.
 (** ** The modal factorization system *)
 
 Section ModalFact.
-  Context `{fs : Funext} (O : Modality).
+  Universes i j u.
+  Constraint i <= u, j <= u.
+  Context `{fs : Funext} (O : Modality@{u}).
+  Context {A : Type@{i}} {B : Type@{j}} (f : A -> B).
 
   (** Lemma 7.6.4 *)
-  Definition image {A B : Type} (f : A -> B)
-  : Factorization (@IsConnMap O) (@MapIn O) f.
+  Definition image@{|} : Factorization (@IsConnMap O) (@MapIn O) f.
   Proof.
     pose mapinO_pr1. (** Slightly speeds up next line. *)
-    refine (Build_Factorization {b : B & O (hfiber f b)}
+    refine (Build_Factorization {b : B & O (hfiber@{u u} f b)}
                                 (fun a => (f a ; to O _ (a;1)))
                                 pr1
                                 (fun a => 1)
@@ -507,22 +509,20 @@ Section ModalFact.
               (functor_sigma idmap (fun b => to O (hfiber f b)))).
   Defined.
 
-  #[export] Instance conn_map_factor1_image {A B : Type} (f : A -> B)
-  : IsConnMap O (factor1 (image f))
-    := inclass1 (image f).
+  #[export] Instance conn_map_factor1_image@{|} : IsConnMap O (factor1 image)
+    := inclass1 image.
 
-  #[export] Instance inO_map_factor2_image {A B : Type} (f : A -> B)
-  : MapIn O (factor2 (image f))
-    := inclass2 (image f).
+  #[export] Instance inO_map_factor2_image@{|} : MapIn O (factor2 image)
+    := inclass2 image.
 
   (** This is the composite of the three displayed equivalences at the beginning of the proof of Lemma 7.6.5.  Note that it involves only a single factorization of [f]. *)
-  Lemma O_hfiber_O_fact {A B : Type} {f : A -> B}
-        (fact : Factorization (@IsConnMap O) (@MapIn O) f) (b : B)
-  : O (hfiber (factor2 fact o factor1 fact) b)
-      <~> hfiber (factor2 fact) b.
+  Lemma O_hfiber_O_fact@{|}
+    (fact : Factorization (@IsConnMap O) (@MapIn O) f) (b : B)
+    : O (hfiber (factor2 fact o factor1 fact) b)
+        <~> hfiber (factor2 fact) b.
   Proof.
     refine (_ oE
-             (equiv_O_functor O
+             (equiv_O_functor@{u u u} O
                (hfiber_compose (factor1 fact) (factor2 fact) b))).
     nrefine (equiv_sigma_contr (fun w => O (hfiber (factor1 fact) w.1)) oE _).
     - intros w; exact (inclass1 fact w.1).
@@ -531,11 +531,11 @@ Section ModalFact.
   Defined.
 
   (** This is the corresponding first three of the displayed "mapsto"s in proof of Lemma 7.6.5, and also the last three in reverse order, generalized to an arbitrary path [p].  Note that it is much harder to prove than in the book, because we are working in the extra generality of a modality where [O_ind_beta] is only propositional. *)
-  Lemma O_hfiber_O_fact_inverse_beta {A B : Type} {f : A -> B}
-        (fact : Factorization (@IsConnMap O) (@MapIn O) f)
-        (a : A) (b : B) (p : factor2 fact (factor1 fact a) = b)
-  : (O_hfiber_O_fact fact b)^-1
-      (factor1 fact a ; p) = to O _ (a ; p).
+  Lemma O_hfiber_O_fact_inverse_beta@{|}
+    (fact : Factorization (@IsConnMap O) (@MapIn O) f)
+    (a : A) (b : B) (p : factor2 fact (factor1 fact a) = b)
+    : (O_hfiber_O_fact fact b)^-1
+        (factor1 fact a ; p) = to O _ (a ; p).
   Proof.
     set (g := factor1 fact); set (h := factor2 fact).
     apply moveR_equiv_V.
@@ -553,27 +553,26 @@ Section ModalFact.
   Qed.
 
   Section TwoFactorizations.
-    Context {A B : Type} (f : A -> B)
-            (fact fact' : Factorization (@IsConnMap O) (@MapIn O) f).
+    Context (fact fact' : Factorization (@IsConnMap O) (@MapIn O) f).
 
     Let H := fun x => fact_factors fact x @ (fact_factors fact' x)^.
 
     (** Lemma 7.6.5, part 1. *)
-    Definition equiv_O_factor_hfibers (b:B)
-    : hfiber (factor2 fact) b <~> hfiber (factor2 fact') b.
+    Definition equiv_O_factor_hfibers@{|} (b:B)
+      : hfiber (factor2 fact) b <~> hfiber (factor2 fact') b.
     Proof.
       refine (O_hfiber_O_fact fact' b oE _).
       refine (_ oE (O_hfiber_O_fact fact b)^-1).
-      apply equiv_O_functor.
+      apply equiv_O_functor@{u u u}.
       apply equiv_hfiber_homotopic.
       exact H.
     Defined.
 
     (** Lemma 7.6.5, part 2. *)
-    Definition equiv_O_factor_hfibers_beta (a : A)
-    : equiv_O_factor_hfibers (factor2 fact (factor1 fact a))
-                             (factor1 fact a ; 1)
-      = (factor1 fact' a ; (H a)^).
+    Definition equiv_O_factor_hfibers_beta@{|} (a : A)
+      : equiv_O_factor_hfibers (factor2 fact (factor1 fact a))
+                               (factor1 fact a ; 1)
+        = (factor1 fact' a ; (H a)^).
     Proof.
       unfold equiv_O_factor_hfibers.
       ev_equiv.
@@ -593,28 +592,29 @@ Section ModalFact.
 
   End TwoFactorizations.
 
-  (** Theorem 7.6.6.  Recall that a lot of hard work was done in [Factorization.path_factorization]. *)
-  Definition O_factsys : FactorizationSystem.
-  Proof.
-    refine (Build_FactorizationSystem
-              (@IsConnMap O) _ _ _
-              (@MapIn O) _ _ _
-              (@image) _).
-    intros A B f fact fact'.
-    simple refine (Build_PathFactorization fact fact' _ _ _ _).
-    - refine (_ oE equiv_fibration_replacement (factor2 fact)).
-      refine ((equiv_fibration_replacement (factor2 fact'))^-1 oE _).
-      apply equiv_functor_sigma_id; intros b; simpl.
-      apply equiv_O_factor_hfibers.
-    - intros a; exact (pr1_path (equiv_O_factor_hfibers_beta f fact fact' a)).
-    - intros x.
-      exact ((equiv_O_factor_hfibers f fact fact' (factor2 fact x) (x ; 1)).2 ^).
-    - intros a.
-      apply moveR_pM.
-      refine ((inv_V _)^ @ _ @ inv_V _); apply inverse2.
-      refine (_ @ pr2_path (equiv_O_factor_hfibers_beta f fact fact' a)).
-      refine (_ @ (transport_paths_Fl _ _)^).
-      exact (inv_pp _ _ @ (1 @@ inv_V _)).
-  Defined.
-
 End ModalFact.
+
+(** Theorem 7.6.6.  Recall that a lot of hard work was done in [Factorization.path_factorization]. *)
+Definition O_factsys@{u} `{Funext} (O : Modality@{u})
+  : FactorizationSystem@{u u u}.
+Proof.
+  refine (Build_FactorizationSystem
+            (@IsConnMap O) _ _ _
+            (@MapIn O) _ _ _
+            (@image O) _).
+  intros A B f fact fact'.
+  simple refine (Build_PathFactorization fact fact' _ _ _ _).
+  - refine (_ oE equiv_fibration_replacement (factor2 fact)).
+    refine ((equiv_fibration_replacement (factor2 fact'))^-1 oE _).
+    apply equiv_functor_sigma_id; intros b; simpl.
+    apply equiv_O_factor_hfibers.
+  - intros a; exact (pr1_path (equiv_O_factor_hfibers_beta O f fact fact' a)).
+  - intros x.
+    exact ((equiv_O_factor_hfibers O f fact fact' (factor2 fact x) (x ; 1)).2 ^).
+  - intros a.
+    apply moveR_pM.
+    refine ((inv_V _)^ @ _ @ inv_V _); apply inverse2.
+    refine (_ @ pr2_path (equiv_O_factor_hfibers_beta O f fact fact' a)).
+    refine (_ @ (transport_paths_Fl _ _)^).
+    exact (inv_pp _ _ @ (1 @@ inv_V _)).
+Defined.
