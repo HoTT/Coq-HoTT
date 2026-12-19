@@ -57,6 +57,7 @@ jobs:
         # The action's default script, but using all the runner's CPUs
         # instead of -j 2.
         script: |
+          rocq --version
           startGroup "Build"
             opam install -y -v -j "$(nproc)" $PACKAGE
             opam list
@@ -96,6 +97,7 @@ jobs:
           sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
+          rocq --version
           etc/coq-scripts/github/reportify-coq.sh --errors ${{ matrix.extra-gh-reportify }} make -j"$(nproc)" --output-sync
     - name: Revert permissions
       # to avoid a warning at cleanup time - https://github.com/coq-community/docker-coq-action#permissions
@@ -130,6 +132,7 @@ jobs:
             sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate annotations; quick-build reports errors
+          rocq --version
           make TIMED=1 -j2
 
     - name: Revert permissions
@@ -156,7 +159,7 @@ jobs:
         name: coq-hott
         authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
         extraPullNames: coq-hott
-    - run: nix build
+    - run: nix build -L
 
 
 #
@@ -221,6 +224,7 @@ jobs:
       run: |
         # shellcheck source=/dev/null
         source "$NIX_SHELL_ENV"
+        rocq --version
         dune build @alectryon
     # Trimming only removes entries that the build directory does not
     # use, so trimming to zero bytes keeps exactly the entries used by
@@ -308,6 +312,7 @@ jobs:
             sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
+          rocq --version
           ## Make dependency graph
           make HoTT.deps HoTTCore.deps
           python3 etc/DepsToDot.py --coqdocbase="http://hott.github.io/Coq-HoTT/alectryon-html/" --title="HoTT Library Dependency Graph" < HoTT.deps > HoTT.dot
@@ -385,6 +390,7 @@ jobs:
             sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
+          rocq --version
           ## Make HTML doc
           make -j2 html
           mv html coqdoc-html
@@ -430,6 +436,7 @@ jobs:
             sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
+          rocq --version
           ## Make timing doc
           make -j"$(nproc)" timing-html
     - name: Revert permissions
@@ -478,6 +485,7 @@ jobs:
             sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
+          rocq --version
           make validate
     - name: Revert permissions
       # to avoid a warning at cleanup time - https://github.com/coq-community/docker-coq-action#permissions
@@ -516,6 +524,7 @@ jobs:
             sudo chown -R 1000:1000 .
           endGroup
           echo "::remove-matcher owner=coq-problem-matcher::" # remove problem matcher installed by Coq docker action, so we don't get duplicate warning annotations
+          rocq --version
           ## Test install target
           make install
           echo 'Require Import HoTT.HoTT.' | rocq repl -q

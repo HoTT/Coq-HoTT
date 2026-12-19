@@ -68,6 +68,7 @@
           opam-name = "coq-hott";
           src = self;
           useDune = true;
+          preBuild = "rocq --version";
         };
 
         devShells = rec {
