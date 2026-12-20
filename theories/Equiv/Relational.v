@@ -1,4 +1,5 @@
 Require Import HoTT.Basics HoTT.Types.
+Require Import Homotopy.IdentitySystems.
 
 Local Set Polymorphic Inductive Cumulativity.
 
@@ -85,6 +86,35 @@ Proof.
   { refine (ap pr1 (contr _) : _.1 = (x; _).1).
     exact (center {b : B & equiv_rel e x b}).2. }
 Defined.
+
+Definition equiv_path_relequiv `{Funext} {A B : Type} (e f : RelEquiv A B)
+  : equiv_rel e = equiv_rel f <~> e = f.
+Proof.
+  equiv_via ((issig_relequiv _ _)^-1 e = (issig_relequiv _ _)^-1 f).
+  - exact (equiv_path_sigma_hprop
+      ((issig_relequiv A B)^-1 e) ((issig_relequiv A B)^-1 f)).
+  - exact (equiv_inverse (equiv_ap _ _ _)).
+Defined.
+
+Local Instance isequiv_equiv_of_relequiv `{Univalence} (A B : Type)
+  : IsEquiv@{t q} (@equiv_of_relequiv@{_ _ k p q} A B).
+Proof.
+  snapply (isequiv_adjointify _ relequiv_of_equiv).
+  - intro e.
+    apply path_equiv.
+    reflexivity.
+  - intros [R [contr_f contr_g]].
+    apply equiv_path_relequiv; simpl.
+    unfold rel_arrow; simpl.
+    apply path_arrow; intro a.
+    apply (path_arrow@{_ t t}); intro b.
+    apply path_universe_uncurried, equiv_inverse.
+    exact (equiv_path_from_contr _ _ (center {b : B & R a b}).2 _ b).
+Defined.
+
+Definition equiv_relequiv_equiv `{Univalence} {A B : Type}
+  : RelEquiv@{_ _ k p q} A B <~> (A <~> B)
+  := Build_Equiv _ _ equiv_of_relequiv _.
 
 (** * Judgmental property *)
 Definition inverse_relequiv {A B} (e : RelEquiv A B) : RelEquiv B A
