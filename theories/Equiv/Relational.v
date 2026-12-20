@@ -1,6 +1,7 @@
 Require Import HoTT.Basics HoTT.Types.
 
-Local Open Scope nat_scope.
+Local Set Polymorphic Inductive Cumulativity.
+
 Local Open Scope path_scope.
 
 Generalizable Variables A B f.
@@ -8,21 +9,62 @@ Generalizable Variables A B f.
 (** * Relational equivalences *)
 
 (** This definition is due to Peter LeFanu Lumsdaine on the HoTT mailing list.  This definition gives more judgmental properties, though has the downside of jumping universe levels. *)
+Class IsRelEquiv {A B : Type} (R : A -> B -> Type) := {
+  relequiv_contr_f :: forall a, Contr {b : B & R a b};
+  relequiv_contr_g :: forall b, Contr {a : A & R a b};
+}.
 
-Record RelEquiv A B :=
-  { equiv_rel : A -> B -> Type;
-    relequiv_contr_f :: forall a, Contr { b : B & equiv_rel a b };
-    relequiv_contr_g :: forall b, Contr { a : A & equiv_rel a b } }.
+Record RelEquiv A B := {
+  equiv_rel : A -> B -> Type;
+  rel_isrelequiv :: IsRelEquiv equiv_rel;
+}.
 
 Arguments equiv_rel {A B} _ _ _.
 
-Definition issig_relequiv {A B}
-  : { equiv_rel : A -> B -> Type
-    | { f : forall a, Contr { b : B & equiv_rel a b }
-      | forall b, Contr { a : A & equiv_rel a b } } }
-      <~> RelEquiv A B.
+Definition issig_relequiv (A B : Type)
+  : Equiv@{t t} (sig@{t t} IsRelEquiv) (RelEquiv A B)
+  := ltac:(issig).
+
+Definition issig_isrelequiv {A B : Type} (R : A -> B -> Type)
+  : sig@{t t} _ <~> IsRelEquiv R
+  := ltac:(issig).
+
+(** Relation of the graph of a function *)
+Definition rel_arrow {A : Type} {B : Type@{j}} (f : A -> B)
+  : A -> B -> Type@{j}
+  := fun a b => f a = b.
+
+Abbreviation RelIsEquiv f := (IsRelEquiv (rel_arrow f)).
+
+Local Instance ishprop_isrelequiv `{Funext} {A B : Type} (R : A -> B -> Type)
+  : IsHProp (IsRelEquiv R)
+  := istrunc_equiv_istrunc _ (issig_isrelequiv R).
+
+Definition isequiv_relisequiv {A B : Type} (f : A -> B) `{RelIsEquiv f}
+  : IsEquiv f.
 Proof.
-  issig.
+  apply isequiv_contr_map.
+  exact (@relequiv_contr_g _ _ (rel_arrow f) _).
+Defined.
+
+Local Instance relisequiv_isequiv {A B : Type} (f : A -> B) `{IsEquiv _ _ f}
+  : RelIsEquiv f.
+Proof.
+  rapply Build_IsRelEquiv.
+Defined.
+
+Definition iff_relisequiv_isequiv {A B : Type} (f : A -> B)
+  : RelIsEquiv f <-> IsEquiv f.
+Proof.
+  split.
+  - apply isequiv_relisequiv.
+  - apply relisequiv_isequiv.
+Defined.
+
+Definition equiv_relisequiv_isequiv `{Funext} {A B : Type} (f : A -> B)
+  : RelIsEquiv f <~> IsEquiv f.
+Proof.
+  apply equiv_iff_hprop_uncurried, iff_relisequiv_isequiv.
 Defined.
 
 Definition relequiv_of_equiv {A B} (e : A <~> B) : RelEquiv A B.
@@ -44,14 +86,10 @@ Proof.
     exact (center {b : B & equiv_rel e x b}).2. }
 Defined.
 
-Definition RelIsEquiv {A B} (f : A -> B)
-  := { r : RelEquiv A B | forall x, (center { b : B & equiv_rel r x b }).1 = f x }.
-
-(** TODO: Prove [ishprop_relisequiv `{Funext} {A B} f : IsHProp (@RelIsEquiv A B f)] *)
-
 (** * Judgmental property *)
 Definition inverse_relequiv {A B} (e : RelEquiv A B) : RelEquiv B A
-  := {| equiv_rel a b := equiv_rel e b a |}.
+  := {| equiv_rel a b := equiv_rel e b a;
+    rel_isrelequiv := Build_IsRelEquiv _ _ _ _ _|}.
 
 Definition reinv_V {A B} (e : RelEquiv A B)
   : inverse_relequiv (inverse_relequiv e) = e
