@@ -68,23 +68,20 @@ Proof.
   apply equiv_iff_hprop_uncurried, iff_relisequiv_isequiv.
 Defined.
 
-Definition relequiv_of_equiv {A B} (e : A <~> B) : RelEquiv A B.
-Proof.
-  exact {| equiv_rel a b := e a = b |}.
-  (** The rest is found by typeclass inference! *)
-Defined.
+Definition relequiv_equiv {A B : Type} (e : A <~> B) : RelEquiv A B
+  := {| equiv_rel := rel_arrow e |}.
 
-Definition equiv_of_relequiv {A B} (e : RelEquiv A B) : A <~> B.
+Definition equiv_relequiv {A B : Type} (e : RelEquiv A B) : A <~> B.
 Proof.
-  refine (equiv_adjointify
-            (fun a => (center { b : B & equiv_rel e a b}).1)
-            (fun b => (center { a : A & equiv_rel e a b}).1)
-            _ _);
-    intro x; cbn.
-  { refine (ap pr1 (contr _) : _.1 = (x; _).1).
-    exact (center {a : A & equiv_rel e a x}).2. }
-  { refine (ap pr1 (contr _) : _.1 = (x; _).1).
-    exact (center {b : B & equiv_rel e x b}).2. }
+  snapply equiv_adjointify.
+  - exact (fun a => (center {b : B & equiv_rel e a b}).1).
+  - exact (fun b => (center {a : A & equiv_rel e a b}).1).
+  - intro x.
+    napply (ap pr1 (contr (x; _))).
+    exact (center {a : A & equiv_rel e a x}).2.
+  - intro x.
+    napply (ap pr1 (contr (x; _))).
+    exact (center {b : B & equiv_rel e x b}).2.
 Defined.
 
 Definition equiv_path_relequiv `{Funext} {A B : Type} (e f : RelEquiv A B)
@@ -96,10 +93,10 @@ Proof.
   - exact (equiv_inverse (equiv_ap _ _ _)).
 Defined.
 
-Local Instance isequiv_equiv_of_relequiv `{Univalence} (A B : Type)
-  : IsEquiv@{t q} (@equiv_of_relequiv@{_ _ k p q} A B).
+Local Instance isequiv_equiv_relequiv `{Univalence} (A B : Type)
+  : IsEquiv@{t q} (@equiv_relequiv@{_ _ k p q} A B).
 Proof.
-  snapply (isequiv_adjointify _ relequiv_of_equiv).
+  snapply (isequiv_adjointify _ relequiv_equiv).
   - intro e.
     apply path_equiv.
     reflexivity.
@@ -114,7 +111,7 @@ Defined.
 
 Definition equiv_relequiv_equiv `{Univalence} {A B : Type}
   : RelEquiv@{_ _ k p q} A B <~> (A <~> B)
-  := Build_Equiv _ _ equiv_of_relequiv _.
+  := Build_Equiv _ _ equiv_relequiv _.
 
 (** * Judgmental property *)
 Definition inverse_relequiv {A B} (e : RelEquiv A B) : RelEquiv B A
