@@ -135,4 +135,21 @@ Proof.
   exact (path_universe_uncurried (equiv_path_inverse b a)).
 Defined.
 
-(** TODO: Define composition; we probably need truncation to do this? *)
+(** * Composition *)
+
+(** Relational equivalences compose without truncation, since each fiber of the composite is equivalent to a sigma-type with a contractible base and contractible fibers. *)
+Definition relequiv_compose {A B C : Type} (e1 : RelEquiv A B) (e2 : RelEquiv B C)
+  : RelEquiv A C.
+Proof.
+  apply (Build_RelEquiv A C
+    (fun a c => {b : B & equiv_rel e1 a b * equiv_rel e2 b c})).
+  napply Build_IsRelEquiv.
+  - intro a.
+    rapply (contr_equiv'
+      {br : {b : B & equiv_rel e1 a b} & {c : C & equiv_rel e2 br.1 c}}).
+    make_equiv.
+  - intro c.
+    rapply (contr_equiv'
+      {br : {b : B & equiv_rel e2 b c} & {a : A & equiv_rel e1 a br.1}}).
+    make_equiv.
+Defined.
