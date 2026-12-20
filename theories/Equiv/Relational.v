@@ -113,17 +113,26 @@ Definition equiv_relequiv_equiv `{Univalence} {A B : Type}
   : RelEquiv@{_ _ k p q} A B <~> (A <~> B)
   := Build_Equiv _ _ equiv_relequiv _.
 
-(** * Judgmental property *)
-Definition inverse_relequiv {A B} (e : RelEquiv A B) : RelEquiv B A
-  := {| equiv_rel a b := equiv_rel e b a;
+(** * Inverses and identities *)
+Definition inverse_relequiv {A B : Type} (e : RelEquiv A B) : RelEquiv B A
+  := {| equiv_rel b a := equiv_rel e a b;
     rel_isrelequiv := Build_IsRelEquiv _ _ _ _ _|}.
 
-Definition reinv_V {A B} (e : RelEquiv A B)
+Definition reinv_V {A B : Type} (e : RelEquiv A B)
   : inverse_relequiv (inverse_relequiv e) = e
   := 1.
 
-(** TODO: Is there a definition of this that makes [inverse_relequiv (relequiv_idmap A)] be [relequiv_idmap A], judgmentally? *)
-Definition relequiv_idmap A : RelEquiv A A
+Definition relequiv_idmap (A : Type) : RelEquiv A A
   := {| equiv_rel a b := a = b |}.
+
+(** If [relequiv_idmap] were judgmentally symmetric, path induction would imply that every loop is its own inverse.  However, assuming univalence, we can prove that it is propositionally symmetric. *)
+Definition inverse_relequiv_idmap `{Univalence} (A : Type)
+  : inverse_relequiv (relequiv_idmap A) = relequiv_idmap A.
+Proof.
+  apply equiv_path_relequiv; simpl.
+  apply path_arrow; intro a.
+  apply path_arrow; intro b.
+  exact (path_universe_uncurried (equiv_path_inverse b a)).
+Defined.
 
 (** TODO: Define composition; we probably need truncation to do this? *)
