@@ -37,7 +37,7 @@ Definition rel_arrow {A : Type} {B : Type@{j}} (f : A -> B)
 
 Abbreviation RelIsEquiv f := (IsRelEquiv (rel_arrow f)).
 
-Local Instance ishprop_isrelequiv `{Funext} {A B : Type} (R : A -> B -> Type)
+Instance ishprop_isrelequiv `{Funext} {A B : Type} (R : A -> B -> Type)
   : IsHProp (IsRelEquiv R)
   := istrunc_equiv_istrunc _ (issig_isrelequiv R).
 
@@ -48,11 +48,9 @@ Proof.
   exact (@relequiv_contr_g _ _ (rel_arrow f) _).
 Defined.
 
-Local Instance relisequiv_isequiv {A B : Type} (f : A -> B) `{IsEquiv _ _ f}
-  : RelIsEquiv f.
-Proof.
-  rapply Build_IsRelEquiv.
-Defined.
+Instance relisequiv_isequiv {A B : Type} (f : A -> B) `{IsEquiv _ _ f}
+  : RelIsEquiv f
+  := Build_IsRelEquiv _ _ _ _ _.
 
 Definition iff_relisequiv_isequiv {A B : Type} (f : A -> B)
   : RelIsEquiv f <-> IsEquiv f.
@@ -93,7 +91,7 @@ Proof.
   - exact (equiv_inverse (equiv_ap _ _ _)).
 Defined.
 
-Local Instance isequiv_equiv_relequiv `{Univalence} (A B : Type)
+Instance isequiv_equiv_relequiv `{Univalence} (A B : Type)
   : IsEquiv@{t q} (@equiv_relequiv@{_ _ k p q} A B).
 Proof.
   snapply (isequiv_adjointify _ relequiv_equiv).
@@ -130,8 +128,7 @@ Definition inverse_relequiv_idmap `{Univalence} (A : Type)
   : inverse_relequiv (relequiv_idmap A) = relequiv_idmap A.
 Proof.
   apply equiv_path_relequiv; simpl.
-  apply path_arrow; intro a.
-  apply path_arrow; intro b.
+  funext a b.
   exact (path_universe_uncurried (equiv_path_inverse b a)).
 Defined.
 
