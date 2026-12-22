@@ -1,0 +1,233 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="coqdoc.css" rel="stylesheet" type="text/css" />
+<title>HoTT.Universes.PropTrunc</title>
+</head>
+
+<body>
+
+<div id="page">
+
+<div id="header">
+</div>
+
+<div id="main">
+
+<h1 class="libtitle">Library HoTT.Universes.PropTrunc</h1>
+
+<div class="code">
+<span class="id" title="keyword">From</span> <span class="id" title="var">HoTT</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.Basics.html#"><span class="id" title="library">Basics</span></a> <a class="idref" href="HoTT.Types.html#"><span class="id" title="library">Types</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.Diagrams.Cocone.html#"><span class="id" title="library">Diagrams.Cocone</span></a> <a class="idref" href="HoTT.Diagrams.Diagram.html#"><span class="id" title="library">Diagrams.Diagram</span></a> <a class="idref" href="HoTT.Diagrams.Sequence.html#"><span class="id" title="library">Diagrams.Sequence</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.Homotopy.Join.Core.html#"><span class="id" title="library">Homotopy.Join.Core</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#"><span class="id" title="library">Homotopy.Join.Fiberwise</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.Colimits.Colimit.html#"><span class="id" title="library">Colimits.Colimit</span></a> <a class="idref" href="HoTT.Colimits.Colimit_Sigma.html#"><span class="id" title="library">Colimits.Colimit_Sigma</span></a> <a class="idref" href="HoTT.Colimits.Sequential.html#"><span class="id" title="library">Colimits.Sequential</span></a> <a class="idref" href="HoTT.Colimits.Pushout.html#"><span class="id" title="library">Colimits.Pushout</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.HFiber.html#"><span class="id" title="library">HFiber</span></a> <a class="idref" href="HoTT.Factorization.html#"><span class="id" title="library">Factorization</span></a> <a class="idref" href="HoTT.Modalities.ReflectiveSubuniverse.html#"><span class="id" title="library">Modalities.ReflectiveSubuniverse</span></a> <a class="idref" href="HoTT.Modalities.Modality.html#"><span class="id" title="library">Modalities.Modality</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.Truncations.Core.html#"><span class="id" title="library">Truncations.Core</span></a> <a class="idref" href="HoTT.Universes.Smallness.html#"><span class="id" title="library">Universes.Smallness</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">nat_scope</span>.<br/>
+<span class="id" title="keyword">Local Open</span> <span class="id" title="keyword">Scope</span> <span class="id" title="var">path_scope</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab2019"></a><h1 class="section">Propositional truncation as a colimit.</h1>
+
+<div class="paragraph"> </div>
+
+ In this file we give an alternative construction of the propositional truncation using colimits. This can serve as a metatheoretic justification that propositional truncations exist. 
+<div class="paragraph"> </div>
+
+ The sequence of increasing joins. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="Join_seq" class="idref" href="#Join_seq"><span class="id" title="definition">Join_seq</span></a> (<a id="A:1" class="idref" href="#A:1"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>) : <a class="idref" href="HoTT.Diagrams.Sequence.html#Sequence"><span class="id" title="definition">Sequence</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">srapply</span> <a class="idref" href="HoTT.Diagrams.Sequence.html#Build_Sequence"><span class="id" title="definition">Build_Sequence</span></a>.<br/>
+&nbsp;&nbsp;1: <span class="id" title="tactic">exact</span> (<a class="idref" href="HoTT.Homotopy.Join.Core.html#iterated_join"><span class="id" title="definition">iterated_join</span></a> <span class="id" title="var">A</span>).<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">n</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">exact</span> <a class="idref" href="HoTT.Homotopy.Join.Core.html#joinr"><span class="id" title="definition">joinr</span></a>.<br/>
+<span class="id" title="keyword">Defined</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Propositional truncation can be defined as the colimit of this sequence. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="PropTrunc" class="idref" href="#PropTrunc"><span class="id" title="definition">PropTrunc</span></a> <a id="A:2" class="idref" href="#A:2"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span> := <a class="idref" href="HoTT.Colimits.Colimit.html#Colimit"><span class="id" title="definition">Colimit</span></a> (<a class="idref" href="HoTT.Universes.PropTrunc.html#Join_seq"><span class="id" title="definition">Join_seq</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:2"><span class="id" title="variable">A</span></a>).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The constructor is given by the colimit constructor. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="ptr_in" class="idref" href="#ptr_in"><span class="id" title="definition">ptr_in</span></a> {<a id="A:3" class="idref" href="#A:3"><span class="id" title="binder">A</span></a>} : <a class="idref" href="HoTT.Universes.PropTrunc.html#A:3"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc"><span class="id" title="definition">PropTrunc</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:3"><span class="id" title="variable">A</span></a> := <a class="idref" href="HoTT.Colimits.Colimit.html#colim"><span class="id" title="definition">colim</span></a> (<span class="id" title="var">D</span>:=<a class="idref" href="HoTT.Universes.PropTrunc.html#Join_seq"><span class="id" title="definition">Join_seq</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:3"><span class="id" title="variable">A</span></a>) 0.<br/>
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="PropTrunc_rec" class="idref" href="#PropTrunc_rec"><span class="id" title="definition">PropTrunc_rec@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">j</span> | } {<a id="A:4" class="idref" href="#A:4"><span class="id" title="binder">A</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">i</span>}} {<a id="P:5" class="idref" href="#P:5"><span class="id" title="binder">P</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">j</span>}} `{<a id="IsHProp0:6" class="idref" href="#IsHProp0:6"><span class="id" title="binder">IsHProp</span></a> <a id="IsHProp0:6" class="idref" href="#IsHProp0:6"><span class="id" title="binder">P</span></a>} (<a id="f:7" class="idref" href="#f:7"><span class="id" title="binder">f</span></a> : <a class="idref" href="HoTT.Universes.PropTrunc.html#A:4"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#P:5"><span class="id" title="variable">P</span></a>)<br/>
+&nbsp;&nbsp;: <a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc"><span class="id" title="definition">PropTrunc</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:4"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#P:5"><span class="id" title="variable">P</span></a>.<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">snapply</span> <a class="idref" href="HoTT.Colimits.Colimit.html#Colimit_rec"><span class="id" title="definition">Colimit_rec</span></a>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">snapply</span> <a class="idref" href="HoTT.Diagrams.Cocone.html#Build_Cocone"><span class="id" title="constructor">Build_Cocone</span></a>.<br/>
+&nbsp;&nbsp;2: <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">m</span> <span class="id" title="var">p</span> <span class="id" title="var">x</span>; <span class="id" title="tactic">apply</span> <a class="idref" href="HoTT.Basics.Trunc.html#path_ishprop"><span class="id" title="lemma">path_ishprop</span></a>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">simple_induction</span> <span class="id" title="var">n</span> <span class="id" title="var">n</span> <span class="id" title="var">IH</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">exact</span> <span class="id" title="var">f</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">refine</span> (<a class="idref" href="HoTT.Homotopy.Join.Core.html#Join_rec"><span class="id" title="definition">Join_rec</span></a> <span class="id" title="var">f</span> <span class="id" title="var">IH</span> <span class="id" title="var">_</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">a</span> <span class="id" title="var">x</span>; <span class="id" title="tactic">apply</span> <a class="idref" href="HoTT.Basics.Trunc.html#path_ishprop"><span class="id" title="lemma">path_ishprop</span></a>.<br/>
+<span class="id" title="keyword">Defined</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Universal property of propositional truncation. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="equiv_proptrunc_rec" class="idref" href="#equiv_proptrunc_rec"><span class="id" title="definition">equiv_proptrunc_rec</span></a> `{<a id="H:8" class="idref" href="#H:8"><span class="id" title="binder">Funext</span></a>} (<a id="A:9" class="idref" href="#A:9"><span class="id" title="binder">A</span></a> <a id="P:10" class="idref" href="#P:10"><span class="id" title="binder">P</span></a> : <span class="id" title="keyword">Type</span>) `{<a id="IsHProp0:11" class="idref" href="#IsHProp0:11"><span class="id" title="binder">IsHProp</span></a> <a id="IsHProp0:11" class="idref" href="#IsHProp0:11"><span class="id" title="binder">P</span></a>}<br/>
+&nbsp;&nbsp;: <a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">(</span></a><a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc"><span class="id" title="definition">PropTrunc</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:9"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#P:10"><span class="id" title="variable">P</span></a><a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">)</span></a> <a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">&lt;~&gt;</span></a> <a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">(</span></a><a class="idref" href="HoTT.Universes.PropTrunc.html#A:9"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#P:10"><span class="id" title="variable">P</span></a><a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">)</span></a><br/>
+&nbsp;&nbsp;:= <a class="idref" href="HoTT.Basics.Trunc.html#equiv_iff_hprop"><span class="id" title="definition">equiv_iff_hprop</span></a> (<span class="id" title="keyword">fun</span> <a id="g:12" class="idref" href="#g:12"><span class="id" title="binder">g</span></a> ⇒ <a class="idref" href="HoTT.Universes.PropTrunc.html#g:12"><span class="id" title="variable">g</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::function_scope:x_'o'_x"><span class="id" title="notation">o</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#ptr_in"><span class="id" title="definition">ptr_in</span></a>) <a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc_rec"><span class="id" title="definition">PropTrunc_rec</span></a>.<br/>
+
+<br/>
+<span class="id" title="keyword">Definition</span> <a id="contr_proptrunc_inhab" class="idref" href="#contr_proptrunc_inhab"><span class="id" title="definition">contr_proptrunc_inhab</span></a> {<a id="A:13" class="idref" href="#A:13"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>}<br/>
+&nbsp;&nbsp;: <a class="idref" href="HoTT.Universes.PropTrunc.html#A:13"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Basics.Overture.html#Contr"><span class="id" title="abbreviation">Contr</span></a> (<a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc"><span class="id" title="definition">PropTrunc</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:13"><span class="id" title="variable">A</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intro</span> <span class="id" title="var">a</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">snapply</span> <a class="idref" href="HoTT.Colimits.Sequential.html#contr_colim_seq_const"><span class="id" title="instance">contr_colim_seq_const</span></a>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> [].<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="tactic">exact</span> <span class="id" title="var">a</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="tactic">exact</span> (<a class="idref" href="HoTT.Homotopy.Join.Core.html#joinl"><span class="id" title="definition">joinl</span></a> <span class="id" title="var">a</span>).<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">a'</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">exact</span> (<a class="idref" href="HoTT.Homotopy.Join.Core.html#jglue"><span class="id" title="definition">jglue</span></a> <span class="id" title="var">a</span> <span class="id" title="var">a'</span>).<br/>
+<span class="id" title="keyword">Defined</span>.<br/>
+
+<br/>
+<span class="id" title="keyword">Instance</span> <a id="ishprop_proptrunc" class="idref" href="#ishprop_proptrunc"><span class="id" title="instance">ishprop_proptrunc</span></a> (<a id="A:14" class="idref" href="#A:14"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>) : <a class="idref" href="HoTT.Basics.Overture.html#IsHProp"><span class="id" title="abbreviation">IsHProp</span></a> (<a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc"><span class="id" title="definition">PropTrunc</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:14"><span class="id" title="variable">A</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Basics.Trunc.html#hprop_allpath"><span class="id" title="lemma">hprop_allpath</span></a>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">intros</span> <span class="id" title="var">x</span> <span class="id" title="var">y</span>; <span class="id" title="var">revert</span> <span class="id" title="var">x</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="var">snrefine</span> (<span class="id" title="keyword">let</span> <a id="f:15" class="idref" href="#f:15"><span class="id" title="binder"><span id="f:16" class="id">f</span></span></a>:=<span class="id" title="var">_</span> <span class="id" title="tactic">in</span> (<a class="idref" href="HoTT.Colimits.Colimit.html#Colimit_ind"><span class="id" title="definition">Colimit_ind</span></a> <span class="id" title="var">_</span> <a class="idref" href="HoTT.Universes.PropTrunc.html#f:15"><span class="id" title="variable">f</span></a> <span class="id" title="var">_</span>)); <span class="id" title="var">cbn</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="var">simple_induction</span> <span class="id" title="var">n</span> <span class="id" title="var">n</span> <span class="id" title="var">IH</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="tactic">intros</span> <span class="id" title="var">a</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Basics.Contractible.html#path_contr"><span class="id" title="definition">path_contr</span></a>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Universes.PropTrunc.html#contr_proptrunc_inhab"><span class="id" title="definition">contr_proptrunc_inhab</span></a>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">exact</span> <span class="id" title="var">a</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;+ <span class="id" title="var">snapply</span> (<a class="idref" href="HoTT.Homotopy.Join.Core.html#Join_ind"><span class="id" title="definition">Join_ind</span></a> (<span class="id" title="var">B</span>:=<a class="idref" href="HoTT.Homotopy.Join.Core.html#iterated_join"><span class="id" title="definition">iterated_join</span></a> <span class="id" title="var">A</span> <span class="id" title="var">n</span>)); <span class="id" title="var">cbn</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× <span class="id" title="tactic">intros</span> <span class="id" title="var">a</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Basics.Contractible.html#path_contr"><span class="id" title="definition">path_contr</span></a>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Universes.PropTrunc.html#contr_proptrunc_inhab"><span class="id" title="definition">contr_proptrunc_inhab</span></a>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">exact</span> <span class="id" title="var">a</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× <span class="id" title="tactic">intros</span> <span class="id" title="var">z</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">exact</span> (<a class="idref" href="HoTT.Colimits.Colimit.html#colimp"><span class="id" title="definition">colimp</span></a> (<span class="id" title="var">D</span>:=<a class="idref" href="HoTT.Universes.PropTrunc.html#Join_seq"><span class="id" title="definition">Join_seq</span></a> <span class="id" title="var">A</span>) <span class="id" title="var">n</span> <span class="id" title="var">n</span><a class="idref" href="HoTT.Basics.Nat.html#bda89d73ec4a8f23ae92b565ffb5aaa6"><span class="id" title="notation">.+1</span></a> <a class="idref" href="HoTT.Basics.Overture.html#idpath"><span class="id" title="constructor">idpath@</span></a>{<span class="id" title="keyword">Set</span>} <span class="id" title="var">z</span> <a class="idref" href="HoTT.Basics.Overture.html#da4283005a63bc086811fc2e64b35356"><span class="id" title="notation">@</span></a> <span class="id" title="var">IH</span> <span class="id" title="var">z</span>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× <span class="id" title="tactic">intros</span> <span class="id" title="var">a</span> <span class="id" title="var">x</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Basics.Contractible.html#path2_contr"><span class="id" title="definition">path2_contr</span></a>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Universes.PropTrunc.html#contr_proptrunc_inhab"><span class="id" title="definition">contr_proptrunc_inhab</span></a>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">exact</span> <span class="id" title="var">a</span>.<br/>
+&nbsp;&nbsp;- <span class="id" title="tactic">intros</span> <span class="id" title="var">n</span> <span class="id" title="var">m</span> <span class="id" title="var">r</span> <span class="id" title="var">a</span>; <span class="id" title="tactic">destruct</span> <span class="id" title="var">r</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">transport_paths</span> <span class="id" title="var">l</span>; <span class="id" title="tactic">simpl</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> <a class="idref" href="HoTT.Basics.PathGroupoids.html#concat_V_pp"><span class="id" title="definition">concat_V_pp</span></a>.<br/>
+<span class="id" title="keyword">Defined</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Propositional truncation is equivalent to the usual propositional truncation. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="equiv_proptrunc_trunc" class="idref" href="#equiv_proptrunc_trunc"><span class="id" title="definition">equiv_proptrunc_trunc</span></a> (<a id="A:17" class="idref" href="#A:17"><span class="id" title="binder">A</span></a> : <span class="id" title="keyword">Type</span>)<br/>
+&nbsp;&nbsp;: <a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc"><span class="id" title="definition">PropTrunc</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#A:17"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">&lt;~&gt;</span></a> <a class="idref" href="HoTT.Truncations.Core.html#Trunc.Trunc"><span class="id" title="inductive">Trunc</span></a> (-1) <a class="idref" href="HoTT.Universes.PropTrunc.html#A:17"><span class="id" title="variable">A</span></a><br/>
+&nbsp;&nbsp;:= <a class="idref" href="HoTT.Basics.Trunc.html#equiv_iff_hprop"><span class="id" title="definition">equiv_iff_hprop</span></a> (<a class="idref" href="HoTT.Universes.PropTrunc.html#PropTrunc_rec"><span class="id" title="definition">PropTrunc_rec</span></a> <a class="idref" href="HoTT.Truncations.Core.html#Trunc.tr"><span class="id" title="constructor">tr</span></a>) (<a class="idref" href="HoTT.Truncations.Core.html#Trunc_rec"><span class="id" title="definition">Trunc_rec</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#ptr_in"><span class="id" title="definition">ptr_in</span></a>).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab2020"></a><h1 class="section">Smallness of homotopy images</h1>
+
+<div class="paragraph"> </div>
+
+ The domain and the small representative of the image live in <span class="inlinecode"><a class="idref" href="HoTT.WildCat.HomologicalAlgebra.html#FourLemma.i"><span class="id" title="variable">i</span></a></span>, and the codomain lives in <span class="inlinecode"><a class="idref" href="HoTT.WildCat.HomologicalAlgebra.html#FourLemma.j"><span class="id" title="variable">j</span></a></span>. The image lives in <span class="inlinecode"><a class="idref" href="HoTT.Truncations.Connectedness.html#Wedge_Incl_Conn.m"><span class="id" title="variable">m</span></a></span>, an upper bound for <span class="inlinecode"><a class="idref" href="HoTT.WildCat.HomologicalAlgebra.html#FourLemma.i"><span class="id" title="variable">i</span></a></span> and <span class="inlinecode"><a class="idref" href="HoTT.WildCat.HomologicalAlgebra.html#FourLemma.j"><span class="id" title="variable">j</span></a></span>. Stating <span class="inlinecode"><a class="idref" href="HoTT.Universes.Smallness.html#IsLocallySmall"><span class="id" title="definition">IsLocallySmall</span></a></span> requires a separate upper bound <span class="inlinecode"><a class="idref" href="HoTT.Limits.Pullback.html#Pasting.k"><span class="id" title="variable">k</span></a></span> for <span class="inlinecode"><a class="idref" href="HoTT.WildCat.HomologicalAlgebra.html#FourLemma.i"><span class="id" title="variable">i</span></a>+1</span> and <span class="inlinecode"><a class="idref" href="HoTT.WildCat.HomologicalAlgebra.html#FourLemma.j"><span class="id" title="variable">j</span></a></span>. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Section</span> <a id="JoinConstruction" class="idref" href="#JoinConstruction"><span class="id" title="section">JoinConstruction</span></a>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Universes</span> <span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">m</span> <span class="id" title="var">k</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Constraint</span> <span class="id" title="var">i</span> ≤ <span class="id" title="var">m</span>, <span class="id" title="var">j</span> ≤ <span class="id" title="var">m</span>, <span class="id" title="var">i</span> &lt; <span class="id" title="var">k</span>, <span class="id" title="var">j</span> ≤ <span class="id" title="var">k</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Context</span> {<a id="JoinConstruction.X" class="idref" href="#JoinConstruction.X"><span class="id" title="variable">X</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">i</span>}} {<a id="JoinConstruction.Y" class="idref" href="#JoinConstruction.Y"><span class="id" title="variable">Y</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">j</span>}} (<a id="JoinConstruction.f" class="idref" href="#JoinConstruction.f"><span class="id" title="variable">f</span></a> : <a class="idref" href="HoTT.Universes.PropTrunc.html#X:18"><span class="id" title="variable">X</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#Y:19"><span class="id" title="variable">Y</span></a>)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<a id="JoinConstruction.ls" class="idref" href="#JoinConstruction.ls"><span class="id" title="variable">ls</span></a> : <a class="idref" href="HoTT.Universes.Smallness.html#IsLocallySmall"><span class="id" title="class">IsLocallySmall@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">k</span>} 1 <a class="idref" href="HoTT.Universes.PropTrunc.html#Y:19"><span class="id" title="variable">Y</span></a>).<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Keep the instance local to avoid competing with <span class="inlinecode"><a class="idref" href="HoTT.Universes.Smallness.html#sigma_closed_issmall"><span class="id" title="instance">sigma_closed_issmall</span></a></span> on the underlying dependent sum. 
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Local Instance</span> <a id="issmall_himage" class="idref" href="#issmall_himage"><span class="id" title="instance">issmall_himage@</span></a>{|} : <a class="idref" href="HoTT.Basics.Overture.html#IsSmall"><span class="id" title="class">IsSmall@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">m</span>} (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">m</span>} <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>).<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">change</span> (<a class="idref" href="HoTT.Basics.Overture.html#IsSmall"><span class="id" title="class">IsSmall@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">m</span>} <a class="idref" href="HoTT.Basics.Overture.html#cc5e56ba3765e2d6b17e66d19b966f1d"><span class="id" title="notation">{</span></a><a id="y:22" class="idref" href="#y:22"><span class="id" title="binder"><span id="y:23" class="id">y</span></span></a> <a class="idref" href="HoTT.Basics.Overture.html#cc5e56ba3765e2d6b17e66d19b966f1d"><span class="id" title="notation">:</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.Y"><span class="id" title="variable">Y</span></a> <a class="idref" href="HoTT.Basics.Overture.html#cc5e56ba3765e2d6b17e66d19b966f1d"><span class="id" title="notation">&amp;</span></a> <a class="idref" href="HoTT.Truncations.Core.html#Trunc.Trunc"><span class="id" title="inductive">Trunc@</span></a>{<span class="id" title="var">m</span>} (-1) (<a class="idref" href="HoTT.Basics.Overture.html#hfiber"><span class="id" title="definition">hfiber</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#y:22"><span class="id" title="variable">y</span></a>)<a class="idref" href="HoTT.Basics.Overture.html#cc5e56ba3765e2d6b17e66d19b966f1d"><span class="id" title="notation">}</span></a>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> (<a class="idref" href="HoTT.Universes.Smallness.html#issmall_equiv_issmall"><span class="id" title="definition">issmall_equiv_issmall</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<span class="id" title="var">_</span> <a class="idref" href="HoTT.Basics.Equivalences.html#::equiv_scope:x_'oE'_x"><span class="id" title="notation">oE</span></a> <a class="idref" href="HoTT.Basics.Equivalences.html#76214fa316f18d720833e810bbfd71fb"><span class="id" title="notation">(</span></a><a class="idref" href="HoTT.Colimits.Colimit_Sigma.html#equiv_sigma_colimit"><span class="id" title="definition">equiv_sigma_colimit</span></a> (<span class="id" title="keyword">fun</span> <a id="y:24" class="idref" href="#y:24"><span class="id" title="binder"><span id="y:25" class="id">y</span></span></a> ⇒ <a class="idref" href="HoTT.Universes.PropTrunc.html#Join_seq"><span class="id" title="definition">Join_seq@</span></a>{<span class="id" title="var">m</span>} (<a class="idref" href="HoTT.Basics.Overture.html#hfiber"><span class="id" title="definition">hfiber</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#y:24"><span class="id" title="variable">y</span></a>))<a class="idref" href="HoTT.Basics.Equivalences.html#76214fa316f18d720833e810bbfd71fb"><span class="id" title="notation">)^-1</span></a>)).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="tactic">exact</span> (<a class="idref" href="HoTT.Types.Sigma.html#equiv_functor_sigma_id"><span class="id" title="definition">equiv_functor_sigma_id</span></a> (<span class="id" title="keyword">fun</span> <a id="y:26" class="idref" href="#y:26"><span class="id" title="binder"><span id="y:27" class="id">y</span></span></a> ⇒ <a class="idref" href="HoTT.Universes.PropTrunc.html#equiv_proptrunc_trunc"><span class="id" title="definition">equiv_proptrunc_trunc</span></a> (<a class="idref" href="HoTT.Basics.Overture.html#hfiber"><span class="id" title="definition">hfiber</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#y:26"><span class="id" title="variable">y</span></a>))).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;- <span class="id" title="var">napply</span> <a class="idref" href="HoTT.Colimits.Sequential.html#issmall_seq_colimit"><span class="id" title="instance">issmall_seq_colimit</span></a>; <span class="id" title="var">cbn</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">pose</span> <span class="id" title="var">proof</span> (<a class="idref" href="HoTT.Basics.Overture.html#Build_IsSmall"><span class="id" title="constructor">Build_IsSmall</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.X"><span class="id" title="variable">X</span></a> (<a class="idref" href="HoTT.HFiber.html#equiv_fibration_replacement"><span class="id" title="definition">equiv_fibration_replacement</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>)) <span class="id" title="keyword">as</span> <span class="id" title="var">s0</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">simple_induction</span> <span class="id" title="var">n</span> <span class="id" title="var">n</span> <span class="id" title="var">IHn</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1: <span class="id" title="tactic">exact</span> <span class="id" title="var">s0</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">napply</span> (<a class="idref" href="HoTT.Universes.Smallness.html#issmall_equiv_issmall"><span class="id" title="definition">issmall_equiv_issmall</span></a> <a class="idref" href="HoTT.Basics.Equivalences.html#76214fa316f18d720833e810bbfd71fb"><span class="id" title="notation">(</span></a><a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#equiv_sigma_join"><span class="id" title="definition">equiv_sigma_join</span></a> <span class="id" title="var">_</span> <span class="id" title="var">_</span><a class="idref" href="HoTT.Basics.Equivalences.html#76214fa316f18d720833e810bbfd71fb"><span class="id" title="notation">)^-1</span></a>).<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="var">cbn</span> <span class="id" title="tactic">in</span> <span class="id" title="var">ls</span>.<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="id" title="tactic">exact</span> (<a class="idref" href="HoTT.Colimits.Pushout.html#issmall_pushout"><span class="id" title="instance">issmall_pushout</span></a> <span class="id" title="var">_</span> <span class="id" title="var">_</span> <span class="id" title="var">_</span> <span class="id" title="var">s0</span> <span class="id" title="var">IHn</span>).<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Defined</span>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+Use the small representative of the homotopy image for the join factorization. 
+</div>
+<div class="code">
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <a id="jc_image" class="idref" href="#jc_image"><span class="id" title="definition">jc_image@</span></a>{|} : <span class="id" title="var">Type@</span>{<span class="id" title="var">i</span>} := <a class="idref" href="HoTT.Basics.Overture.html#smalltype"><span class="id" title="method">smalltype</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>).<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <a id="jc_equiv" class="idref" href="#jc_equiv"><span class="id" title="definition">jc_equiv@</span></a>{|} : <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_image"><span class="id" title="definition">jc_image</span></a> <a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">&lt;~&gt;</span></a> <a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a> := <a class="idref" href="HoTT.Basics.Overture.html#equiv_smalltype"><span class="id" title="method">equiv_smalltype</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>).<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <a id="jc_factor1" class="idref" href="#jc_factor1"><span class="id" title="definition">jc_factor1@</span></a>{|} : <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.X"><span class="id" title="variable">X</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_image"><span class="id" title="definition">jc_image</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;:= <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_equiv"><span class="id" title="definition">jc_equiv</span></a><a class="idref" href="HoTT.Basics.Overture.html#f3f2d22838b594a6e5dbfb541ecf90ae"><span class="id" title="notation">^-1</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::function_scope:x_'o'_x"><span class="id" title="notation">o</span></a> <a class="idref" href="HoTT.Factorization.html#factor1"><span class="id" title="projection">factor1</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>).<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <a id="jc_factor2" class="idref" href="#jc_factor2"><span class="id" title="definition">jc_factor2@</span></a>{|} : <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_image"><span class="id" title="definition">jc_image</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.Y"><span class="id" title="variable">Y</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;:= <a class="idref" href="HoTT.Factorization.html#factor2"><span class="id" title="projection">factor2</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>) <a class="idref" href="HoTT.Basics.Overture.html#::function_scope:x_'o'_x"><span class="id" title="notation">o</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_equiv"><span class="id" title="definition">jc_equiv</span></a>.<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <a id="jc_factors" class="idref" href="#jc_factors"><span class="id" title="definition">jc_factors@</span></a>{|} : <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_factor2"><span class="id" title="definition">jc_factor2</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::function_scope:x_'o'_x"><span class="id" title="notation">o</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_factor1"><span class="id" title="definition">jc_factor1</span></a> <a class="idref" href="HoTT.Basics.Overture.html#2596316c6f2ff161cb03e25fd8914390"><span class="id" title="notation">==</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;:= <span class="id" title="keyword">fun</span> <a id="x:28" class="idref" href="#x:28"><span class="id" title="binder">x</span></a> ⇒<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="HoTT.Basics.Overture.html#ap"><span class="id" title="definition">ap</span></a> (<a class="idref" href="HoTT.Factorization.html#factor2"><span class="id" title="projection">factor2</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>)) (<a class="idref" href="HoTT.Basics.Overture.html#eisretr"><span class="id" title="method">eisretr</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_equiv"><span class="id" title="definition">jc_equiv</span></a> (<a class="idref" href="HoTT.Factorization.html#factor1"><span class="id" title="projection">factor1</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>) <a class="idref" href="HoTT.Universes.PropTrunc.html#x:28"><span class="id" title="variable">x</span></a>))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="HoTT.Basics.Overture.html#da4283005a63bc086811fc2e64b35356"><span class="id" title="notation">@</span></a> <a class="idref" href="HoTT.Factorization.html#fact_factors"><span class="id" title="projection">fact_factors</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>) <a class="idref" href="HoTT.Universes.PropTrunc.html#x:28"><span class="id" title="variable">x</span></a>.<br/>
+
+<br/>
+&nbsp;&nbsp;#[<span class="id" title="var">export</span>] <span class="id" title="keyword">Instance</span> <a id="jc_factor1_issurj" class="idref" href="#jc_factor1_issurj"><span class="id" title="instance">jc_factor1_issurj@</span></a>{<span class="id" title="var">s</span> | <span class="id" title="var">i</span> ≤ <span class="id" title="var">s</span>}<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;: <a class="idref" href="HoTT.Truncations.Core.html#IsSurjection"><span class="id" title="abbreviation">IsSurjection@</span></a>{<span class="id" title="var">s</span>} <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_factor1"><span class="id" title="definition">jc_factor1</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;:= <a class="idref" href="HoTT.Modalities.ReflectiveSubuniverse.html#conn_map_compose"><span class="id" title="instance">conn_map_compose</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#Tr"><span class="id" title="definition">Tr@</span></a>{<span class="id" title="var">m</span>} (-1)) (<a class="idref" href="HoTT.Factorization.html#factor1"><span class="id" title="projection">factor1</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>)) <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_equiv"><span class="id" title="definition">jc_equiv</span></a><a class="idref" href="HoTT.Basics.Overture.html#f3f2d22838b594a6e5dbfb541ecf90ae"><span class="id" title="notation">^-1</span></a>.<br/>
+
+<br/>
+&nbsp;&nbsp;#[<span class="id" title="var">export</span>] <span class="id" title="keyword">Instance</span> <a id="jc_factor2_isemb" class="idref" href="#jc_factor2_isemb"><span class="id" title="instance">jc_factor2_isemb@</span></a>{<span class="id" title="var">e</span> | <span class="id" title="var">i</span> ≤ <span class="id" title="var">e</span>, <span class="id" title="var">j</span> ≤ <span class="id" title="var">e</span>}<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;: <a class="idref" href="HoTT.Basics.Trunc.html#IsEmbedding"><span class="id" title="abbreviation">IsEmbedding@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">e</span>} <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_factor2"><span class="id" title="definition">jc_factor2</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;:= <a class="idref" href="HoTT.Modalities.Modality.html#mapinO_compose"><span class="id" title="instance">mapinO_compose</span></a> (<span class="id" title="var">O</span> := <a class="idref" href="HoTT.Truncations.Core.html#Tr"><span class="id" title="definition">Tr</span></a> (-1)) <a class="idref" href="HoTT.Universes.PropTrunc.html#jc_equiv"><span class="id" title="definition">jc_equiv</span></a> (<a class="idref" href="HoTT.Factorization.html#factor2"><span class="id" title="projection">factor2</span></a> (<a class="idref" href="HoTT.Truncations.Core.html#himage"><span class="id" title="definition">himage</span></a> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction.f"><span class="id" title="variable">f</span></a>)) (<span class="id" title="var">H0</span> := <a class="idref" href="HoTT.Modalities.ReflectiveSubuniverse.html#mapinO_pr1"><span class="id" title="instance">mapinO_pr1</span></a> <span class="id" title="var">_</span>).<br/>
+<span class="id" title="keyword">End</span> <a class="idref" href="HoTT.Universes.PropTrunc.html#JoinConstruction"><span class="id" title="section">JoinConstruction</span></a>.<br/>
+</div>
+</div>
+
+<div id="footer">
+<hr/><a href="index.html">Index</a><hr/>This page has been generated by <a href="http://rocq-prover.org/">coqdoc</a>
+</div>
+
+</div>
+
+</body>
+</html>

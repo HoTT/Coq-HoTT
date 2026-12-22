@@ -1,0 +1,844 @@
+<html>
+<head>
+<title>PropTrunc.v</title>
+<style>
+.time {
+  background-color: #ffaaaa;
+  height: 100%;
+  z-index: -1;
+  position: absolute;
+}
+.code {
+  z-index: 0;
+  position: relative;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+}
+.code:hover {
+  border-style: solid;
+  border-color: black;
+  border-width: 1px;
+}
+pre {
+  margin: 1px;
+}
+</style>
+</head>
+<body>
+<h1>Timings for PropTrunc.v</h1>
+
+<div class="code" title="File: PropTrunc.v
+Line: 1
+Time: 0.048s">
+<div class="time" style="width: 100%"></div>
+<pre>From HoTT Require Import Basics Types.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 1
+Time: 0.011s">
+<div class="time" style="width: 22.916666666667%"></div>
+<pre>
+Require Import Diagrams.Cocone Diagrams.Diagram Diagrams.Sequence.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 2
+Time: 0.032s">
+<div class="time" style="width: 66.666666666667%"></div>
+<pre>
+Require Import Homotopy.Join.Core Homotopy.Join.Fiberwise.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 3
+Time: 0.003s">
+<div class="time" style="width: 6.25%"></div>
+<pre>
+Require Import Colimits.Colimit Colimits.Colimit_Sigma Colimits.Sequential Colimits.Pushout.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 4
+Time: 0.006s">
+<div class="time" style="width: 12.5%"></div>
+<pre>
+Require Import HFiber Factorization Modalities.ReflectiveSubuniverse Modalities.Modality.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 5
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre>
+Require Import Truncations.Core Universes.Smallness.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 6
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+Local Open Scope nat_scope.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 8
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Local Open Scope path_scope.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 9
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** * Propositional truncation as a colimit. *)
+
+(** In this file we give an alternative construction of the propositional truncation using colimits. This can serve as a metatheoretic justification that propositional truncations exist. *)
+
+(** The sequence of increasing joins. *)</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 15
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>Definition Join_seq (A : Type) : Sequence.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 15
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Proof.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 16
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  srapply Build_Sequence.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 17
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  1: exact (iterated_join A).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 18
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  intros n.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 19
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  exact joinr.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 20
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Defined.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 21
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** Propositional truncation can be defined as the colimit of this sequence. *)</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 23
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>Definition PropTrunc A : Type := Colimit (Join_seq A).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 23
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** The constructor is given by the colimit constructor. *)</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 25
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>Definition ptr_in {A} : A -&gt; PropTrunc A := colim (D:=Join_seq A) 0.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 25
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+Definition PropTrunc_rec@{i j | } {A : Type@{i}} {P : Type@{j}} `{IsHProp P} (f : A -&gt; P)
+  : PropTrunc A -&gt; P.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 28
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Proof.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 29
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre>
+  snapply Colimit_rec.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 30
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  snapply Build_Cocone.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 31
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  2: intros n m p x; apply path_ishprop.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 32
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  simple_induction n n IH.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 33
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 34
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> exact f.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 34
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 35
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> refine (Join_rec f IH _).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 35
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    intros a x; apply path_ishprop.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 36
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre>
+Defined.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 37
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** Universal property of propositional truncation. *)</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 39
+Time: 0.007s">
+<div class="time" style="width: 14.583333333333%"></div>
+<pre>Definition equiv_proptrunc_rec `{Funext} (A P : Type) `{IsHProp P}
+  : (PropTrunc A -&gt; P) &lt;~&gt; (A -&gt; P)
+  := equiv_iff_hprop (fun g =&gt; g o ptr_in) PropTrunc_rec.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 41
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+Definition contr_proptrunc_inhab {A : Type}
+  : A -&gt; Contr (PropTrunc A).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 44
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Proof.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 45
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  intro a.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 46
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  snapply contr_colim_seq_const.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 47
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 48
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> intros [].</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 48
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    +</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 49
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> exact a.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 49
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    +</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 50
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> exact (joinl a).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 50
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 51
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> intros n a'.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 51
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    exact (jglue a a').</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 52
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Defined.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 53
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+Instance ishprop_proptrunc (A : Type) : IsHProp (PropTrunc A).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 55
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Proof.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 56
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  napply hprop_allpath.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 57
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  intros x y; revert x.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 58
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre>
+  snrefine (let f:=_ in (Colimit_ind _ f _)); cbn.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 59
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 60
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> simple_induction n n IH.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 60
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    +</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 61
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> intros a.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 61
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      napply path_contr.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 62
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      napply contr_proptrunc_inhab.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 63
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      exact a.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 64
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    +</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 65
+Time: 0.002s">
+<div class="time" style="width: 4.1666666666667%"></div>
+<pre> snapply (Join_ind (B:=iterated_join A n)); cbn.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 65
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      *</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 66
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> intros a.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 66
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+        napply path_contr.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 67
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+        napply contr_proptrunc_inhab.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 68
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+        exact a.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 69
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      *</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 70
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> intros z.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 70
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+        exact (colimp (D:=Join_seq A) n n.+1 idpath@{Set} z @ IH z).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 71
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      *</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 72
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> intros a x.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 72
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+        napply path2_contr.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 73
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+        napply contr_proptrunc_inhab.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 74
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+        exact a.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 75
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 76
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre> intros n m r a; destruct r.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 76
+Time: 0.003s">
+<div class="time" style="width: 6.25%"></div>
+<pre>
+    transport_paths l; simpl.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 77
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    napply concat_V_pp.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 78
+Time: 0.005s">
+<div class="time" style="width: 10.416666666667%"></div>
+<pre>
+Defined.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 79
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** Propositional truncation is equivalent to the usual propositional truncation. *)</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 81
+Time: 0.002s">
+<div class="time" style="width: 4.1666666666667%"></div>
+<pre>Definition equiv_proptrunc_trunc (A : Type)
+  : PropTrunc A &lt;~&gt; Trunc (-1) A
+  := equiv_iff_hprop (PropTrunc_rec tr) (Trunc_rec ptr_in).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 83
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** * Smallness of homotopy images *)
+
+(** The domain and the small representative of the image live in [i], and the codomain lives in [j]. The image lives in [m], an upper bound for [i] and [j]. Stating [IsLocallySmall] requires a separate upper bound [k] for [i+1] and [j]. *)</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 87
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>Section JoinConstruction.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 87
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  Universes i j m k.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 88
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  Constraint i &lt;= m, j &lt;= m, i &lt; k, j &lt;= k.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 89
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  Context {X : Type@{i}} {Y : Type@{j}} (f : X -&gt; Y)
+          (ls : IsLocallySmall@{i j k} 1 Y).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 91
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+  (** Keep the instance local to avoid competing with [sigma_closed_issmall] on the underlying dependent sum. *)
+ </pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 94
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>Local Instance issmall_himage@{|} : IsSmall@{i m} (himage@{i j m} f).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 94
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  Proof.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 95
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    change (IsSmall@{i m} {y : Y &amp; Trunc@{m} (-1) (hfiber f y)}).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 96
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre>
+    napply (issmall_equiv_issmall
+      (_ oE (equiv_sigma_colimit (fun y =&gt; Join_seq@{m} (hfiber f y)))^-1)).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 98
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 99
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> exact (equiv_functor_sigma_id (fun y =&gt; equiv_proptrunc_trunc (hfiber f y))).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 99
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+    -</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 100
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre> napply issmall_seq_colimit; cbn.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 100
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      pose proof (Build_IsSmall X (equiv_fibration_replacement f)) as s0.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 101
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      simple_induction n n IHn.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 102
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      1: exact s0.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 103
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre>
+      napply (issmall_equiv_issmall (equiv_sigma_join _ _)^-1).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 104
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+      cbn in ls.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 105
+Time: 0.002s">
+<div class="time" style="width: 4.1666666666667%"></div>
+<pre>
+      exact (issmall_pushout _ _ _ s0 IHn).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 106
+Time: 0.003s">
+<div class="time" style="width: 6.25%"></div>
+<pre>
+  Defined.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 107
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+  (** Use the small representative of the homotopy image for the join factorization. *)
+ </pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 110
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>Definition jc_image@{|} : Type@{i} := smalltype (himage f).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 110
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+  Definition jc_equiv@{|} : jc_image &lt;~&gt; himage f := equiv_smalltype (himage f).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 112
+Time: 0.016s">
+<div class="time" style="width: 33.333333333333%"></div>
+<pre>
+
+  Definition jc_factor1@{|} : X -&gt; jc_image
+    := jc_equiv^-1 o factor1 (himage f).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 115
+Time: 0.001s">
+<div class="time" style="width: 2.0833333333333%"></div>
+<pre>
+
+  Definition jc_factor2@{|} : jc_image -&gt; Y
+    := factor2 (himage f) o jc_equiv.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 118
+Time: 0.002s">
+<div class="time" style="width: 4.1666666666667%"></div>
+<pre>
+
+  Definition jc_factors@{|} : jc_factor2 o jc_factor1 == f
+    := fun x =&gt;
+      ap (factor2 (himage f)) (eisretr jc_equiv (factor1 (himage f) x))
+         @ fact_factors (himage f) x.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 123
+Time: 0.011s">
+<div class="time" style="width: 22.916666666667%"></div>
+<pre>
+
+  #[export] Instance jc_factor1_issurj@{s | i &lt;= s}
+    : IsSurjection@{s} jc_factor1
+    := conn_map_compose (Tr@{m} (-1)) (factor1 (himage f)) jc_equiv^-1.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 127
+Time: 0.036s">
+<div class="time" style="width: 75%"></div>
+<pre>
+
+  #[export] Instance jc_factor2_isemb@{e | i &lt;= e, j &lt;= e}
+    : IsEmbedding@{i j e} jc_factor2
+    := mapinO_compose (O := Tr (-1)) jc_equiv (factor2 (himage f)) (H0 := mapinO_pr1 _).</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 131
+Time: 0.002s">
+<div class="time" style="width: 4.1666666666667%"></div>
+<pre>
+End JoinConstruction.</pre>
+</div>
+<div class="code" title="File: PropTrunc.v
+Line: 133
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+</pre>
+</div>
+</body>
+</html>
+

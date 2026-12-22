@@ -1,0 +1,18 @@
+N: 1 "equiv_sigma_colimit" [opaque=no, body=yes, kind=cnst, prop=no, path="Colimit_Sigma", ];
+N: 4 "iscolimit_sigma" [opaque=no, body=yes, kind=cnst, prop=no, path="Colimit_Sigma", ];
+N: 5 "sigma_cocone" [opaque=no, body=yes, kind=cnst, prop=no, path="Colimit_Sigma", ];
+N: 2 "sigma_diag_functor_equiv" [opaque=no, body=yes, kind=cnst, prop=no, path="Colimit_Sigma", ];
+N: 7 "sigma_diagram" [opaque=no, body=yes, kind=cnst, prop=no, path="Colimit_Sigma", ];
+N: 3 "sigma_diagram_functor" [opaque=no, body=yes, kind=cnst, prop=no, path="Colimit_Sigma", ];
+N: 6 "sigma_diagram_map" [opaque=no, body=yes, kind=cnst, prop=no, path="Colimit_Sigma", ];
+E: 1 5 [weight=78, ];
+E: 1 6 [weight=114, ];
+E: 1 7 [weight=537, ];
+E: 2 3 [weight=1, ];
+E: 2 7 [weight=4, ];
+E: 3 7 [weight=8, ];
+E: 4 5 [weight=1, ];
+E: 4 6 [weight=18, ];
+E: 4 7 [weight=141, ];
+E: 5 7 [weight=12, ];
+E: 6 7 [weight=3, ];

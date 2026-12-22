@@ -1,0 +1,11 @@
+digraph HoTT_Homotopy_Join_Fiberwise {
+  graph [ratio=0.5]
+  node [style=filled]
+Fiberwise_equiv_sigma_join [label="equiv_sigma_join", URL=<Fiberwise.html#equiv_sigma_join>, peripheries=3, fillcolor="#F070D1"] ;
+Fiberwise_fiberwise_join_map [label="fiberwise_join_map", URL=<Fiberwise.html#fiberwise_join_map>, peripheries=3, fillcolor="#F070D1"] ;
+Fiberwise_FiberwiseJoin [label="FiberwiseJoin", URL=<Fiberwise.html#FiberwiseJoin>, fillcolor="#F070D1"] ;
+  Fiberwise_equiv_sigma_join -> Fiberwise_FiberwiseJoin [] ;
+  Fiberwise_fiberwise_join_map -> Fiberwise_FiberwiseJoin [] ;
+subgraph cluster_Fiberwise { label="Fiberwise"; fillcolor="#FFFFC3"; labeljust=l; style=filled 
+Fiberwise_FiberwiseJoin; Fiberwise_fiberwise_join_map; Fiberwise_equiv_sigma_join; };
+} /* END */

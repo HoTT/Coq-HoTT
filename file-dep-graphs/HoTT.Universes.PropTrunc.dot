@@ -1,0 +1,41 @@
+digraph HoTT_Universes_PropTrunc {
+  graph [ratio=0.5]
+  node [style=filled]
+PropTrunc_jc_factor2_isemb [label="jc_factor2_isemb", URL=<PropTrunc.html#jc_factor2_isemb>, peripheries=3, fillcolor="#F070D1"] ;
+PropTrunc_jc_factor1_issurj [label="jc_factor1_issurj", URL=<PropTrunc.html#jc_factor1_issurj>, peripheries=3, fillcolor="#F070D1"] ;
+PropTrunc_jc_factors [label="jc_factors", URL=<PropTrunc.html#jc_factors>, peripheries=3, fillcolor="#F070D1"] ;
+PropTrunc_jc_factor2 [label="jc_factor2", URL=<PropTrunc.html#jc_factor2>, fillcolor="#F070D1"] ;
+PropTrunc_jc_factor1 [label="jc_factor1", URL=<PropTrunc.html#jc_factor1>, fillcolor="#F070D1"] ;
+PropTrunc_jc_equiv [label="jc_equiv", URL=<PropTrunc.html#jc_equiv>, fillcolor="#F070D1"] ;
+PropTrunc_jc_image [label="jc_image", URL=<PropTrunc.html#jc_image>, fillcolor="#F070D1"] ;
+PropTrunc_issmall_himage [label="issmall_himage", URL=<PropTrunc.html#issmall_himage>, fillcolor="#F070D1"] ;
+PropTrunc_equiv_proptrunc_trunc [label="equiv_proptrunc_trunc", URL=<PropTrunc.html#equiv_proptrunc_trunc>, fillcolor="#F070D1"] ;
+PropTrunc_ishprop_proptrunc [label="ishprop_proptrunc", URL=<PropTrunc.html#ishprop_proptrunc>, fillcolor="#F070D1"] ;
+PropTrunc_contr_proptrunc_inhab [label="contr_proptrunc_inhab", URL=<PropTrunc.html#contr_proptrunc_inhab>, fillcolor="#F070D1"] ;
+PropTrunc_equiv_proptrunc_rec [label="equiv_proptrunc_rec", URL=<PropTrunc.html#equiv_proptrunc_rec>, peripheries=3, fillcolor="#F070D1"] ;
+PropTrunc_PropTrunc_rec [label="PropTrunc_rec", URL=<PropTrunc.html#PropTrunc_rec>, fillcolor="#F070D1"] ;
+PropTrunc_ptr_in [label="ptr_in", URL=<PropTrunc.html#ptr_in>, fillcolor="#F070D1"] ;
+PropTrunc_PropTrunc [label="PropTrunc", URL=<PropTrunc.html#PropTrunc>, fillcolor="#F070D1"] ;
+PropTrunc_Join_seq [label="Join_seq", URL=<PropTrunc.html#Join_seq>, fillcolor="#F070D1"] ;
+  PropTrunc_jc_factor2_isemb -> PropTrunc_jc_factor2 [] ;
+  PropTrunc_jc_factor1_issurj -> PropTrunc_jc_factor1 [] ;
+  PropTrunc_jc_factors -> PropTrunc_jc_factor2 [] ;
+  PropTrunc_jc_factors -> PropTrunc_jc_factor1 [] ;
+  PropTrunc_jc_factor2 -> PropTrunc_jc_equiv [] ;
+  PropTrunc_jc_factor1 -> PropTrunc_jc_equiv [] ;
+  PropTrunc_jc_equiv -> PropTrunc_jc_image [] ;
+  PropTrunc_jc_image -> PropTrunc_issmall_himage [] ;
+  PropTrunc_issmall_himage -> PropTrunc_equiv_proptrunc_trunc [] ;
+  PropTrunc_equiv_proptrunc_trunc -> PropTrunc_ishprop_proptrunc [] ;
+  PropTrunc_equiv_proptrunc_trunc -> PropTrunc_PropTrunc_rec [] ;
+  PropTrunc_equiv_proptrunc_trunc -> PropTrunc_ptr_in [] ;
+  PropTrunc_ishprop_proptrunc -> PropTrunc_contr_proptrunc_inhab [] ;
+  PropTrunc_contr_proptrunc_inhab -> PropTrunc_PropTrunc [] ;
+  PropTrunc_equiv_proptrunc_rec -> PropTrunc_PropTrunc_rec [] ;
+  PropTrunc_equiv_proptrunc_rec -> PropTrunc_ptr_in [] ;
+  PropTrunc_PropTrunc_rec -> PropTrunc_PropTrunc [] ;
+  PropTrunc_ptr_in -> PropTrunc_PropTrunc [] ;
+  PropTrunc_PropTrunc -> PropTrunc_Join_seq [] ;
+subgraph cluster_PropTrunc { label="PropTrunc"; fillcolor="#FFFFC3"; labeljust=l; style=filled 
+PropTrunc_Join_seq; PropTrunc_PropTrunc; PropTrunc_ptr_in; PropTrunc_PropTrunc_rec; PropTrunc_equiv_proptrunc_rec; PropTrunc_contr_proptrunc_inhab; PropTrunc_ishprop_proptrunc; PropTrunc_equiv_proptrunc_trunc; PropTrunc_issmall_himage; PropTrunc_jc_image; PropTrunc_jc_equiv; PropTrunc_jc_factor1; PropTrunc_jc_factor2; PropTrunc_jc_factors; PropTrunc_jc_factor1_issurj; PropTrunc_jc_factor2_isemb; };
+} /* END */

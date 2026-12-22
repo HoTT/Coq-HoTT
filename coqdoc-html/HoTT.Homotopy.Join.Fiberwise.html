@@ -1,0 +1,76 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link href="coqdoc.css" rel="stylesheet" type="text/css" />
+<title>HoTT.Homotopy.Join.Fiberwise</title>
+</head>
+
+<body>
+
+<div id="page">
+
+<div id="header">
+</div>
+
+<div id="main">
+
+<h1 class="libtitle">Library HoTT.Homotopy.Join.Fiberwise</h1>
+
+<div class="code">
+<span class="id" title="keyword">From</span> <span class="id" title="var">HoTT</span> <span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.Basics.html#"><span class="id" title="library">Basics</span></a>.<br/>
+<span class="id" title="keyword">Require</span> <span class="id" title="keyword">Import</span> <a class="idref" href="HoTT.Colimits.Pushout.html#"><span class="id" title="library">Colimits.Pushout</span></a> <a class="idref" href="HoTT.Limits.Pullback.html#"><span class="id" title="library">Limits.Pullback</span></a> <a class="idref" href="HoTT.Homotopy.Join.Core.html#"><span class="id" title="library">Homotopy.Join.Core</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+<a id="lab1307"></a><h1 class="section">Fiberwise joins</h1>
+
+<div class="paragraph"> </div>
+
+ The fiberwise join of two maps to <span class="inlinecode"><a class="idref" href="HoTT.WildCat.HomologicalAlgebra.html#Snail.X"><span class="id" title="variable">X</span></a></span> is the pushout of the projections from their pullback. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Section</span> <a id="FiberwiseJoin" class="idref" href="#FiberwiseJoin"><span class="id" title="section">FiberwiseJoin</span></a>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Universes</span> <span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">k</span> <span class="id" title="var">u</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Constraint</span> <span class="id" title="var">i</span> ≤ <span class="id" title="var">u</span>, <span class="id" title="var">j</span> ≤ <span class="id" title="var">u</span>, <span class="id" title="var">k</span> ≤ <span class="id" title="var">u</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Context</span> {<a id="FiberwiseJoin.A" class="idref" href="#FiberwiseJoin.A"><span class="id" title="variable">A</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">i</span>}} {<a id="FiberwiseJoin.B" class="idref" href="#FiberwiseJoin.B"><span class="id" title="variable">B</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">j</span>}} {<a id="FiberwiseJoin.X" class="idref" href="#FiberwiseJoin.X"><span class="id" title="variable">X</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">k</span>}} (<a id="FiberwiseJoin.f" class="idref" href="#FiberwiseJoin.f"><span class="id" title="variable">f</span></a> : <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#A:1"><span class="id" title="variable">A</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#X:3"><span class="id" title="variable">X</span></a>) (<a id="FiberwiseJoin.g" class="idref" href="#FiberwiseJoin.g"><span class="id" title="variable">g</span></a> : <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#B:2"><span class="id" title="variable">B</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#X:3"><span class="id" title="variable">X</span></a>).<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <a id="FiberwiseJoin" class="idref" href="#FiberwiseJoin"><span class="id" title="definition">FiberwiseJoin@</span></a>{|} : <span class="id" title="var">Type@</span>{<span class="id" title="var">u</span>}<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;:= <a class="idref" href="HoTT.Colimits.Pushout.html#Pushout"><span class="id" title="definition">Pushout@</span></a>{<span class="id" title="var">u</span> <span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">u</span>} (<a class="idref" href="HoTT.Limits.Pullback.html#pullback_pr1"><span class="id" title="definition">pullback_pr1@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">k</span> <span class="id" title="var">j</span> <span class="id" title="var">u</span>} (<span class="id" title="var">f</span>:=<a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.f"><span class="id" title="variable">f</span></a>) (<span class="id" title="var">g</span>:=<a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.g"><span class="id" title="variable">g</span></a>)) <a class="idref" href="HoTT.Limits.Pullback.html#pullback_pr2"><span class="id" title="definition">pullback_pr2</span></a>.<br/>
+
+<br/>
+&nbsp;&nbsp;<span class="id" title="keyword">Definition</span> <a id="fiberwise_join_map" class="idref" href="#fiberwise_join_map"><span class="id" title="definition">fiberwise_join_map@</span></a>{|} : <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin"><span class="id" title="definition">FiberwiseJoin</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.X"><span class="id" title="variable">X</span></a><br/>
+&nbsp;&nbsp;&nbsp;&nbsp;:= <a class="idref" href="HoTT.Colimits.Pushout.html#Pushout_rec"><span class="id" title="definition">Pushout_rec</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.X"><span class="id" title="variable">X</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.f"><span class="id" title="variable">f</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.g"><span class="id" title="variable">g</span></a> (<a class="idref" href="HoTT.Limits.Pullback.html#pullback_commsq"><span class="id" title="definition">pullback_commsq</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.f"><span class="id" title="variable">f</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin.g"><span class="id" title="variable">g</span></a>).<br/>
+<span class="id" title="keyword">End</span> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin"><span class="id" title="section">FiberwiseJoin</span></a>.<br/>
+
+<br/>
+</div>
+
+<div class="doc">
+The total space of a family of joins is the fiberwise join of the two projections. 
+</div>
+<div class="code">
+<span class="id" title="keyword">Definition</span> <a id="equiv_sigma_join" class="idref" href="#equiv_sigma_join"><span class="id" title="definition">equiv_sigma_join@</span></a>{<span class="id" title="var">k</span> <span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">l</span> <span class="id" title="var">u</span> | <span class="id" title="var">i</span> ≤ <span class="id" title="var">l</span>, <span class="id" title="var">j</span> ≤ <span class="id" title="var">l</span>, <span class="id" title="var">k</span> ≤ <span class="id" title="var">u</span>, <span class="id" title="var">l</span> ≤ <span class="id" title="var">u</span>}<br/>
+&nbsp;&nbsp;{<a id="X:6" class="idref" href="#X:6"><span class="id" title="binder">X</span></a> : <span class="id" title="var">Type@</span>{<span class="id" title="var">k</span>}} (<a id="P:7" class="idref" href="#P:7"><span class="id" title="binder">P</span></a> : <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#X:6"><span class="id" title="variable">X</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <span class="id" title="var">Type@</span>{<span class="id" title="var">i</span>}) (<a id="Q:8" class="idref" href="#Q:8"><span class="id" title="binder">Q</span></a> : <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#X:6"><span class="id" title="variable">X</span></a> <a class="idref" href="HoTT.Basics.Overture.html#::type_scope:x_'-&gt;'_x"><span class="id" title="notation">→</span></a> <span class="id" title="var">Type@</span>{<span class="id" title="var">j</span>})<br/>
+&nbsp;&nbsp;: <a class="idref" href="HoTT.Basics.Overture.html#sig"><span class="id" title="record">sig@</span></a>{<span class="id" title="var">k</span> <span class="id" title="var">u</span>} (<span class="id" title="keyword">fun</span> <a id="x:9" class="idref" href="#x:9"><span class="id" title="binder">x</span></a> ⇒ <a class="idref" href="HoTT.Homotopy.Join.Core.html#Join"><span class="id" title="definition">Join@</span></a>{<span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">l</span>} (<a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#P:7"><span class="id" title="variable">P</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#x:9"><span class="id" title="variable">x</span></a>) (<a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#Q:8"><span class="id" title="variable">Q</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#x:9"><span class="id" title="variable">x</span></a>))<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<a class="idref" href="HoTT.Basics.Overture.html#068136b784cb569aaadfa01f234d5c01"><span class="id" title="notation">&lt;~&gt;</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#FiberwiseJoin"><span class="id" title="definition">FiberwiseJoin@</span></a>{<span class="id" title="var">u</span> <span class="id" title="var">u</span> <span class="id" title="var">k</span> <span class="id" title="var">u</span>} (@<a class="idref" href="HoTT.Basics.Overture.html#pr1"><span class="id" title="abbreviation">pr1</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#X:6"><span class="id" title="variable">X</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#P:7"><span class="id" title="variable">P</span></a>) (@<a class="idref" href="HoTT.Basics.Overture.html#pr1"><span class="id" title="abbreviation">pr1</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#X:6"><span class="id" title="variable">X</span></a> <a class="idref" href="HoTT.Homotopy.Join.Fiberwise.html#Q:8"><span class="id" title="variable">Q</span></a>).<br/>
+<span class="id" title="keyword">Proof</span>.<br/>
+&nbsp;&nbsp;<span class="id" title="tactic">refine</span> (<span class="id" title="var">_</span> <a class="idref" href="HoTT.Basics.Equivalences.html#::equiv_scope:x_'oE'_x"><span class="id" title="notation">oE</span></a> <a class="idref" href="HoTT.Colimits.Pushout.html#equiv_sigma_pushout"><span class="id" title="definition">equiv_sigma_pushout@</span></a>{<span class="id" title="var">k</span> <span class="id" title="var">l</span> <span class="id" title="var">i</span> <span class="id" title="var">j</span> <span class="id" title="var">u</span> <span class="id" title="var">u</span> <span class="id" title="var">u</span> <span class="id" title="var">u</span> <span class="id" title="var">u</span> <span class="id" title="var">l</span>} <span class="id" title="var">_</span> <span class="id" title="var">P</span> <span class="id" title="var">Q</span> (<span class="id" title="keyword">fun</span> <span class="id" title="var">_</span> ⇒ <a class="idref" href="HoTT.Basics.Overture.html#fst"><span class="id" title="projection">fst</span></a>) (<span class="id" title="keyword">fun</span> <span class="id" title="var">_</span> ⇒ <a class="idref" href="HoTT.Basics.Overture.html#snd"><span class="id" title="projection">snd</span></a>)).<br/>
+&nbsp;&nbsp;<span class="id" title="var">snapply</span> (<a class="idref" href="HoTT.Colimits.Pushout.html#equiv_pushout"><span class="id" title="lemma">equiv_pushout</span></a> (<a class="idref" href="HoTT.Limits.Pullback.html#equiv_sigprod_pullback"><span class="id" title="definition">equiv_sigprod_pullback</span></a> <span class="id" title="var">P</span> <span class="id" title="var">Q</span>) <a class="idref" href="HoTT.Basics.Equivalences.html#equiv_idmap"><span class="id" title="definition">equiv_idmap</span></a> <a class="idref" href="HoTT.Basics.Equivalences.html#equiv_idmap"><span class="id" title="definition">equiv_idmap</span></a>).<br/>
+&nbsp;&nbsp;1,2: <span class="id" title="tactic">reflexivity</span>.<br/>
+<span class="id" title="keyword">Defined</span>.<br/>
+</div>
+</div>
+
+<div id="footer">
+<hr/><a href="index.html">Index</a><hr/>This page has been generated by <a href="http://rocq-prover.org/">coqdoc</a>
+</div>
+
+</div>
+
+</body>
+</html>

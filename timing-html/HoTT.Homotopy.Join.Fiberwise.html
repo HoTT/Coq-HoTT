@@ -1,0 +1,168 @@
+<html>
+<head>
+<title>Fiberwise.v</title>
+<style>
+.time {
+  background-color: #ffaaaa;
+  height: 100%;
+  z-index: -1;
+  position: absolute;
+}
+.code {
+  z-index: 0;
+  position: relative;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+}
+.code:hover {
+  border-style: solid;
+  border-color: black;
+  border-width: 1px;
+}
+pre {
+  margin: 1px;
+}
+</style>
+</head>
+<body>
+<h1>Timings for Fiberwise.v</h1>
+
+<div class="code" title="File: Fiberwise.v
+Line: 1
+Time: 0.036s">
+<div class="time" style="width: 76.595744680851%"></div>
+<pre>From HoTT Require Import Basics.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 1
+Time: 0.047s">
+<div class="time" style="width: 100%"></div>
+<pre>
+Require Import Colimits.Pushout Limits.Pullback Homotopy.Join.Core.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 2
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** * Fiberwise joins *)
+
+(** The fiberwise join of two maps to [X] is the pushout of the projections from their pullback. *)</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 6
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>Section FiberwiseJoin.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 6
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  Universes i j k u.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 7
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  Constraint i &lt;= u, j &lt;= u, k &lt;= u.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 8
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+  Context {A : Type@{i}} {B : Type@{j}} {X : Type@{k}} (f : A -&gt; X) (g : B -&gt; X).</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 9
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+  Definition FiberwiseJoin@{|} : Type@{u}
+    := Pushout@{u i j u} (pullback_pr1@{i k j u} (f:=f) (g:=g)) pullback_pr2.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 12
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+  Definition fiberwise_join_map@{|} : FiberwiseJoin -&gt; X
+    := Pushout_rec X f g (pullback_commsq f g).</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 15
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+End FiberwiseJoin.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 16
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+(** The total space of a family of joins is the fiberwise join of the two projections. *)</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 18
+Time: 0.001s">
+<div class="time" style="width: 2.1276595744681%"></div>
+<pre>Definition equiv_sigma_join@{k i j l u | i &lt;= l, j &lt;= l, k &lt;= u, l &lt;= u}
+  {X : Type@{k}} (P : X -&gt; Type@{i}) (Q : X -&gt; Type@{j})
+  : sig@{k u} (fun x =&gt; Join@{i j l} (P x) (Q x))
+    &lt;~&gt; FiberwiseJoin@{u u k u} (@pr1 X P) (@pr1 X Q).</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 21
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+Proof.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 22
+Time: 0.001s">
+<div class="time" style="width: 2.1276595744681%"></div>
+<pre>
+  refine (_ oE equiv_sigma_pushout@{k l i j u u u u u l} _ P Q (fun _ =&gt; fst) (fun _ =&gt; snd)).</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 23
+Time: 0.002s">
+<div class="time" style="width: 4.2553191489362%"></div>
+<pre>
+  snapply (equiv_pushout (equiv_sigprod_pullback P Q) equiv_idmap equiv_idmap).</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 24
+Time: 0.001s">
+<div class="time" style="width: 2.1276595744681%"></div>
+<pre>
+  1,2: reflexivity.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 25
+Time: 0.001s">
+<div class="time" style="width: 2.1276595744681%"></div>
+<pre>
+Defined.</pre>
+</div>
+<div class="code" title="File: Fiberwise.v
+Line: 27
+Time: 0s">
+<div class="time" style="width: 0%"></div>
+<pre>
+
+</pre>
+</div>
+</body>
+</html>
+
