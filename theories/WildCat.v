@@ -3,6 +3,7 @@ Require Export WildCat.Adjoint.
 Require Export WildCat.Core.
 Require Export WildCat.Equiv.
 Require Export WildCat.Opposite.
+Require Export WildCat.MonicEpic.
 Require Export WildCat.Induced.
 Require Export WildCat.EquivGpd.
 Require Export WildCat.FunctorCat.
@@ -19,6 +20,9 @@ Require Export WildCat.Biproducts.
 Require Export WildCat.Displayed.
 Require Export WildCat.DisplayedEquiv.
 Require Export WildCat.Pullbacks.
+Require Export WildCat.Pushouts.
+Require Export WildCat.Equalizers.
+Require Export WildCat.Coequalizers.
 Require Export WildCat.AbEnriched.
 Require Export WildCat.EpiStable.
 Require Export WildCat.HomologicalAlgebra.
