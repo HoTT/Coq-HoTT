@@ -25,7 +25,7 @@
 
 From HoTT Require Import Basics Types HProp HSet Projective
      TruncType Truncations Modalities.Notnot Modalities.Open Modalities.Closed
-     Misc.BoundedSearch Equiv.BiInv Spaces.Nat.Core Spaces.Nat.Paths
+     Misc.BoundedSearch Equiv.BiInv Equiv.Relational Spaces.Nat.Core Spaces.Nat.Paths
      Spaces.Torus.TorusEquivCircles
      Classes.implementations.peano_naturals Metatheory.Core Metatheory.FunextVarieties
      Metatheory.ImpredicativeTruncation Spaces.Finite.Fin ExcludedMiddle.
@@ -1430,7 +1430,9 @@ Definition Book_3_24 := @HoTT.Spaces.Nat.Paths.equiv_path_nat.
 (* ================================================== ex:symmetric-equiv *)
 (** Exercise 4.2 *)
 
+Definition Book_4_2_i := @HoTT.Equiv.Relational.equiv_relequiv_equiv.
 
+Definition Book_4_2_ii := @HoTT.Equiv.Relational.equiv_relisequiv_isequiv.
 
 (* ================================================== ex:qinv-autohtpy-no-univalence *)
 (** Exercise 4.3 *)
