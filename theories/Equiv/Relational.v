@@ -85,10 +85,9 @@ Defined.
 Definition equiv_path_relequiv `{Funext} {A B : Type} (e f : RelEquiv A B)
   : equiv_rel e = equiv_rel f <~> e = f.
 Proof.
-  equiv_via ((issig_relequiv _ _)^-1 e = (issig_relequiv _ _)^-1 f).
-  - exact (equiv_path_sigma_hprop
-      ((issig_relequiv A B)^-1 e) ((issig_relequiv A B)^-1 f)).
-  - exact (equiv_inverse (equiv_ap _ _ _)).
+  pose (issig_inv := (issig_relequiv A B)^-1%equiv).
+  lhs' exact (equiv_path_sigma_hprop (issig_inv e) (issig_inv f)).
+  symmetry; apply equiv_ap'.
 Defined.
 
 Instance isequiv_equiv_relequiv `{Univalence} (A B : Type)
