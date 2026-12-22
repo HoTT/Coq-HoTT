@@ -15,3 +15,4 @@ Require Export HoTT.Algebra.Rings.Idempotent.
 Require Export HoTT.Algebra.Rings.Z.
 Require Export HoTT.Algebra.Rings.Vector.
 Require Export HoTT.Algebra.Rings.Matrix.
+Require Export HoTT.Algebra.Rings.GL.
